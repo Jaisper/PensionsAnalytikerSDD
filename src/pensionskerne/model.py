@@ -318,6 +318,11 @@ class Antagelser:
     # (krympet) i et vindue: None = hele serien fra 1992, ellers de seneste 10 eller 20 år.
     boligpris: Literal["inflation", "historisk"] = "inflation"
     boligpris_vindue: int | None = None
+    # 035c: borgeren har selv angivet afkastet; så følger bufferen det også med branchestandarden.
+    afkast_angivet: bool = False
+    # Bufferens og opsparingens afkast efter PAL-skat, når det ikke er `afkast_efter_pal` (035c:
+    # branchestandarden uden eget afkast bruger Rådets obligationsafkast). None = som pensionen.
+    buffer_afkast_efter_pal: float | None = None
 
     def afkast_i_aar(self, kalenderaar: int) -> float:
         return self.afkast_forloeb.get(kalenderaar, self.afkast_efter_pal)
