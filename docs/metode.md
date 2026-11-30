@@ -435,6 +435,8 @@ Kernen afviser ugyldigt input med feltets navn og en dansk besked, som vises ved
   afvisning. Oplyser selskabet alderen (PensionsInfo), har den forrang,
 - ratepension: mindst registrets minimum af år, og sidste rate senest det tilladte år efter
   udbetalingsalderen,
+- opdelt ratepension (042): 2 eller 3 forløb, andele over 0 % og i alt 100 %, ingen deling af en ordning, der
+  allerede udbetaler, og reglerne for ratepension gælder hvert forløb for sig,
 - kapitalpension: udbetalingsform, portioner (mindst 2, senest registrets frist) og ingen omlægning, når
   afgiften er betalt,
 - fordelingen over tid: hvert bånd 0–150 %, mindst ét over 0.
@@ -525,6 +527,13 @@ Beregningsmotoren<!-- teknisk --> (`beregn` i [`fremskrivning.py`](../src/pensio
   ved det seneste af planens slutning (borgerens valg, standard 90 år<!-- teknisk -->, `plan_slut_alder` ellers
   `livsvarig_horisont_alder`<!-- /teknisk -->), folkepensionens start og sidste rate. Livrentens ydelse regnes
   altid over 90 år og ændres ikke af planens slutning.
+- **Opdelt ratepension** (042): en ratepension kan deles i 2–3 forløb med hver sin andel af saldoen, start og
+  varighed: efter hinanden, med pause eller overlappende. Delingen er en overførsel fra en ratepension til en anden
+  før første udbetaling, som ikke beskattes (PBL § 41, stk. 1, nr. 3). Hvert forløb regnes som en selvstændig
+  ratepension (§ 11 A)<!-- teknisk --> (`opdeling.py` udfolder det til ordningen `<id>#n`)<!-- /teknisk -->, så
+  skatten regnes af summen i året. Indbetalinger fordeles efter andel (forenkling). Højst tre forløb er et modelvalg.
+  Om selskabet tilbyder deling, og hvad det koster, oplyses som forbehold. "Find bedste plan" flytter ikke en delt
+  ordning.
 - **Efter planens slutning** (040b): går tabellen længere end planen, fordi en ratepension udbetales længere,
   udjævnes kun årene til og med planens slutning. Opsparingen (og et valgt beløb tilbage) er brugt op der. I
   årene efter er beløbet årets egen indkomst, og opsparingen røres ikke. Hovedtallet og "Find bedste plan" ser
