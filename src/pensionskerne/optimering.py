@@ -302,6 +302,35 @@ def _reference(res: Fremskrivning, profil: Pensionsprofil) -> _Reference:
     )
 
 
+def _reference_for(profil: Pensionsprofil, antagelser: Antagelser, satsaar: int, beregningsdato: date,
+                   basis: Fremskrivning | None = None) -> _Reference:
+    """Værnenes reference for borgerens plan. Med en opdelt ratepension (042a, produktejeren 2026-11-30) det mildeste
+    af planen og samme ordninger uopdelt (første forløbs start, ordningens egen varighed inden for fristen), så en
+    opdeling aldrig gør søgningen strengere end uden. Målet (det faste beløb og vinduet) er stadig planens eget."""
+    delt = udfold(profil)
+    basis = basis or beregn(delt, antagelser, satsaar, beregningsdato, med_spaend=False)
+    ref = _reference(basis, delt)
+    if delt is profil:
+        return ref
+    o = Regelopslag(satsaar, satsaar, 0.0)
+    min_aar = int(o.v("ordning.ratepension.min_aar"))
+    samlet = replace(profil, ordninger=tuple(
+        replace(x, opdeling=(), udbetaling_start_alder=min(d.udbetaling_start_alder for d in x.opdeling),
+                udbetaling_aar=max(min_aar, x.udbetaling_aar or min_aar)) if x.opdeling else x
+        for x in profil.ordninger))
+    try:
+        res = beregn(samlet, antagelser, satsaar, beregningsdato, med_spaend=False)
+    except UgyldigtInput:
+        return ref  # uopdelt er den ikke gyldig (fx fristen for sidste rate): kun planens egen reference
+    raa = _raa(res, ref.vindue)
+    buffer = _buffer_real(res)
+    return replace(
+        ref, laveste_raa=min(ref.laveste_raa, min(raa.values())),
+        hardship_aar=max(ref.hardship_aar, sum(1 for v in raa.values() if v < HARDSHIP_ANDEL * ref.maaned * MAANEDER)),
+        laveste_buffer=min(ref.laveste_buffer, min(buffer, default=0.0)),
+        buffer_hul_aar=max(ref.buffer_hul_aar, sum(1 for b in buffer if b < -BUFFER_NUL_KR)))
+
+
 def _gennemfoerlig(res: Fremskrivning, ref: _Reference) -> float | None:
     """Kandidatens faste beløb hele perioden, eller None hvis et værn brydes."""
     m = fast_niveau(res, ref.vindue)
@@ -362,10 +391,10 @@ def optimer(
 ) -> Optimering:
     # 042a: en opdelt ratepension søges som sine forløb (`<id>#n`): start og varighed pr. forløb, andelene fast.
     valider_opdeling(profil, beregningsdato)
-    profil = udfold(profil)
+    oprindelig, profil = profil, udfold(profil)
     udgangspunkt, dimensioner = soegerum(profil, antagelser, satsaar, beregningsdato)
     basis = beregn(profil, antagelser, satsaar, beregningsdato, med_spaend=False)
-    ref = _reference(basis, profil)
+    ref = _reference_for(oprindelig, antagelser, satsaar, beregningsdato, basis)
     # 030: uden valgt stopalder udledes den af borgerens egen plan og ligger fast under søgningen.
     fast_stop = None
     if profil.loen is None or profil.loen.stop_alder is None:
