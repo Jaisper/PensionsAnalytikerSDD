@@ -535,8 +535,9 @@ Beregningsmotoren<!-- teknisk --> (`beregn` i [`fremskrivning.py`](../src/pensio
   før første udbetaling, som ikke beskattes (PBL § 41, stk. 1, nr. 3). Hvert forløb regnes som en selvstændig
   ratepension (§ 11 A)<!-- teknisk --> (`opdeling.py` udfolder det til ordningen `<id>#n`)<!-- /teknisk -->, så
   skatten regnes af summen i året. Indbetalinger fordeles efter andel (forenkling). Højst tre forløb er et modelvalg.
-  Om selskabet tilbyder deling, og hvad det koster, oplyses som forbehold. "Find bedste plan" flytter ikke en delt
-  ordning.
+  Om selskabet tilbyder deling, og hvad det koster, oplyses som forbehold. "Find bedste plan" flytter start og
+  varighed for hvert forløb, men ikke andelene. Værnet mod nye huller i indkomsten måles da mod det mildeste af
+  planen og samme ordning uopdelt, så en opdeling aldrig gør søgningen strengere end uden.
   **Rationalet**: udjævningen (afsnit 6.6) flytter forbruget mellem år, men skatten og modregningen i
   pensionstillæg og ældrecheck følger udbetalingsåret. Én ratepension er næsten flad (restværdi / resterende år).
   Flere forløb kan give høje år før folkepensionen, hvor der intet tillæg er at miste, en pause med lav personlig
