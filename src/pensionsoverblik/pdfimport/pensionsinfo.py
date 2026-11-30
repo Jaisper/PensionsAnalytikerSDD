@@ -95,6 +95,16 @@ def _fra_indhold(sider, indhold: str) -> dict[str, list] | None:
     return None
 
 
+# Den engelske udgave af rapporten kan ikke læses (sektionernes titler er danske). Ord, der kun står i den.
+ENGELSKE_MARKOERER = ("Contents", "Your agreements", "Payments", "Agreement no.")
+
+
+def _paa_engelsk(sider) -> bool:
+    """Ser rapporten ud til at være den engelske udgave? Kun de første sider læses."""
+    tekst = " ".join(_tekst(s) for s in sider[:3])
+    return "Indhold" not in tekst and any(m in tekst for m in ENGELSKE_MARKOERER)
+
+
 def _relevante_sider(sider) -> dict[str, list]:
     """Sider pr. sektion. Bruger indholdsfortegnelsen (side 2-3); falder ellers tilbage til at
     gennemløbe siderne (uden indholdsfortegnelsen) og stopper, når alle sektioner er fundet."""
@@ -392,6 +402,9 @@ class PensionsInfoAflaeser:
                 sektioner = _relevante_sider(pdf.pages)
                 aftaleside = next((s for s in sektioner.get("aftaler", []) if "Aftalenr." in _tekst(s)), None)
                 if aftaleside is None or "scenarie" not in sektioner:
+                    if _paa_engelsk(pdf.pages):
+                        raise AflaesningFejl("engelsk", "Rapporten er på engelsk. Vi kan kun læse den danske udgave. "
+                                             "Vælg dansk på pensionsinfo.dk, hent rapporten igen, og prøv igen.")
                     raise AflaesningFejl("ukendt_format", "Det ligner ikke en rapport fra PensionsInfo.")
                 # Kun udbetalingstabellen er uundværlig. De øvrige afsnit beriger, og en fejl i ét af dem
                 # giver en bemærkning (brugeren retter selv i guiden) i stedet for en fejlet upload.
