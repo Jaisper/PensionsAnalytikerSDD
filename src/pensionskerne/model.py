@@ -45,6 +45,15 @@ class UverificeretRegel(RuntimeError):
 # ── Input ────────────────────────────────────────────────────────────────────
 
 @dataclass(frozen=True)
+class Delordning:
+    """Et forløb i en opdelt ratepension (042): andel af saldoen (0–1), egen start og varighed. Delingen er en
+    overførsel efter PBL § 41, stk. 1, nr. 3 før første udbetaling; forløbet følger § 11 A for sig."""
+    andel: float
+    udbetaling_start_alder: int
+    udbetaling_aar: int
+
+
+@dataclass(frozen=True)
 class Ordning:
     id: str
     type: Ordningstype
@@ -63,6 +72,10 @@ class Ordning:
     afkast_forloeb: Mapping[int, float] = field(default_factory=dict)
     gebyr_pr_aar: float = 0.0
     aktieandel: float | None = None     # porteføljens aktieandel (035); None = registrets standardprofil
+    # Opdelt ratepension (042): 2–3 forløb; tom = uopdelt. `beregn` udfolder dem til ordninger `<id>#n`, som
+    # bærer kildens id i `del_af`.
+    opdeling: tuple[Delordning, ...] = ()
+    del_af: str | None = None
 
 
 @dataclass(frozen=True)
@@ -139,7 +152,9 @@ def stopalder(profil: Pensionsprofil, fp_alder: int) -> int:
     lovregel; den vises ved feltet i guiden."""
     if profil.loen is not None and profil.loen.stop_alder is not None:
         return profil.loen.stop_alder
-    return min([fp_alder] + [o.udbetaling_start_alder for o in profil.ordninger if bruges_i_fast_beloeb(o)])
+    return min([fp_alder] + [min([o.udbetaling_start_alder] if not o.opdeling else  # 042: første forløb
+                                 [d.udbetaling_start_alder for d in o.opdeling])
+                             for o in profil.ordninger if bruges_i_fast_beloeb(o)])
 
 
 @dataclass(frozen=True)
