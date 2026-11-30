@@ -250,7 +250,10 @@ forløb (rapport, guide, resultat, bedste plan og metodesiden) ikke giver en ene
 
 ## 3. Indlæsning af PensionsInfo-rapporten
 
-Borgeren henter sin rapport som PDF fra pensionsinfo.dk og lægger den ind i guiden. Indlæsningen er en
+Borgeren henter sin rapport som PDF fra pensionsinfo.dk og lægger den ind i guiden. **Det skal være den danske
+udgave.** Parseren finder afsnittene ud fra deres danske titler. Ser rapporten ud til at være den engelske udgave
+(ingen "Indhold", men fx "Contents" eller "Your agreements" på de første sider), siger vi det og beder om den
+danske. Indlæsningen er en
 **lokal, deterministisk parser** uden AI. Den læser tekst og placering på siderne med pdfplumber<!-- teknisk -->
 (`src/pensionsoverblik/pdfimport/`)<!-- /teknisk -->.
 
