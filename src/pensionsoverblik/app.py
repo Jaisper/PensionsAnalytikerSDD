@@ -577,12 +577,28 @@ def optimer(guide_json: str, idag: str, fremdrift=None, hvem: str = "dig") -> di
         ordninger.setdefault(oid, {})["udbetaling_aar"] = aar
     for oid, (form, aar) in plan.form.items():
         ordninger.setdefault(oid, {}).update({"udbetalingsform": form, "udbetaling_aar": aar})
+    _forloeb_tilbage(ordninger, data, hvem)
     return _ok({
         "forbedret": forbedret, "foer": foer, "efter": efter if forbedret else foer,
         "aendringer": aendringer,
         "plan": {"ordninger": ordninger, "folkepension_opsaettelse_aar": plan.opsaettelse},
         "evalueret": r.evalueret, "mulige": r.mulige, "udtoemmende": r.udtoemmende,
     })
+
+
+def _forloeb_tilbage(ordninger: dict, data: dict, hvem: str) -> None:
+    """Forslaget for forløbene i en opdelt ratepension (`<id>#n`, 042a) i guidens form: hele `opdeling` med
+    andelene uændret og start og varighed fra forslaget."""
+    kilde = data.get("ordninger") or []
+    if hvem == "partner":
+        kilde = ((data.get("person") or {}).get("partner") or {}).get("profil", {}).get("ordninger") or []
+    guide = {o.get("id"): o for o in kilde}
+    for oid in [x for x in ordninger if "#" in x]:
+        felter = ordninger.pop(oid)
+        kid, nr = oid.split("#")
+        dele = ordninger.setdefault(kid, {}).setdefault(
+            "opdeling", [dict(d) for d in guide.get(kid, {}).get("opdeling") or []])
+        dele[int(nr) - 1].update(felter)
 
 
 def forsikringer(guide_json: str, forsikringer_json: str, idag: str, hvem: str = "dig") -> dict:

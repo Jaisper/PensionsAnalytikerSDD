@@ -50,6 +50,7 @@ from itertools import product
 from typing import Callable
 
 from .fremskrivning import beregn
+from .opdeling import udfold, valider_opdeling
 from .model import ENGANGSTYPER, Antagelser, Fremskrivning, Pensionsprofil, UgyldigtInput, stopalder
 from .register.opslag import Regelopslag
 from .regler.folkepension import folkepensionsalder
@@ -158,7 +159,7 @@ def maalvindue(res: Fremskrivning, profil: Pensionsprofil) -> range:
 # ── Plan ↔ profil ───────────────────────────────────────────────────────────────────────────────
 
 def _i_soegerum(o) -> bool:
-    # En opdelt ratepension (042) flyttes ikke af søgningen endnu (US3); dens forløb ligger fast.
+    # En opdelt ratepension (042) søges som sine udfoldede forløb (`optimer`); selve opdelingen flyttes ikke.
     return not (o.type in ENGANGSTYPER and not o.i_buffer) and not o.opdeling
 
 
@@ -359,6 +360,9 @@ def optimer(
     maks_evalueringer: int = MAKS_EVALUERINGER,
     fremdrift: Callable[[int, int], None] | None = None,
 ) -> Optimering:
+    # 042a: en opdelt ratepension søges som sine forløb (`<id>#n`): start og varighed pr. forløb, andelene fast.
+    valider_opdeling(profil, beregningsdato)
+    profil = udfold(profil)
     udgangspunkt, dimensioner = soegerum(profil, antagelser, satsaar, beregningsdato)
     basis = beregn(profil, antagelser, satsaar, beregningsdato, med_spaend=False)
     ref = _reference(basis, profil)

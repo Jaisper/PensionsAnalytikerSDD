@@ -2331,8 +2331,10 @@ function tegnPlanLinje() {
   const maaned = +$("#hovedtal").dataset.vaerdi;
   if (p.vist === "bedste") p.bedsteMaaned = maaned;
   const liste = el("ul", { class: "forslag__liste" }, p.aendringer.map((a) => {
-    const o = (a.hvem === "partner" ? tilstand.aktuelleSvar.person.partner.profil.ordninger : tilstand.aktuelleSvar.ordninger)
-      .find((x) => x.id === a.id);
+    const [kid, nr] = String(a.id).split("#");  // 042a: et forløb i en opdelt ratepension hedder "<id>#n"
+    const kilde = (a.hvem === "partner" ? tilstand.aktuelleSvar.person.partner.profil.ordninger : tilstand.aktuelleSvar.ordninger)
+      .find((x) => x.id === kid);
+    const o = kilde && nr ? { ...kilde, id: a.id } : kilde;
     const titel = (o ? ordningstitel(o) : "Folkepension") + (a.hvem === "partner" ? " (din partner)" : "");
     return el("li", {}, el("strong", { tekst: `${titel}: ` }), aendringTekst(a, o && ENGANGSTYPER.has(o.type)));
   }));

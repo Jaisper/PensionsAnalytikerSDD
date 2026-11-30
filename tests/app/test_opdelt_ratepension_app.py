@@ -61,3 +61,26 @@ def test_sidste_rate_pr_ordning():
     g["ordninger"][0]["udbetaling_aar"] = 23
     r = app.beregn(json.dumps(g), IDAG)
     assert not r["ok"] and "90-årig" in r["fejl"]["besked"]
+
+
+def test_find_bedste_plan_flytter_forloebene():
+    # Produktejeren: "Find bedste plan" må gerne rykke rundt på forløbene i en opdelt ratepension. Andelene ligger
+    # fast (at foreslå en ny opdeling er US3); start og varighed søges for hvert forløb.
+    from pensionskerne.optimering import soegerum
+    profil, ant = til_kerne(delt((50, 65, 10), (50, 75, 10)))
+    from pensionskerne.opdeling import udfold
+    _, dimensioner = soegerum(udfold(profil), ant, 2026, IDAG_DATO)
+    ider = {d[0][1] for d in dimensioner if d and d[0][0] in ("start", "varighed")}
+    assert {"o1#1", "o1#2"} <= ider
+    r = app.optimer(json.dumps(delt((50, 65, 10), (50, 75, 10))), IDAG)
+    assert r["ok"]
+    plan = r["data"]["plan"]["ordninger"]
+    assert not any("#" in oid for oid in plan)          # forslaget er i guidens form
+    dele = plan["o1"]["opdeling"]
+    assert [d["andel_pct"] for d in dele] == [50, 50]
+    assert all(d["udbetaling_aar"] >= 10 for d in dele)
+    for a in r["data"]["aendringer"]:
+        assert a["id"] == "folkepension" or a["id"].startswith("o1#")
+
+
+IDAG_DATO = __import__("datetime").date.fromisoformat(IDAG)
