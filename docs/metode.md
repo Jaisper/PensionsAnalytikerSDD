@@ -537,6 +537,11 @@ Beregningsmotoren<!-- teknisk --> (`beregn` i [`fremskrivning.py`](../src/pensio
   skatten regnes af summen i året. Indbetalinger fordeles efter andel (forenkling). Højst tre forløb er et modelvalg.
   Om selskabet tilbyder deling, og hvad det koster, oplyses som forbehold. "Find bedste plan" flytter ikke en delt
   ordning.
+  **Rationalet**: udjævningen (afsnit 6.6) flytter forbruget mellem år, men skatten og modregningen i
+  pensionstillæg og ældrecheck følger udbetalingsåret. Én ratepension er næsten flad (restværdi / resterende år).
+  Flere forløb kan give høje år før folkepensionen, hvor der intet tillæg er at miste, en pause med lav personlig
+  indkomst og højt tillæg (finansieret af aldersopsparing, kapitalpension eller opsparing), eller udbetaling uden om
+  år med løn under mellemskattegrænsen. Gevinsten afhænger af borgeren og vises som ændringen i det faste beløb.
 - **Efter planens slutning** (040b): går tabellen længere end planen, fordi en ratepension udbetales længere,
   udjævnes kun årene til og med planens slutning. Opsparingen (og et valgt beløb tilbage) er brugt op der. I
   årene efter er beløbet årets egen indkomst, og opsparingen røres ikke. Hovedtallet og "Find bedste plan" ser
