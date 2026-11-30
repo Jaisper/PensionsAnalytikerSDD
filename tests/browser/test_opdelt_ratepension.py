@@ -129,3 +129,19 @@ def test_hvorfor_dele_op(side):
         tekst = boks.inner_text()
         assert "udbetales i året" in tekst and "pensionstillæg" in tekst and "pause" in tekst
         assert "det faste beløb" in tekst
+
+
+def test_find_bedste_plan_flytter_forloebene(side):
+    # Den bedste plan (007b, automatisk) må flytte forløbene; andelene og antallet ligger fast.
+    oid = til_ratepension(side)
+    del_op(side, oid)
+    side.click("#naeste")
+    til_resultat(side)
+    from tests.browser.conftest import vent_paa_planen
+    vent_paa_planen(side, timeout=180000)
+    dele = side.evaluate("tilstand.aktuelleSvar.ordninger[0].opdeling")
+    assert [d["andel_pct"] for d in dele] == [50, 50]
+    assert all(d["udbetaling_aar"] >= 10 for d in dele)
+    for li in side.locator(".forslag__liste li").all_inner_texts():
+        assert "Folkepension" in li or "forløb" in li     # forløbene har deres eget navn
+    assert side.fejl == []
