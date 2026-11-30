@@ -115,3 +115,17 @@ def test_axe_og_smalle_skaerme(side):
     for bredde in (360, 320):
         side.set_viewport_size({"width": bredde, "height": 800})
         side.wait_for_function(f"() => document.documentElement.scrollWidth <= {bredde}", timeout=5000)
+
+
+def test_hvorfor_dele_op(side):
+    # Rationalet står ved feltet, før og efter delingen: skat og tillæg følger udbetalingsåret, ikke forbruget.
+    oid = til_ratepension(side)
+    for delt in (False, True):
+        if delt:
+            side.click(f"#{oid}-del-op")
+        boks = side.locator(".opdeling details.laes")
+        assert boks.count() == 1 and boks.locator("summary").inner_text() == "Hvorfor dele op?"
+        boks.locator("summary").click()
+        tekst = boks.inner_text()
+        assert "udbetales i året" in tekst and "pensionstillæg" in tekst and "pause" in tekst
+        assert "det faste beløb" in tekst

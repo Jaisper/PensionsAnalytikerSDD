@@ -345,6 +345,18 @@ const MAKS_FORLOEB = 3;
 function opdelingFelt(o) {
   const tegnIgen = (fokus) => { tegnOrdninger(); $(fokus)?.focus(); };
   const hjaelpId = `${o.id}-opdeling-hjaelp`;
+  // Rationalet (042a): udjævningen flytter forbruget, men skat og tillæg følger udbetalingsåret.
+  const hvorfor = el("details", { class: "laes" }, el("summary", { tekst: "Hvorfor dele op?" }),
+    el("p", { tekst: "Skat og pensionstillæg regnes af det, der udbetales i året, ikke af det, du bruger. Det faste "
+      + "beløb fordeler dit forbrug, men flytter ikke skatten. Med flere forløb styrer du, hvornår pengene udbetales:" }),
+    el("ul", {},
+      el("li", { tekst: "Mange penge før folkepensionen, hvor der ikke er noget pensionstillæg at miste, og mindre bagefter." }),
+      el("li", { tekst: "En pause, hvor du lever af aldersopsparing, kapitalpension eller anden opsparing, mens "
+        + "ratepensionen ikke nedsætter dit pensionstillæg og din ældrecheck." }),
+      el("li", { tekst: "Uden om år med løn eller andre store indtægter, så mindre kommer over mellemskattegrænsen." }),
+      el("li", { tekst: "Et ekstra løft i nogle år, hvor forløbene overlapper, oven i et langt forløb." })),
+    el("p", { tekst: "Om det giver mere, ser du på det faste beløb, når du flytter forløbene, også på tidslinjen. "
+      + "For mange giver det kun lidt, fordi det faste beløb allerede er jævnt." }));
   const hjaelp = el("p", { class: "felt__hjaelp", id: hjaelpId,
     tekst: "En stor ratepension kan deles i op til tre forløb med hver sin start og varighed: efter hinanden, med pause "
       + "eller oven i hinanden. Hvert forløb skal vare mindst 10 år. Spørg dit pensionsselskab, om de kan dele den." });
@@ -357,7 +369,7 @@ function opdelingFelt(o) {
                     { andel_pct: 50, udbetaling_start_alder: start + aar, udbetaling_aar: 10 }];
       tegnIgen(`#${o.id}-1-andel_pct`);
     });
-    return el("div", { class: "felt opdeling", "data-felt": `ordninger[${o.id}].opdeling` }, knap, hjaelp);
+    return el("div", { class: "felt opdeling", "data-felt": `ordninger[${o.id}].opdeling` }, knap, hjaelp, hvorfor);
   }
   const sum = el("p", { class: "opdeling__sum", "aria-live": "polite" });
   const visSum = () => {
@@ -403,7 +415,7 @@ function opdelingFelt(o) {
   knapper.push(saml);
   visSum();
   return el("div", { class: "opdeling", "data-felt": `ordninger[${o.id}].opdeling` },
-    el("h4", { tekst: "Delt op i forløb" }), hjaelp, ...forloeb, sum, el("div", { class: "opdeling__knapper" }, knapper));
+    el("h4", { tekst: "Delt op i forløb" }), hjaelp, hvorfor, ...forloeb, sum, el("div", { class: "opdeling__knapper" }, knapper));
 }
 
 const OMLAEGNING = new Set(["ratepension", "livsvarig"]);
