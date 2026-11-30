@@ -35,7 +35,7 @@ def test_beregn_ok():
     assert r["ok"] is True
     v = r["data"]
     assert v["hovedtal"]["maaned"] > 0 and v["folkepensionsalder"] == 68
-    assert v["graenser"]["ordninger"]["o1"] == {"tidligste": 63, "oplyst": False}
+    assert v["graenser"]["ordninger"]["o1"] == {"tidligste": 63, "oplyst": False, "sidste_rate": 93}  # 042a
 
 
 def test_beregn_er_deterministisk_for_given_dato():

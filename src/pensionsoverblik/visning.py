@@ -311,6 +311,10 @@ def graenser(profil, satsaar: int) -> dict:
             ordninger[ordning.id]["seneste"] = math.ceil(ordninger[ordning.id]["tidligste"]) + \
                 o.v("ordning.kapitalpension.seneste_aar_efter_udbetalingsalder")
             ordninger[ordning.id]["kan_omlaegges"] = not ordning.afgift_betalt
+        if ordning.type in ("ratepension", "kapitalpension"):
+            # Sidste rate senest 30 år efter ordningens pensionsudbetalingsalder (PBL § 8, stk. 1, nr. 3 og § 11 A,
+            # stk. 1, nr. 4), som kernens validering. Gælder også en kapitalpension omlagt til ratepension.
+            ordninger[ordning.id]["sidste_rate"] = math.ceil(ordninger[ordning.id]["tidligste"]) +                 o.v("ordning.ratepension.maks_aar_efter_udbetalingsalder")
     # Feature 025: stopalderen fra den tidligste udbetaling til folkepensionsalderen. Uden ordninger
     # gælder loven for en ordning uden oprettelsesdato. En stopalder fra guiden udvider grænserne.
     tidligste = min((x["tidligste"] for x in ordninger.values()), default=None)

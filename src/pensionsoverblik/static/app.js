@@ -315,7 +315,7 @@ function tegnOrdningsliste(rod, liste, saetListe, nyType) {
       o.opdeling?.length ? null : ordningsFelt(o, "udbetaling_start_alder", o.type === "aldersopsparing" || o.type === "kapitalpension" ? "Udbetales (alder)" : "Udbetalingen starter (alder)",
         o.tidligste_udbetalingsalder ? `Tidligst udbetaling: ${decimal(o.tidligste_udbetalingsalder)} år (oplyst af selskabet).` : null,
         el("input", { inputmode: "numeric", value: o.udbetaling_start_alder })),
-      o.type === "ratepension" && !o.opdeling?.length ? ordningsFelt(o, "udbetaling_aar", "Udbetales over (antal år)", "Mindst 10 år.", el("input", { inputmode: "numeric", value: o.udbetaling_aar })) : null,
+      o.type === "ratepension" && !o.opdeling?.length ? ordningsFelt(o, "udbetaling_aar", "Udbetales over (antal år)", RATE_HJAELP, el("input", { inputmode: "numeric", value: o.udbetaling_aar })) : null,
       o.tidligste_udbetalingsalder
         ? null
         : ordningsFelt(o, "oprettet", "Hvornår blev ordningen oprettet?", "Bestemmer, hvornår du tidligst må få pengene.", oprettet),
@@ -345,6 +345,18 @@ const MAKS_FORLOEB = 3;
 function opdelingFelt(o) {
   const tegnIgen = (fokus) => { tegnOrdninger(); $(fokus)?.focus(); };
   const hjaelpId = `${o.id}-opdeling-hjaelp`;
+  // Rationalet (042a): udjævningen flytter forbruget, men skat og tillæg følger udbetalingsåret.
+  const hvorfor = el("details", { class: "laes" }, el("summary", { tekst: "Hvorfor dele op?" }),
+    el("p", { tekst: "Skat og pensionstillæg regnes af det, der udbetales i året, ikke af det, du bruger. Det faste "
+      + "beløb fordeler dit forbrug, men flytter ikke skatten. Med flere forløb styrer du, hvornår pengene udbetales:" }),
+    el("ul", {},
+      el("li", { tekst: "Mange penge før folkepensionen, hvor der ikke er noget pensionstillæg at miste, og mindre bagefter." }),
+      el("li", { tekst: "En pause, hvor du lever af aldersopsparing, kapitalpension eller anden opsparing, mens "
+        + "ratepensionen ikke nedsætter dit pensionstillæg og din ældrecheck." }),
+      el("li", { tekst: "Uden om år med løn eller andre store indtægter, så mindre kommer over mellemskattegrænsen." }),
+      el("li", { tekst: "Et ekstra løft i nogle år, hvor forløbene overlapper, oven i et langt forløb." })),
+    el("p", { tekst: "Om det giver mere, ser du på det faste beløb, når du flytter forløbene, også på tidslinjen. "
+      + "For mange giver det kun lidt, fordi det faste beløb allerede er jævnt." }));
   const hjaelp = el("p", { class: "felt__hjaelp", id: hjaelpId,
     tekst: "En stor ratepension kan deles i op til tre forløb med hver sin start og varighed: efter hinanden, med pause "
       + "eller oven i hinanden. Hvert forløb skal vare mindst 10 år. Spørg dit pensionsselskab, om de kan dele den." });
@@ -357,7 +369,7 @@ function opdelingFelt(o) {
                     { andel_pct: 50, udbetaling_start_alder: start + aar, udbetaling_aar: 10 }];
       tegnIgen(`#${o.id}-1-andel_pct`);
     });
-    return el("div", { class: "felt opdeling", "data-felt": `ordninger[${o.id}].opdeling` }, knap, hjaelp);
+    return el("div", { class: "felt opdeling", "data-felt": `ordninger[${o.id}].opdeling` }, knap, hjaelp, hvorfor);
   }
   const sum = el("p", { class: "opdeling__sum", "aria-live": "polite" });
   const visSum = () => {
@@ -403,9 +415,12 @@ function opdelingFelt(o) {
   knapper.push(saml);
   visSum();
   return el("div", { class: "opdeling", "data-felt": `ordninger[${o.id}].opdeling` },
-    el("h4", { tekst: "Delt op i forløb" }), hjaelp, ...forloeb, sum, el("div", { class: "opdeling__knapper" }, knapper));
+    el("h4", { tekst: "Delt op i forløb" }), hjaelp, hvorfor, ...forloeb, sum, el("div", { class: "opdeling__knapper" }, knapper));
 }
 
+// PBL § 8 og § 11 A: fristen regnes fra ordningens pensionsudbetalingsalder, ikke fra den valgte start.
+const RATE_HJAELP = "Mindst 10 år. Sidste rate skal udbetales senest 30 år efter, at du tidligst kan få pengene fra "
+  + "ordningen (fx som 90-årig, hvis det er fra 60 år). Starter du senere, bliver der færre år.";
 const OMLAEGNING = new Set(["ratepension", "livsvarig"]);
 const LOENTYPER = new Set(["ratepension", "livsvarig", "aldersopsparing"]);  // kan få pension fra lønnen (017c)
 
@@ -442,7 +457,7 @@ function kapitalFelter(o) {
     const form = o.udbetalingsform;
     aarFelt.hidden = !["portioner", "ratepension"].includes(form);
     aarHjaelp.textContent = form === "ratepension"
-      ? "10–30 år. Udbetalingen beskattes som personlig indkomst og nedsætter pensionstillægget."
+      ? `${RATE_HJAELP} Udbetalingen beskattes som personlig indkomst og nedsætter pensionstillægget.`
       : "Mindst 2. Den sidste portion skal udbetales senest 20 år efter, at du tidligst kan få pengene.";
     formHjaelp.textContent = {
       engangs: "Der betales 40 % afgift, og beløbet påvirker ikke dit pensionstillæg.",
@@ -1291,6 +1306,7 @@ function forskelligeGrundlag() {
 function synkroniserFormular() {
   // Tidslinjen ændrer start, periode og opsættelse — formularen viser altid det samme.
   const s = tilstand.aktuelleSvar;
+  let nyOpdeling = false;
   const pp = s.person?.partner?.profil;
   for (const o of [...tilstand.ordninger, ...tilstand.partnerOrdninger]) {
     const a = [...s.ordninger, ...(pp?.ordninger || [])].find((x) => x.id === o.id);
@@ -1298,7 +1314,11 @@ function synkroniserFormular() {
       o.udbetaling_start_alder = a.udbetaling_start_alder;
       if (a.udbetaling_aar) o.udbetaling_aar = a.udbetaling_aar;
       if (a.udbetalingsform) o.udbetalingsform = a.udbetalingsform;
-      if (a.opdeling?.length) o.opdeling = a.opdeling.map((d) => ({ ...d }));  // 042
+      // 042: også når den bedste plan foreslår en opdeling, eller man skifter tilbage til sin egen plan uden.
+      if (a.opdeling && JSON.stringify(a.opdeling) !== JSON.stringify(o.opdeling ?? [])) {
+        o.opdeling = a.opdeling.map((d) => ({ ...d }));
+        nyOpdeling = true;
+      }
     }
   }
   if (pp) {
@@ -1307,6 +1327,7 @@ function synkroniserFormular() {
     saetSlutFelter("p-", s.person.partner.antagelser);  // 040
   }
   saetSlutFelter("", s.antagelser);  // 040
+  if (nyOpdeling) tegnOrdninger();  // 042: kortet viser forløbene (eller den samlede ordning)
   $("#opsaettelse").value = s.antagelser.folkepension_opsaettelse_aar;
   $("#opsaettelse-v").textContent = s.antagelser.folkepension_opsaettelse_aar ? `${s.antagelser.folkepension_opsaettelse_aar} år` : "Nej";
   $("#afkast").value = s.antagelser.afkast_efter_pal * 100;
@@ -1852,19 +1873,25 @@ function tidslinjeRaekker(v) {
     const engang = ENGANGSTYPER.has(o.type) && (form === null || form === "engangs");
     const tidligste = Math.ceil(g.ordninger[kildeId]?.tidligste ?? aldre[0]);
     const seneste = g.ordninger[kildeId]?.seneste;
+    const sidsteRate = g.ordninger[kildeId]?.sidste_rate;
     const kontroller = {
       start: { navn: engang ? "Udbetales som" : "Start", label: `${titel}, ${engang ? "udbetales som" : "start"}`,
         ned: "Start 1 år tidligere", op: "Start 1 år senere", min: tidligste,
         get maks() {
           if (form === "engangs") return seneste;
           if (form === "portioner") return Math.max(tidligste, seneste - (o.udbetaling_aar || 2) + 1);
+          // Ratepension: mindst 10 år inden fristen for sidste rate (ordningens egen, PBL § 11 A / § 8).
+          if (sidsteRate && (o.type === "ratepension" || form === "ratepension"))
+            return Math.max(tidligste, sidsteRate - g.ratepension_aar.min + 1);
           return Math.max(tidligste, aldre.at(-1));
         },
         hent: () => o.udbetaling_start_alder, saet: (n) => { o.udbetaling_start_alder = n; }, tekst: (n) => `${n} år` },
     };
     if (o.type === "ratepension" || form === "ratepension") {
       kontroller.varighed = { navn: "Varighed", label: `${titel}, varighed`, ned: "Varighed 1 år kortere", op: "Varighed 1 år længere",
-        min: g.ratepension_aar.min, maks: g.ratepension_aar.maks,
+        min: g.ratepension_aar.min,
+        // Sidste rate senest som `sidsteRate`-årig: jo senere start, jo færre år.
+        get maks() { return sidsteRate ? Math.max(g.ratepension_aar.min, sidsteRate - o.udbetaling_start_alder + 1) : g.ratepension_aar.maks; },
         hent: () => o.udbetaling_aar || g.ratepension_aar.min, saet: (n) => { o.udbetaling_aar = n; }, tekst: (n) => `${n} år` };
     }
     if (form === "portioner") {
@@ -2039,6 +2066,9 @@ function aendringTekst(a, engang) {
   if (a.felt === "form") return `${FORM_TEKST[a.fra.form](a.fra.aar)} → ${FORM_TEKST[a.til.form](a.til.aar)}`;
   if (a.felt === "varighed") return `varighed ${a.fra} → ${a.til} år`;
   if (a.felt === "opsaettelse") return `udskyd ${a.fra} → ${a.til} år`;
+  if (a.felt === "opdeling")  // 042 US3
+    return `del op i ${a.til.length} forløb: ` + a.til.map((d) => `${decimal(d.andel_pct)} % fra ${d.udbetaling_start_alder} år i ${d.udbetaling_aar} år`).join(" og ")
+      + " (spørg dit pensionsselskab, om de kan dele den)";
   return `${engang ? "udbetales som" : "start"} ${a.fra} → ${a.til} år`;
 }
 
@@ -2310,8 +2340,10 @@ function tegnPlanLinje() {
   const maaned = +$("#hovedtal").dataset.vaerdi;
   if (p.vist === "bedste") p.bedsteMaaned = maaned;
   const liste = el("ul", { class: "forslag__liste" }, p.aendringer.map((a) => {
-    const o = (a.hvem === "partner" ? tilstand.aktuelleSvar.person.partner.profil.ordninger : tilstand.aktuelleSvar.ordninger)
-      .find((x) => x.id === a.id);
+    const [kid, nr] = String(a.id).split("#");  // 042a: et forløb i en opdelt ratepension hedder "<id>#n"
+    const kilde = (a.hvem === "partner" ? tilstand.aktuelleSvar.person.partner.profil.ordninger : tilstand.aktuelleSvar.ordninger)
+      .find((x) => x.id === kid);
+    const o = kilde && nr ? { ...kilde, id: a.id } : kilde;
     const titel = (o ? ordningstitel(o) : "Folkepension") + (a.hvem === "partner" ? " (din partner)" : "");
     return el("li", {}, el("strong", { tekst: `${titel}: ` }), aendringTekst(a, o && ENGANGSTYPER.has(o.type)));
   }));

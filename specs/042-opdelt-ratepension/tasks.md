@@ -16,6 +16,17 @@
 - [x] T009 `index.html`/`app.js`: "Del op i flere forløb" ved ratepensionen
 - [x] T010 `docs/metode.md`: afsnit om opdeling
 
-## Trin 3 (senere): optimering (US3)
+## Trin 2a: rationale, fristen pr. ordning og optimering af forløbene (2026-11-30)
 
-- [ ] T011 Søgning over opdelinger over en saldotærskel, omfang oplyst, forbehold; kalibrering af grænsen på 3
+- [x] T012 "Hvorfor dele op?" ved feltet, i forklaringen og i metodebeskrivelsen
+- [x] T013 Fristen for sidste rate pr. ordning på tidslinjen (research.md R003)
+- [x] T014 "Find bedste plan" flytter start og varighed for hvert forløb; andelene ligger fast
+- [x] T015 Værnet "ingen nye huller" måles for en opdelt ordning mod det mildeste af planen og samme ordning
+  uopdelt (produktejeren) — `tests/optimering/test_opdelt_vaern.py`
+
+## Trin 3: optimering (US3)
+
+- [x] T011 "Find bedste plan" foreslår en deling i to forløb fra 3 mio. kr. (produktejeren), målt på det faste
+  beløb; ni startmønstre og videre søgning; kun når det hæver hovedtallet — `tests/app/test_opdelt_ratepension_app.py`,
+  `tests/browser/test_opdelt_ratepension.py`
+- [ ] T016 Kalibrering af grænsen på 3 forløb (tidl. SC-007): forslag med 3 forløb afprøves ikke endnu

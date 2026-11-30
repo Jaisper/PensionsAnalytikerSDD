@@ -535,8 +535,17 @@ Beregningsmotoren<!-- teknisk --> (`beregn` i [`fremskrivning.py`](../src/pensio
   før første udbetaling, som ikke beskattes (PBL § 41, stk. 1, nr. 3). Hvert forløb regnes som en selvstændig
   ratepension (§ 11 A)<!-- teknisk --> (`opdeling.py` udfolder det til ordningen `<id>#n`)<!-- /teknisk -->, så
   skatten regnes af summen i året. Indbetalinger fordeles efter andel (forenkling). Højst tre forløb er et modelvalg.
-  Om selskabet tilbyder deling, og hvad det koster, oplyses som forbehold. "Find bedste plan" flytter ikke en delt
-  ordning.
+  Om selskabet tilbyder deling, og hvad det koster, oplyses som forbehold. "Find bedste plan" flytter start og
+  varighed for hvert forløb, men ikke andelene. Er ratepensionen på mindst 3 mio. kr. og ikke delt, afprøver den
+  også ni startmønstre for en deling i to forløb (stafet, overlap og pause; 30, 50 og 70 %) og søger videre fra det
+  bedste. En deling foreslås kun, når den hæver det faste beløb efter afrunding i forhold til den bedste uopdelte
+  plan. Typisk vinder et kort og et langt forløb fra samme start: mange penge tidligt og en lang hale. Værnet mod nye huller i indkomsten måles da mod det mildeste af
+  planen og samme ordning uopdelt, så en opdeling aldrig gør søgningen strengere end uden.
+  **Rationalet**: udjævningen (afsnit 6.6) flytter forbruget mellem år, men skatten og modregningen i
+  pensionstillæg og ældrecheck følger udbetalingsåret. Én ratepension er næsten flad (restværdi / resterende år).
+  Flere forløb kan give høje år før folkepensionen, hvor der intet tillæg er at miste, en pause med lav personlig
+  indkomst og højt tillæg (finansieret af aldersopsparing, kapitalpension eller opsparing), eller udbetaling uden om
+  år med løn under mellemskattegrænsen. Gevinsten afhænger af borgeren og vises som ændringen i det faste beløb.
 - **Efter planens slutning** (040b): går tabellen længere end planen, fordi en ratepension udbetales længere,
   udjævnes kun årene til og med planens slutning. Opsparingen (og et valgt beløb tilbage) er brugt op der. I
   årene efter er beløbet årets egen indkomst, og opsparingen røres ikke. Hovedtallet og "Find bedste plan" ser

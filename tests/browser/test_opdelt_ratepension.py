@@ -115,3 +115,63 @@ def test_axe_og_smalle_skaerme(side):
     for bredde in (360, 320):
         side.set_viewport_size({"width": bredde, "height": 800})
         side.wait_for_function(f"() => document.documentElement.scrollWidth <= {bredde}", timeout=5000)
+
+
+def test_hvorfor_dele_op(side):
+    # Rationalet står ved feltet, før og efter delingen: skat og tillæg følger udbetalingsåret, ikke forbruget.
+    oid = til_ratepension(side)
+    for delt in (False, True):
+        if delt:
+            side.click(f"#{oid}-del-op")
+        boks = side.locator(".opdeling details.laes")
+        assert boks.count() == 1 and boks.locator("summary").inner_text() == "Hvorfor dele op?"
+        boks.locator("summary").click()
+        tekst = boks.inner_text()
+        assert "udbetales i året" in tekst and "pensionstillæg" in tekst and "pause" in tekst
+        assert "det faste beløb" in tekst
+
+
+def test_find_bedste_plan_flytter_forloebene(side):
+    # Den bedste plan (007b, automatisk) må flytte forløbene; andelene og antallet ligger fast.
+    oid = til_ratepension(side)
+    del_op(side, oid)
+    side.click("#naeste")
+    til_resultat(side)
+    from tests.browser.conftest import vent_paa_planen
+    vent_paa_planen(side, timeout=180000)
+    dele = side.evaluate("tilstand.aktuelleSvar.ordninger[0].opdeling")
+    assert [d["andel_pct"] for d in dele] == [50, 50]
+    assert all(d["udbetaling_aar"] >= 10 for d in dele)
+    linjer = side.locator(".forslag__liste li").all_text_contents()   # listen kan være foldet sammen
+    assert linjer and any("forløb" in li for li in linjer)              # forløbene er flyttet og har deres navn
+    assert all("Folkepension" in li or "forløb" in li for li in linjer)
+    assert side.fejl == []
+
+
+def test_find_bedste_plan_foreslaar_en_opdeling(side):
+    # 042 US3: en ratepension på 5 mio. kr. fra 65 år; den bedste plan deler den op (app-testen viser hvorfor).
+    side.fill("#foedselsdato", "1966-05-01")
+    side.fill("#kommune", "Aarhus")
+    side.check("input[name=civilstand][value=enlig]")
+    side.click("#naeste")
+    side.select_option("#ny-type", "ratepension")
+    side.click("#tilfoej-ordning")
+    oid = side.evaluate("tilstand.ordninger[0].id")
+    side.fill(f"#{oid}-saldo", "5.000.000")
+    side.fill(f"#{oid}-udbetaling_start_alder", "65")
+    side.fill(f"#{oid}-udbetaling_aar", "10")
+    side.click("#naeste")
+    til_resultat(side)
+    from tests.browser.conftest import vent_paa_planen
+    vent_paa_planen(side, timeout=240000)
+    dele = side.evaluate("tilstand.aktuelleSvar.ordninger[0].opdeling")
+    assert len(dele) == 2 and sum(d["andel_pct"] for d in dele) == 100
+    assert side.evaluate("tilstand.ordninger[0].opdeling.length") == 2        # guiden viser forløbene
+    linjer = side.locator(".forslag__liste li").all_text_contents()
+    assert any("del op i 2 forløb" in li and "pensionsselskab" in li for li in linjer)
+    assert side.locator(f'.tl-raekke[data-id="{oid}#1"]').count() == 1
+    # Tilbage til egen plan: ordningen er samlet igen.
+    side.get_by_role("button", name="Brug min egen plan").click()
+    side.wait_for_function("() => tilstand.aktuelleSvar.ordninger[0].opdeling.length === 0")
+    assert side.evaluate("tilstand.ordninger[0].opdeling.length") == 0
+    assert side.fejl == []
