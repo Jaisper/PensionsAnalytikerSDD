@@ -561,6 +561,8 @@ def optimer(guide_json: str, idag: str, fremdrift=None, hvem: str = "dig") -> di
     aendringer = []
     if forbedret:
         for oid, til in plan.starter.items():
+            if oid not in r.udgangspunkt.starter:
+                continue  # et forløb i en foreslået opdeling (042 US3): står under "opdeling" nedenfor
             if til != r.udgangspunkt.starter[oid]:
                 aendringer.append({"id": oid, "felt": "start", "fra": r.udgangspunkt.starter[oid], "til": til})
             if oid in plan.varighed and plan.varighed[oid] != r.udgangspunkt.varighed[oid]:
@@ -570,6 +572,8 @@ def optimer(guide_json: str, idag: str, fremdrift=None, hvem: str = "dig") -> di
             if til != fra:
                 aendringer.append({"id": oid, "felt": "form", "fra": {"form": fra[0], "aar": fra[1]},
                                    "til": {"form": til[0], "aar": til[1]}})
+        for kid in plan.opdeling:
+            aendringer.append({"id": kid, "felt": "opdeling", "fra": None, "til": _ny_opdeling(plan, kid)})
         if plan.opsaettelse != r.udgangspunkt.opsaettelse:
             aendringer.append({"id": "folkepension", "felt": "opsaettelse", "fra": r.udgangspunkt.opsaettelse, "til": plan.opsaettelse})
     ordninger = {oid: {"udbetaling_start_alder": start} for oid, start in plan.starter.items()}
@@ -577,12 +581,38 @@ def optimer(guide_json: str, idag: str, fremdrift=None, hvem: str = "dig") -> di
         ordninger.setdefault(oid, {})["udbetaling_aar"] = aar
     for oid, (form, aar) in plan.form.items():
         ordninger.setdefault(oid, {}).update({"udbetalingsform": form, "udbetaling_aar": aar})
+    for kid in plan.opdeling:  # 042 US3: en foreslået opdeling i guidens form
+        for oid in [x for x in ordninger if x.startswith(f"{kid}#")]:
+            del ordninger[oid]
+        ordninger[kid] = {"opdeling": _ny_opdeling(plan, kid)}
+    _forloeb_tilbage(ordninger, data, hvem)
     return _ok({
         "forbedret": forbedret, "foer": foer, "efter": efter if forbedret else foer,
         "aendringer": aendringer,
         "plan": {"ordninger": ordninger, "folkepension_opsaettelse_aar": plan.opsaettelse},
         "evalueret": r.evalueret, "mulige": r.mulige, "udtoemmende": r.udtoemmende,
     })
+
+
+def _ny_opdeling(plan, kid: str) -> list[dict]:
+    """En foreslået opdeling (042 US3) som guidens `opdeling`: andel i % og forløbenes start og varighed."""
+    return [{"andel_pct": round(andel * 100, 4), "udbetaling_start_alder": plan.starter[f"{kid}#{i}"],
+             "udbetaling_aar": plan.varighed[f"{kid}#{i}"]} for i, andel in enumerate(plan.opdeling[kid], start=1)]
+
+
+def _forloeb_tilbage(ordninger: dict, data: dict, hvem: str) -> None:
+    """Forslaget for forløbene i en opdelt ratepension (`<id>#n`, 042a) i guidens form: hele `opdeling` med
+    andelene uændret og start og varighed fra forslaget."""
+    kilde = data.get("ordninger") or []
+    if hvem == "partner":
+        kilde = ((data.get("person") or {}).get("partner") or {}).get("profil", {}).get("ordninger") or []
+    guide = {o.get("id"): o for o in kilde}
+    for oid in [x for x in ordninger if "#" in x]:
+        felter = ordninger.pop(oid)
+        kid, nr = oid.split("#")
+        dele = ordninger.setdefault(kid, {}).setdefault(
+            "opdeling", [dict(d) for d in guide.get(kid, {}).get("opdeling") or []])
+        dele[int(nr) - 1].update(felter)
 
 
 def forsikringer(guide_json: str, forsikringer_json: str, idag: str, hvem: str = "dig") -> dict:

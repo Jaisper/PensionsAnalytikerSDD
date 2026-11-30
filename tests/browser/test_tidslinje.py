@@ -123,7 +123,9 @@ def test_tastatur(resultat):
     g = greb(resultat, "o2")
     g.focus()
     g.press("End")
-    assert varighed(resultat, "o2") == 30
+    # 042a: sidste rate senest som 94-årig (tidligst 64 + 30, PBL § 11 A); fra 69 højst 26 år. Før stod her 30,
+    # som kernen afviste ("sat tilbage").
+    assert varighed(resultat, "o2") == 26
 
 
 def test_aria(resultat):
@@ -133,7 +135,7 @@ def test_aria(resultat):
     assert "67" in b.get_attribute("aria-valuetext")
     assert "Ratepension" in b.get_attribute("aria-label")
     g = greb(resultat, "o2")
-    assert (g.get_attribute("role"), g.get_attribute("aria-valuemin"), g.get_attribute("aria-valuemax")) == ("slider", "10", "30")
+    assert (g.get_attribute("role"), g.get_attribute("aria-valuemin"), g.get_attribute("aria-valuemax")) == ("slider", "10", "28")  # 042a: fra 67 til 94
     assert bjaelke(resultat, "folkepension").get_attribute("aria-valuemax") == "10"
 
 
@@ -181,3 +183,10 @@ def test_kompakt_axe_og_360_px(resultat):
             .slice(0, 12).map(e => `${e.tagName}#${e.id}.${e.className} ${Math.round(e.getBoundingClientRect().right)}`)""")
         pytest.fail(f"Vandret scroll ved 360 px: {resultat.evaluate('document.documentElement.scrollWidth')} px. Stikker ud: {ud}")
     assert resultat.fejl == []
+
+
+def test_ratepensionens_graense_foelger_ordningen(resultat):
+    # o2: tidligst 64, så sidste rate senest som 94-årig (PBL § 11 A / § 8). Fra 67 højst 28 år; start højst 85.
+    k = "tilstand.tlRaekker.find((r) => r.id === 'o2').kontroller"
+    assert resultat.evaluate(f"{k}.varighed.maks") == 28
+    assert resultat.evaluate(f"{k}.start.maks") == 85

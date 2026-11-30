@@ -14,9 +14,11 @@ def test_tidligste_alder_pr_ordning():
     ))
     g = graenser(profil, 2026)
     assert g["ordninger"] == {
-        "a": {"tidligste": 63, "oplyst": False},
+        # 042a: sidste rate senest 30 år efter pensionsudbetalingsalderen (PBL § 8 og § 11 A).
+        "a": {"tidligste": 63, "oplyst": False, "sidste_rate": 93},
         "b": {"tidligste": 65, "oplyst": False},
-        "c": {"tidligste": 60, "oplyst": True, "seneste": 80, "kan_omlaegges": True},  # 009: kapitalpension
+        "c": {"tidligste": 60, "oplyst": True, "seneste": 80, "kan_omlaegges": True,  # 009: kapitalpension
+              "sidste_rate": 90},  # 042a: hvis den omlægges til ratepension
     }
     assert g["ratepension_aar"] == {"min": 10, "maks": 30}
     assert g["opsaettelse_maks"] == 10

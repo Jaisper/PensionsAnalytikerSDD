@@ -76,6 +76,13 @@ Det vises som "tjek med dit pensionsselskab".
   som sådan.
 - Q: Skal "Find bedste plan" selv foreslå en opdeling? → A: **Ja, men kun over en saldotærskel (produktejer).**
   Bygges i et senere trin (US3).
+- Q: Tærskel og mål for forslag om opdeling (US3)? → A: **Fra 3 mio. kr., målt på det faste beløb
+  (produktejer, 2026-11-30).** Kun to forløb foreslås; andelene 30, 50 og 70 %.
+- Q: Må "Find bedste plan" flytte forløbene i en opdeling, borgeren selv har lavet? → A: **Ja (produktejer,
+  2026-11-30)**: start og varighed pr. forløb; andelene ligger fast.
+- Q: Værnet "ingen nye huller i indkomsten" (007) måles mod borgerens plan. En opdeling, der spreder udbetalingen
+  ud, gjorde søgningen strengere end uden opdeling. → A: **For en opdelt ordning måles værnet mod det mildeste af
+  planen og samme ordning uopdelt (produktejer).** Målet er stadig planens eget faste beløb.
 
 ## Rettelser til udkastet
 

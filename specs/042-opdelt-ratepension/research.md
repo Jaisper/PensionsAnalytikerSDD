@@ -36,11 +36,23 @@ Skattestyrelsen (SKM2023.265.SR, https://info.skat.dk/data.aspx?oid=2386797) næ
 mellem 10 og 30 år" og behandler en delvis overført ordning som en "selvstændig nyoprettet pensionsordning". Det
 støtter modellen, men er ikke en generel regel om opdeling.
 
-## R003 Fund uden for 042
+## R003 Fristen for sidste rate (afklaret 2026-11-30)
 
-Registrets kilde for `maks_aar_efter_udbetalingsalder` ("sidste rate senest i kalenderåret 30 år efter
-pensionsudbetalingsalderen") er ikke genfundet ordret i C.A.10.2.2.4.1, som taler om "den maksimale
-udbetalingsperiode for ordningen". Status ændres ikke her; den bør gennemgås ved næste satsopdatering.
+Lovteksten bekræfter registrets kilde for `maks_aar_efter_udbetalingsalder`. Fristen er en frist fra ordningens
+pensionsudbetalingsalder, ikke en længste varighed fra den valgte start:
+
+- PBL § 8, stk. 1, nr. 3 (rateforsikring): "Der kan ikke aftales senere forfaldstidspunkt for sidste rate, end
+  første policedag 30 år efter, at den forsikrede når pensionsudbetalingsalderen."
+- PBL § 11 A, stk. 1, nr. 4 (rateopsparing): "…end kalenderåret 30 år efter, at kontohaveren når
+  pensionsudbetalingsalderen."
+- JV C.A.10.2.2.1.1: grænsen var 25 år før 1. januar 2018 (lov nr. 1682 af 26. december 2017), og en
+  rateforsikring kan derfor ikke oprettes senere end 20 år efter pensionsudbetalingsalderen.
+
+Kilde: https://danskelove.dk/pensionsbeskatningsloven/8 og /11a (ikke sammenholdt med Retsinformation).
+
+**Følge (042a)**: Valideringen var allerede rigtig. Tidslinjen viser nu fristen for den enkelte ordning:
+varigheden højst `sidste_rate − start + 1` og start højst `sidste_rate − min_aar + 1`
+(`visning.graenser`, `ordninger[id].sidste_rate`). Hjælpeteksten forklarer, at senere start giver færre år.
 
 ## R004 Modelvalg (ikke lov)
 
