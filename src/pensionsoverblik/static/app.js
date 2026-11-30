@@ -315,7 +315,7 @@ function tegnOrdningsliste(rod, liste, saetListe, nyType) {
       o.opdeling?.length ? null : ordningsFelt(o, "udbetaling_start_alder", o.type === "aldersopsparing" || o.type === "kapitalpension" ? "Udbetales (alder)" : "Udbetalingen starter (alder)",
         o.tidligste_udbetalingsalder ? `Tidligst udbetaling: ${decimal(o.tidligste_udbetalingsalder)} år (oplyst af selskabet).` : null,
         el("input", { inputmode: "numeric", value: o.udbetaling_start_alder })),
-      o.type === "ratepension" && !o.opdeling?.length ? ordningsFelt(o, "udbetaling_aar", "Udbetales over (antal år)", "Mindst 10 år.", el("input", { inputmode: "numeric", value: o.udbetaling_aar })) : null,
+      o.type === "ratepension" && !o.opdeling?.length ? ordningsFelt(o, "udbetaling_aar", "Udbetales over (antal år)", RATE_HJAELP, el("input", { inputmode: "numeric", value: o.udbetaling_aar })) : null,
       o.tidligste_udbetalingsalder
         ? null
         : ordningsFelt(o, "oprettet", "Hvornår blev ordningen oprettet?", "Bestemmer, hvornår du tidligst må få pengene.", oprettet),
@@ -418,6 +418,9 @@ function opdelingFelt(o) {
     el("h4", { tekst: "Delt op i forløb" }), hjaelp, hvorfor, ...forloeb, sum, el("div", { class: "opdeling__knapper" }, knapper));
 }
 
+// PBL § 8 og § 11 A: fristen regnes fra ordningens pensionsudbetalingsalder, ikke fra den valgte start.
+const RATE_HJAELP = "Mindst 10 år. Sidste rate skal udbetales senest 30 år efter, at du tidligst kan få pengene fra "
+  + "ordningen (fx som 90-årig, hvis det er fra 60 år). Starter du senere, bliver der færre år.";
 const OMLAEGNING = new Set(["ratepension", "livsvarig"]);
 const LOENTYPER = new Set(["ratepension", "livsvarig", "aldersopsparing"]);  // kan få pension fra lønnen (017c)
 
@@ -454,7 +457,7 @@ function kapitalFelter(o) {
     const form = o.udbetalingsform;
     aarFelt.hidden = !["portioner", "ratepension"].includes(form);
     aarHjaelp.textContent = form === "ratepension"
-      ? "10–30 år. Udbetalingen beskattes som personlig indkomst og nedsætter pensionstillægget."
+      ? `${RATE_HJAELP} Udbetalingen beskattes som personlig indkomst og nedsætter pensionstillægget.`
       : "Mindst 2. Den sidste portion skal udbetales senest 20 år efter, at du tidligst kan få pengene.";
     formHjaelp.textContent = {
       engangs: "Der betales 40 % afgift, og beløbet påvirker ikke dit pensionstillæg.",
@@ -1864,19 +1867,25 @@ function tidslinjeRaekker(v) {
     const engang = ENGANGSTYPER.has(o.type) && (form === null || form === "engangs");
     const tidligste = Math.ceil(g.ordninger[kildeId]?.tidligste ?? aldre[0]);
     const seneste = g.ordninger[kildeId]?.seneste;
+    const sidsteRate = g.ordninger[kildeId]?.sidste_rate;
     const kontroller = {
       start: { navn: engang ? "Udbetales som" : "Start", label: `${titel}, ${engang ? "udbetales som" : "start"}`,
         ned: "Start 1 år tidligere", op: "Start 1 år senere", min: tidligste,
         get maks() {
           if (form === "engangs") return seneste;
           if (form === "portioner") return Math.max(tidligste, seneste - (o.udbetaling_aar || 2) + 1);
+          // Ratepension: mindst 10 år inden fristen for sidste rate (ordningens egen, PBL § 11 A / § 8).
+          if (sidsteRate && (o.type === "ratepension" || form === "ratepension"))
+            return Math.max(tidligste, sidsteRate - g.ratepension_aar.min + 1);
           return Math.max(tidligste, aldre.at(-1));
         },
         hent: () => o.udbetaling_start_alder, saet: (n) => { o.udbetaling_start_alder = n; }, tekst: (n) => `${n} år` },
     };
     if (o.type === "ratepension" || form === "ratepension") {
       kontroller.varighed = { navn: "Varighed", label: `${titel}, varighed`, ned: "Varighed 1 år kortere", op: "Varighed 1 år længere",
-        min: g.ratepension_aar.min, maks: g.ratepension_aar.maks,
+        min: g.ratepension_aar.min,
+        // Sidste rate senest som `sidsteRate`-årig: jo senere start, jo færre år.
+        get maks() { return sidsteRate ? Math.max(g.ratepension_aar.min, sidsteRate - o.udbetaling_start_alder + 1) : g.ratepension_aar.maks; },
         hent: () => o.udbetaling_aar || g.ratepension_aar.min, saet: (n) => { o.udbetaling_aar = n; }, tekst: (n) => `${n} år` };
     }
     if (form === "portioner") {
