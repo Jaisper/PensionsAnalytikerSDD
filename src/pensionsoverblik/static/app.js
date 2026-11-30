@@ -312,10 +312,10 @@ function tegnOrdningsliste(rod, liste, saetListe, nyType) {
     const felter = [
       ordningsFelt(o, "saldo", "Opsparing i dag (kr.)", null, tal("saldo")),
       ordningsFelt(o, "aarlig_indbetaling", "Indbetaling pr. år (kr.)", "Efter arbejdsmarkedsbidrag. 0 hvis du ikke indbetaler mere. Har du skrevet pensionsprocenter ved lønnen, bruger vi beløbet til at fordele pengene.", tal("aarlig_indbetaling")),
-      ordningsFelt(o, "udbetaling_start_alder", o.type === "aldersopsparing" || o.type === "kapitalpension" ? "Udbetales (alder)" : "Udbetalingen starter (alder)",
+      o.opdeling?.length ? null : ordningsFelt(o, "udbetaling_start_alder", o.type === "aldersopsparing" || o.type === "kapitalpension" ? "Udbetales (alder)" : "Udbetalingen starter (alder)",
         o.tidligste_udbetalingsalder ? `Tidligst udbetaling: ${decimal(o.tidligste_udbetalingsalder)} år (oplyst af selskabet).` : null,
         el("input", { inputmode: "numeric", value: o.udbetaling_start_alder })),
-      o.type === "ratepension" ? ordningsFelt(o, "udbetaling_aar", "Udbetales over (antal år)", "Mindst 10 år.", el("input", { inputmode: "numeric", value: o.udbetaling_aar })) : null,
+      o.type === "ratepension" && !o.opdeling?.length ? ordningsFelt(o, "udbetaling_aar", "Udbetales over (antal år)", "Mindst 10 år.", el("input", { inputmode: "numeric", value: o.udbetaling_aar })) : null,
       o.tidligste_udbetalingsalder
         ? null
         : ordningsFelt(o, "oprettet", "Hvornår blev ordningen oprettet?", "Bestemmer, hvornår du tidligst må få pengene.", oprettet),
@@ -332,10 +332,78 @@ function tegnOrdningsliste(rod, liste, saetListe, nyType) {
       o.kilde ? el("p", { class: "aflaest", tekst: `Aflæst fra rapporten: ${o.kilde}` }) : null,
       o.usikkerheder?.length ? el("ul", { class: "usikkerheder", "aria-label": "Tjek disse oplysninger" }, o.usikkerheder.map((u) => el("li", { tekst: u }))) : null,
       el("div", { class: "ordning__felter" }, felter),
+      o.type === "ratepension" ? opdelingFelt(o) : null,
       o.type === "kapitalpension" ? el("div", { class: "ordning__felter" }, kapitalFelter(o)) : null,
       LOENTYPER.has(o.type) ? loenFelt(o) : null,
       ENGANGSTYPER.has(o.type) ? bufferFelt(o) : null);
   }));
+}
+
+/* Feature 042: en ratepension delt op i 2–3 forløb, hvert med andel (%), start og antal år. Kernen udfolder dem
+   til ordninger "<id>#n" og validerer § 11 A for hvert; fejl vises ved forløbets felt. */
+const MAKS_FORLOEB = 3;
+function opdelingFelt(o) {
+  const tegnIgen = (fokus) => { tegnOrdninger(); $(fokus)?.focus(); };
+  const hjaelpId = `${o.id}-opdeling-hjaelp`;
+  const hjaelp = el("p", { class: "felt__hjaelp", id: hjaelpId,
+    tekst: "En stor ratepension kan deles i op til tre forløb med hver sin start og varighed: efter hinanden, med pause "
+      + "eller oven i hinanden. Hvert forløb skal vare mindst 10 år. Spørg dit pensionsselskab, om de kan dele den." });
+  if (!o.opdeling?.length) {
+    const knap = el("button", { type: "button", class: "knap knap--sekundaer", id: `${o.id}-del-op`, "aria-describedby": hjaelpId,
+      tekst: "Del op i flere forløb" });
+    knap.addEventListener("click", () => {
+      const start = beloeb(o.udbetaling_start_alder) || 65, aar = beloeb(o.udbetaling_aar) || 10;
+      o.opdeling = [{ andel_pct: 50, udbetaling_start_alder: start, udbetaling_aar: aar },
+                    { andel_pct: 50, udbetaling_start_alder: start + aar, udbetaling_aar: 10 }];
+      tegnIgen(`#${o.id}-1-andel_pct`);
+    });
+    return el("div", { class: "felt opdeling", "data-felt": `ordninger[${o.id}].opdeling` }, knap, hjaelp);
+  }
+  const sum = el("p", { class: "opdeling__sum", "aria-live": "polite" });
+  const visSum = () => {
+    const i_alt = o.opdeling.reduce((t, d) => t + (beloeb(d.andel_pct) || 0), 0);
+    sum.textContent = `I alt ${decimal(i_alt)} % af saldoen${Math.abs(i_alt - 100) > 0.01 ? " – skal være 100 %" : ""}.`;
+  };
+  const forloeb = o.opdeling.map((d, i) => {
+    const nr = i + 1, del = `${o.id}#${nr}`;
+    const felt = (navn, label, enhed) => {
+      const id = `${o.id}-${nr}-${navn}`;
+      const input = el("input", { id, inputmode: "numeric", value: d[navn] ?? "" });
+      input.addEventListener("input", () => { d[navn] = input.value; if (navn === "andel_pct") visSum(); });
+      const dataFelt = navn === "andel_pct" ? `ordninger[${o.id}].opdeling` : `ordninger[${del}].${navn}`;
+      return el("div", { class: "felt", "data-felt": dataFelt }, el("label", { for: id, tekst: `${label} (${enhed})` }), input);
+    };
+    const fjern = o.opdeling.length > 2 ? el("button", { type: "button", class: "knap knap--tekst", tekst: "Fjern forløb",
+      "aria-label": `Fjern forløb ${nr}` }) : null;
+    fjern?.addEventListener("click", () => { o.opdeling.splice(i, 1); tegnIgen(`#${o.id}-1-andel_pct`); });
+    return el("fieldset", { class: "opdeling__forloeb", "data-forloeb": String(nr) },
+      el("legend", { tekst: `Forløb ${nr}` }),
+      felt("andel_pct", "Andel", "%"), felt("udbetaling_start_alder", "Starter", "alder"),
+      felt("udbetaling_aar", "Udbetales over", "antal år"), fjern);
+  });
+  const knapper = [];
+  if (o.opdeling.length < MAKS_FORLOEB) {
+    const tilfoej = el("button", { type: "button", class: "knap knap--sekundaer", tekst: "Tilføj forløb" });
+    tilfoej.addEventListener("click", () => {
+      const sidste = o.opdeling.at(-1);
+      o.opdeling.push({ andel_pct: 0, udbetaling_start_alder: (beloeb(sidste.udbetaling_start_alder) || 65) + (beloeb(sidste.udbetaling_aar) || 10),
+        udbetaling_aar: 10 });
+      tegnIgen(`#${o.id}-${o.opdeling.length}-andel_pct`);
+    });
+    knapper.push(tilfoej);
+  }
+  const saml = el("button", { type: "button", class: "knap knap--tekst", id: `${o.id}-saml`, tekst: "Saml igen" });
+  saml.addEventListener("click", () => {
+    const foerste = o.opdeling[0];
+    o.udbetaling_start_alder = foerste.udbetaling_start_alder;
+    o.udbetaling_aar = foerste.udbetaling_aar;
+    o.opdeling = [];
+    tegnIgen(`#${o.id}-del-op`);
+  });
+  knapper.push(saml);
+  visSum();
+  return el("div", { class: "opdeling", "data-felt": `ordninger[${o.id}].opdeling` },
+    el("h4", { tekst: "Delt op i forløb" }), hjaelp, ...forloeb, sum, el("div", { class: "opdeling__knapper" }, knapper));
 }
 
 const OMLAEGNING = new Set(["ratepension", "livsvarig"]);
@@ -432,6 +500,10 @@ function ordningSvar(o) {
     tidligste_udbetalingsalder: o.tidligste_udbetalingsalder ?? null,
     i_buffer: o.i_buffer !== false,
     fra_loen: LOENTYPER.has(o.type) && o.fra_loen !== false,
+    opdeling: o.type === "ratepension" && o.opdeling?.length  // 042
+      ? o.opdeling.map((d) => ({ andel_pct: beloeb(d.andel_pct), udbetaling_start_alder: beloeb(d.udbetaling_start_alder),
+        udbetaling_aar: beloeb(d.udbetaling_aar) }))
+      : [],
   };
 }
 
@@ -1226,6 +1298,7 @@ function synkroniserFormular() {
       o.udbetaling_start_alder = a.udbetaling_start_alder;
       if (a.udbetaling_aar) o.udbetaling_aar = a.udbetaling_aar;
       if (a.udbetalingsform) o.udbetalingsform = a.udbetalingsform;
+      if (a.opdeling?.length) o.opdeling = a.opdeling.map((d) => ({ ...d }));  // 042
     }
   }
   if (pp) {
@@ -1751,9 +1824,11 @@ function aktivSvar() {
 }
 
 function ordningstitel(o) {
-  const g = [...tilstand.ordninger, ...tilstand.partnerOrdninger].find((x) => x.id === o.id);
+  const [kilde, nr] = String(o.id).split("#");  // 042: forløb n af en opdelt ratepension hedder "<id>#n"
+  const g = [...tilstand.ordninger, ...tilstand.partnerOrdninger].find((x) => x.id === kilde);
   const selskab = g?.kilde ? g.kilde.split(" · ")[0] : null;
-  return selskab ? `${selskab} · ${TYPER[o.type].titel}` : TYPER[o.type].titel;
+  const titel = selskab ? `${selskab} · ${TYPER[o.type].titel}` : TYPER[o.type].titel;
+  return nr ? `${titel}, forløb ${nr}` : titel;
 }
 
 /* ── Feature 006: bjælker, der trækkes ───────────────────────────────── */
@@ -1765,13 +1840,18 @@ function tidslinjeRaekker(v) {
   const s = aktivSvar();
   const g = v.graenser;
   const aldre = v.graf.aldre;
-  const raekker = s.ordninger.map((o) => {
+  // 042: et forløb i en opdelt ratepension er sin egen række; kontrollerne ændrer forløbet.
+  const forloeb = (o, d, i) => ({ id: `${o.id}#${i + 1}`, type: o.type,
+    get udbetaling_start_alder() { return d.udbetaling_start_alder; }, set udbetaling_start_alder(n) { d.udbetaling_start_alder = n; },
+    get udbetaling_aar() { return d.udbetaling_aar; }, set udbetaling_aar(n) { d.udbetaling_aar = n; } });
+  const raekker = s.ordninger.flatMap((o) => (o.opdeling?.length ? o.opdeling.map((d, i) => forloeb(o, d, i)) : [o])).map((o) => {
     const titel = ordningstitel(o);
+    const kildeId = String(o.id).split("#")[0];
     // Kapitalpension (009): portioner og omlægning vises som bjælke; kun ét beløb er et punkt.
     const form = o.type === "kapitalpension" ? (o.udbetalingsform || "engangs") : null;
     const engang = ENGANGSTYPER.has(o.type) && (form === null || form === "engangs");
-    const tidligste = Math.ceil(g.ordninger[o.id]?.tidligste ?? aldre[0]);
-    const seneste = g.ordninger[o.id]?.seneste;
+    const tidligste = Math.ceil(g.ordninger[kildeId]?.tidligste ?? aldre[0]);
+    const seneste = g.ordninger[kildeId]?.seneste;
     const kontroller = {
       start: { navn: engang ? "Udbetales som" : "Start", label: `${titel}, ${engang ? "udbetales som" : "start"}`,
         ned: "Start 1 år tidligere", op: "Start 1 år senere", min: tidligste,

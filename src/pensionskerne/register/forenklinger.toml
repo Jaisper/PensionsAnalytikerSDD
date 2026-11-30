@@ -175,3 +175,12 @@ beskrivelse = "Med branchestandarden følger pensionsordningerne Rådets forvent
 begrundelse = "Henstillingen gælder kun pensionsprognoser. Vi kender ikke, hvordan din frie opsparing er investeret."
 betydning = "Spændet mellem højt og lavt afkast gælder kun pensionerne. Har du meget opsparing uden for pension, er det reelle spænd større."
 kilde = "Feature 035, plan: forenkling branchestandard_buffer_fast_afkast"
+
+[[forenkling]]
+id = "opdeling_indbetaling_efter_andel"
+omfang = "markeret"
+titel = "Indbetalinger til en opdelt ratepension"
+beskrivelse = "Har du delt din ratepension op i flere forløb, fordeler vi dine indbetalinger på forløbene efter deres andel af saldoen."
+begrundelse = "Hvilket forløb indbetalingerne går til, aftaler du med dit pensionsselskab. Vi kender ikke aftalen."
+betydning = "Går alle indbetalinger til det sidste forløb, kommer lidt flere penge senere og lidt færre tidligt."
+kilde = "Feature 042, produktejerens valg 2026-11-30"

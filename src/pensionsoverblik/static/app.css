@@ -136,6 +136,16 @@ input[type="date"], input:not([type]), input[inputmode], select { font: inherit;
   .ordning__felter > .felt > label { align-self: end; }
 }
 .ordning__felter input, .ordning__felter select { max-width: none; }
+/* 042: en ratepension delt op i forløb */
+.opdeling { margin: 4px 0 14px; }
+.opdeling h4 { margin: 0 0 4px; font-size: 1rem; }
+.opdeling__forloeb { border: 1.5px dashed var(--graa-200); border-radius: 8px; padding: 10px 12px 0; margin: 10px 0 0;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0 12px; min-width: 0; }
+.opdeling__forloeb legend { font-weight: 600; padding: 0 4px; }
+.opdeling__forloeb .felt { margin-bottom: 10px; }
+.opdeling__forloeb input { max-width: none; width: 100%; }
+.opdeling__sum { margin: 8px 0; }
+.opdeling__knapper { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
 .tilfoej label { font-weight: 700; display: block; margin-bottom: 4px; }
 .tilfoej__raekke { display: flex; gap: 12px; flex-wrap: wrap; }
 .tilfoej__raekke select { max-width: 280px; }
