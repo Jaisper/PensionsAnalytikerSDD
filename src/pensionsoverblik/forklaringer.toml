@@ -27,6 +27,7 @@ inventar = [
   "Løn, stopalder og fradrag",
   "Usikkerhed og levetid",
   "Planens slutning og penge tilbage",
+  "Opdelt ratepension",
   "Optimering",
   "Husstand og partner",
   "Afkast, inflation, satsregulering og realfaktor",
@@ -312,6 +313,16 @@ advarsler = ["REST_VED_PLAN_SLUT", "REST_IKKE_MULIG", "UDBETALING_EFTER_PLAN"]
 niveau1 = "Du vælger, hvor længe din opsparing skal række. Vi regner med 90 år, hvis du ikke vælger. Du kan også vælge et beløb, der skal være tilbage til sidst. Så bliver det faste beløb lidt mindre. Folkepension og livrente kommer stadig, så længe du lever."
 niveau2 = "Det faste beløb regnes, så opsparingen uden for pension er brugt op i det år, planen slutter. Vælger du et beløb, der skal være tilbage, regner vi, så netop det beløb står tilbage. Beløbet er i dagens kroner og står i din opsparing uden for pension, så det er efter skat. Afkastet af det beskattes hvert år, og det tæller med i formuen ved ældrechecken. Opsparing, du har valgt ikke at bruge, kommer oveni. Vi viser, hvor meget det faste beløb falder, og fra hvilken alder. Det er ofte de senere år, der falder, fordi vi aldrig låner af fremtiden. Udbetales en ratepension efter din slutalder, er opsparingen stadig brugt op ved slutalderen. I årene efter får du det, ratepensionen og folkepensionen giver det år."
 niveau3 = "Planens slutning er sidste række i udjævningen. Udbetales en ratepension længere, går tabellen til sidste rate, men rækkerne efter planens slutning udjævnes ikke: niveauet er årets disponible indkomst, og bufferen røres ikke (den forrentes). Hovedtallet og \"Find bedste plan\" ser kun på årene i planen. Livrentens ydelse regnes stadig over selskabets horisont og ændres ikke. Resten X i dagens kroner er en randbetingelse på det sidste k i forbrugsudjævningen: nutidsværdien af X ved udgangen af sidste år trækkes fra, før der fordeles. Kan X ikke nås, bruges intet af bufferen i det sidste segment, og vi siger det. Prisen er forskellen i det faste beløb til samme beregning med X lig nul. Begge er borgerens egne valg, ikke lovregler."
+
+[[emne]]
+id = "opdelt_ratepension"
+titel = "Ratepension delt op i flere forløb"
+inventar = ["Opdelt ratepension"]
+registerposter = []
+advarsler = ["OPDELING_TJEK_SELSKAB"]
+niveau1 = "En stor ratepension kan deles op i to eller tre forløb. Hvert forløb har sin egen start og sit eget antal år. Forløbene kan komme efter hinanden, med en pause imellem eller oven i hinanden. Det kan give mindre skat, fordi pengene spredes over flere år."
+niveau2 = "Hvert forløb er en ratepension for sig og skal udbetales over mindst 10 år. Du vælger, hvor stor en del af saldoen hvert forløb får. Skatten regnes af alt, du får udbetalt i året, også når forløbene overlapper. Dine indbetalinger fordeles efter forløbenes andel. En ordning, der allerede udbetaler, kan ikke deles op her. Om dit pensionsselskab kan dele ordningen, og hvad det koster, skal du spørge selskabet om."
+niveau3 = "Delingen er en overførsel fra en ratepension til en anden for samme person før første udbetaling. Den beskattes ikke (pensionsbeskatningsloven § 41, stk. 1, nr. 3). Hvert forløb følger § 11 A: rate = restværdi / resterende år, mindst 10 år, sidste rate inden for registrets frist. Højst tre forløb er et modelvalg, ikke en lovregel. Indbetalinger efter andel er en forenkling."
 
 [[emne]]
 id = "usikkerhed"
