@@ -195,3 +195,16 @@ def test_rigtig_rapport_lokalt():
         if o.aftalt_udbetalingsalder and o.tidligste_udbetalingsalder:
             assert o.aftalt_udbetalingsalder >= o.tidligste_udbetalingsalder
         assert o.saldo is None or o.saldo >= 0
+
+
+def test_engelsk_rapport_giver_klar_besked():
+    # En kollega uploadede den engelske udgave: den kan vi ikke læse, og det skal borgeren have at vide.
+    from pensionsoverblik import app
+    from tests.app.pdfhjaelp import lav_pdf
+    engelsk = lav_pdf([["PensionsInfo"], ["Contents", "3 Your agreements", "5 Payments"], ["Your agreements"]])
+    r = app.pdf(engelsk)
+    assert not r["ok"] and r["fejl"]["kode"] == "engelsk"
+    assert "danske udgave" in r["fejl"]["besked"]
+    # Andre PDF'er giver stadig den almindelige besked.
+    r = app.pdf(lav_pdf([["Kvittering"], ["Tak for dit køb"]]))
+    assert r["fejl"]["kode"] == "ukendt_format"

@@ -33,6 +33,7 @@ from .regler.ydelser import aeldrecheck, mediecheck, tillaegsprocent
 from .jaevn import BUFFER_MAKS_ITERATIONER, BUFFER_TOLERANCE_KR, baand, beregn_jaevn, vaegte
 from .prognose import beregn_branchestandard
 from .validering import valider
+from .opdeling import udfold, valider_opdeling
 
 OVERSKUD_ID = "ratepension_overskud_livsvarig"
 
@@ -145,6 +146,10 @@ def beregn(
     """Fremskrivningen år for år. `buffer_start` er et gæt på bufferen (en nabos resultat) til
     fastpunktets første iteration; det ændrer kun, hvor hurtigt fastpunktet findes, ikke hvilket
     (inden for tolerancen). Optimeringen bruger det til at regne naboplaner hurtigere (009)."""
+    # 042: en opdelt ratepension regnes som almindelige ordninger, ét forløb hver. Før branchestandarden, så
+    # dens stier og valideringen (§ 11 A pr. delordning) ser delordningerne.
+    valider_opdeling(profil, beregningsdato)
+    profil = udfold(profil)
     if antagelser.beregningsgrundlag == "branchestandard":
         # 035: tre afkaststier pr. ordning (trin 1–2) og fremskrivningen på hver (trin 3).
         return beregn_branchestandard(profil, antagelser, satsaar, beregningsdato, beregn,
@@ -306,6 +311,13 @@ def beregn(
             plan.engangs[s] = engangs_netto(ordning.type, saldo[ordning.id], o, ordning.afgift_betalt)
         samlet.overtag(o)
         planer.append(plan)
+    if any(o.del_af for o in ordninger):
+        advarsler.append(Advarsel(
+            "OPDELING_TJEK_SELSKAB",
+            "Din ratepension er regnet delt op i flere forløb. Loven giver adgang til at dele den op, før "
+            "udbetalingen begynder (pensionsbeskatningsloven § 41). Om dit pensionsselskab kan gøre det, hvad det "
+            "koster, og hvor længe før start de skal have besked, skal du spørge selskabet om.",
+        ))
     if any(o.type == "kapitalpension" and o.udbetalingsform == "portioner" for o in ordninger):
         advarsler.append(Advarsel(
             "PORTIONER_KRAEVER_AFTALE",
@@ -500,6 +512,8 @@ def beregn(
                 o.marker("forenkling:aktieafkast_som_kursgevinst")
             if alder == tabel_start and ask_med_indskud:
                 o.marker("forenkling:ask_indskud_lig_saldo")
+            if alder == tabel_start and any(x.del_af and x.aarlig_indbetaling > 0 for x in profil.ordninger):
+                o.marker("forenkling:opdeling_indbetaling_efter_andel")  # 042
             if alder == tabel_start and not har_loen and alder_nu < fp_alder:
                 o.marker("forenkling:ingen_loen")
 

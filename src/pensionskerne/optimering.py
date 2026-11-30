@@ -158,7 +158,8 @@ def maalvindue(res: Fremskrivning, profil: Pensionsprofil) -> range:
 # ── Plan ↔ profil ───────────────────────────────────────────────────────────────────────────────
 
 def _i_soegerum(o) -> bool:
-    return not (o.type in ENGANGSTYPER and not o.i_buffer)
+    # En opdelt ratepension (042) flyttes ikke af søgningen endnu (US3); dens forløb ligger fast.
+    return not (o.type in ENGANGSTYPER and not o.i_buffer) and not o.opdeling
 
 
 def _udgangspunkt(profil: Pensionsprofil, antagelser: Antagelser, satsaar: int | None = None) -> Plan:
@@ -168,7 +169,7 @@ def _udgangspunkt(profil: Pensionsprofil, antagelser: Antagelser, satsaar: int |
     min_aar = int(o.v("ordning.ratepension.min_aar"))
     return Plan(
         starter={x.id: x.udbetaling_start_alder for x in profil.ordninger if _i_soegerum(x)},
-        varighed={x.id: x.udbetaling_aar or min_aar for x in profil.ordninger if x.type == "ratepension"},
+        varighed={x.id: x.udbetaling_aar or min_aar for x in profil.ordninger if x.type == "ratepension" and _i_soegerum(x)},
         opsaettelse=antagelser.folkepension_opsaettelse_aar,
         form={x.id: _form(x) for x in profil.ordninger if x.type == "kapitalpension" and _i_soegerum(x)},
     )
