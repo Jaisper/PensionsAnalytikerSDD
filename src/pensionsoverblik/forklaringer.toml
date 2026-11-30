@@ -342,8 +342,8 @@ inventar = ["Optimering"]
 registerposter = []
 advarsler = []
 niveau1 = "Vi prøver mange måder at tage dine pensioner ud på. Det højeste faste beløb viser vi med det samme som dit beløb. Du kan altid skifte tilbage til din egen plan."
-niveau2 = "Vi flytter, hvornår og hvor længe dine ordninger udbetales, og om folkepensionen skal udskydes. Et forslag må ikke give nye huller i din indkomst. Ingen ordning begynder, før du går på pension. Har du ikke skrevet, hvornår du stopper, stopper du ved din første udbetaling, og den ligger fast. Vi viser, hvor mange kombinationer vi har prøvet."
-niveau3 = "Deterministisk koordinatsøgning over startalder, periode, udbetalingsform og opsættelse inden for lovens grænser og et fast budget af beregninger. Målet er det laveste faste beløb i perioden; uafgjort vinder det fladeste forløb."
+niveau2 = "Vi flytter, hvornår og hvor længe dine ordninger udbetales, og om folkepensionen skal udskydes. Har du en meget stor ratepension, prøver vi også at dele den i to forløb, og vi foreslår det kun, hvis det giver et højere fast beløb. Har du selv delt den op, flytter vi forløbene, men ikke andelene. Et forslag må ikke give nye huller i din indkomst. Ingen ordning begynder, før du går på pension. Har du ikke skrevet, hvornår du stopper, stopper du ved din første udbetaling, og den ligger fast. Vi viser, hvor mange kombinationer vi har prøvet."
+niveau3 = "Deterministisk koordinatsøgning over startalder, periode, udbetalingsform og opsættelse inden for lovens grænser og et fast budget af beregninger. Målet er det laveste faste beløb i perioden; uafgjort vinder det fladeste forløb. Opdeling (042): over en saldotærskel afprøves faste startmønstre for to forløb (stafet, overlap og pause med tre forskellige andele) med samme værn, og det bedste søges videre. Det foreslås kun, når det faste beløb stiger efter afrunding. Tærsklen og mønstrene er modelvalg."
 
 [[emne]]
 id = "husstand"

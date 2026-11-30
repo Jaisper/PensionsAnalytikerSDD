@@ -1306,6 +1306,7 @@ function forskelligeGrundlag() {
 function synkroniserFormular() {
   // Tidslinjen ændrer start, periode og opsættelse — formularen viser altid det samme.
   const s = tilstand.aktuelleSvar;
+  let nyOpdeling = false;
   const pp = s.person?.partner?.profil;
   for (const o of [...tilstand.ordninger, ...tilstand.partnerOrdninger]) {
     const a = [...s.ordninger, ...(pp?.ordninger || [])].find((x) => x.id === o.id);
@@ -1313,7 +1314,11 @@ function synkroniserFormular() {
       o.udbetaling_start_alder = a.udbetaling_start_alder;
       if (a.udbetaling_aar) o.udbetaling_aar = a.udbetaling_aar;
       if (a.udbetalingsform) o.udbetalingsform = a.udbetalingsform;
-      if (a.opdeling?.length) o.opdeling = a.opdeling.map((d) => ({ ...d }));  // 042
+      // 042: også når den bedste plan foreslår en opdeling, eller man skifter tilbage til sin egen plan uden.
+      if (a.opdeling && JSON.stringify(a.opdeling) !== JSON.stringify(o.opdeling ?? [])) {
+        o.opdeling = a.opdeling.map((d) => ({ ...d }));
+        nyOpdeling = true;
+      }
     }
   }
   if (pp) {
@@ -1322,6 +1327,7 @@ function synkroniserFormular() {
     saetSlutFelter("p-", s.person.partner.antagelser);  // 040
   }
   saetSlutFelter("", s.antagelser);  // 040
+  if (nyOpdeling) tegnOrdninger();  // 042: kortet viser forløbene (eller den samlede ordning)
   $("#opsaettelse").value = s.antagelser.folkepension_opsaettelse_aar;
   $("#opsaettelse-v").textContent = s.antagelser.folkepension_opsaettelse_aar ? `${s.antagelser.folkepension_opsaettelse_aar} år` : "Nej";
   $("#afkast").value = s.antagelser.afkast_efter_pal * 100;
@@ -2060,6 +2066,9 @@ function aendringTekst(a, engang) {
   if (a.felt === "form") return `${FORM_TEKST[a.fra.form](a.fra.aar)} → ${FORM_TEKST[a.til.form](a.til.aar)}`;
   if (a.felt === "varighed") return `varighed ${a.fra} → ${a.til} år`;
   if (a.felt === "opsaettelse") return `udskyd ${a.fra} → ${a.til} år`;
+  if (a.felt === "opdeling")  // 042 US3
+    return `del op i ${a.til.length} forløb: ` + a.til.map((d) => `${decimal(d.andel_pct)} % fra ${d.udbetaling_start_alder} år i ${d.udbetaling_aar} år`).join(" og ")
+      + " (spørg dit pensionsselskab, om de kan dele den)";
   return `${engang ? "udbetales som" : "start"} ${a.fra} → ${a.til} år`;
 }
 

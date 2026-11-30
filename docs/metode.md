@@ -536,7 +536,10 @@ Beregningsmotoren<!-- teknisk --> (`beregn` i [`fremskrivning.py`](../src/pensio
   ratepension (§ 11 A)<!-- teknisk --> (`opdeling.py` udfolder det til ordningen `<id>#n`)<!-- /teknisk -->, så
   skatten regnes af summen i året. Indbetalinger fordeles efter andel (forenkling). Højst tre forløb er et modelvalg.
   Om selskabet tilbyder deling, og hvad det koster, oplyses som forbehold. "Find bedste plan" flytter start og
-  varighed for hvert forløb, men ikke andelene. Værnet mod nye huller i indkomsten måles da mod det mildeste af
+  varighed for hvert forløb, men ikke andelene. Er ratepensionen på mindst 3 mio. kr. og ikke delt, afprøver den
+  også ni startmønstre for en deling i to forløb (stafet, overlap og pause; 30, 50 og 70 %) og søger videre fra det
+  bedste. En deling foreslås kun, når den hæver det faste beløb efter afrunding i forhold til den bedste uopdelte
+  plan. Typisk vinder et kort og et langt forløb fra samme start: mange penge tidligt og en lang hale. Værnet mod nye huller i indkomsten måles da mod det mildeste af
   planen og samme ordning uopdelt, så en opdeling aldrig gør søgningen strengere end uden.
   **Rationalet**: udjævningen (afsnit 6.6) flytter forbruget mellem år, men skatten og modregningen i
   pensionstillæg og ældrecheck følger udbetalingsåret. Én ratepension er næsten flad (restværdi / resterende år).

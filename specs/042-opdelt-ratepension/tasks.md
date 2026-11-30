@@ -24,6 +24,9 @@
 - [x] T015 Værnet "ingen nye huller" måles for en opdelt ordning mod det mildeste af planen og samme ordning
   uopdelt (produktejeren) — `tests/optimering/test_opdelt_vaern.py`
 
-## Trin 3 (senere): optimering (US3)
+## Trin 3: optimering (US3)
 
-- [ ] T011 Søgning over opdelinger over en saldotærskel, omfang oplyst, forbehold; kalibrering af grænsen på 3
+- [x] T011 "Find bedste plan" foreslår en deling i to forløb fra 3 mio. kr. (produktejeren), målt på det faste
+  beløb; ni startmønstre og videre søgning; kun når det hæver hovedtallet — `tests/app/test_opdelt_ratepension_app.py`,
+  `tests/browser/test_opdelt_ratepension.py`
+- [ ] T016 Kalibrering af grænsen på 3 forløb (tidl. SC-007): forslag med 3 forløb afprøves ikke endnu
