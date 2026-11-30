@@ -10,11 +10,11 @@
 
 ## Trin 2: app-lag og brugerflade (US1, US2, US4)
 
-- [ ] T006 Test: oversættelse, visning pr. forløb, fejlfelt — `tests/app/test_opdelt_ratepension_app.py`
-- [ ] T007 `oversaet.py`, `visning.py`, `katalog.py`, `forklaringer.toml`
-- [ ] T008 Browsertest: del op, tilføj, saml igen, fejl ved feltet, CPython-paritet, axe, 360/320 px — `tests/browser/test_opdelt_ratepension.py`
-- [ ] T009 `index.html`/`app.js`: "Del op i flere forløb" ved ratepensionen
-- [ ] T010 `docs/metode.md`: afsnit om opdeling
+- [x] T006 Test: oversættelse, visning pr. forløb, fejlfelt — `tests/app/test_opdelt_ratepension_app.py`
+- [x] T007 `oversaet.py`, `visning.py`, `katalog.py`, `forklaringer.toml`
+- [x] T008 Browsertest: del op, tilføj, saml igen, fejl ved feltet, CPython-paritet, axe, 360/320 px — `tests/browser/test_opdelt_ratepension.py`
+- [x] T009 `index.html`/`app.js`: "Del op i flere forløb" ved ratepensionen
+- [x] T010 `docs/metode.md`: afsnit om opdeling
 
 ## Trin 3 (senere): optimering (US3)
 

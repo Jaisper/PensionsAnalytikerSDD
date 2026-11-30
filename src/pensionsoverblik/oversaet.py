@@ -9,7 +9,7 @@ from datetime import date
 from typing import Any
 
 from pensionskerne import (
-    Aktiv, Antagelser, Forbrugsprofil, Loen, Ordning, Partner, PartnerIndkomst, Pensionsprofil, UgyldigtInput,
+    Aktiv, Antagelser, Delordning, Forbrugsprofil, Loen, Ordning, Partner, PartnerIndkomst, Pensionsprofil, UgyldigtInput,
 )
 
 # Partnerens indkomst indtastes som ét årsbeløb og bruges for alle kalenderår.
@@ -198,5 +198,21 @@ def _ordninger(liste: list) -> tuple[Ordning, ...]:
             udbetalingsform=str(o.get("udbetalingsform") or "engangs"),
             tidligste_udbetalingsalder=_tal(o.get("tidligste_udbetalingsalder"), f"{felt}.tidligste_udbetalingsalder", None),
             fra_loen=bool(o.get("fra_loen", False)),
+            opdeling=_opdeling(o.get("opdeling"), id),
         ))
     return tuple(ordninger)
+
+
+def _opdeling(liste: Any, id: str) -> tuple[Delordning, ...]:
+    """Opdelt ratepension (042): andele i % fra guiden. Fejl i andelen peger på opdelingen; start og varighed
+    på forløbets felt, som kernens validering (`ordninger[<id>#n]`)."""
+    dele = []
+    for i, d in enumerate(liste or [], start=1):
+        felt = f"ordninger[{id}#{i}]"
+        dele.append(Delordning(
+            andel=_tal(d.get("andel_pct"), f"ordninger[{id}].opdeling", None) or 0.0,
+            udbetaling_start_alder=_heltal(_kraev(d, "udbetaling_start_alder", f"{felt}.udbetaling_start_alder"),
+                                           f"{felt}.udbetaling_start_alder"),
+            udbetaling_aar=_heltal(_kraev(d, "udbetaling_aar", f"{felt}.udbetaling_aar"), f"{felt}.udbetaling_aar"),
+        ))
+    return tuple(replace(d, andel=d.andel / 100) for d in dele)
