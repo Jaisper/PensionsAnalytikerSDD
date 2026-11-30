@@ -51,7 +51,8 @@ from typing import Callable
 
 from .fremskrivning import beregn
 from .opdeling import udfold, valider_opdeling
-from .model import ENGANGSTYPER, Antagelser, Fremskrivning, Pensionsprofil, UgyldigtInput, stopalder
+from .model import ENGANGSTYPER, Antagelser, Delordning, Fremskrivning, Pensionsprofil, UgyldigtInput, stopalder
+from .opdeling import OPDELING_FORSLAG_FRA_KR
 from .register.opslag import Regelopslag
 from .regler.folkepension import folkepensionsalder
 from .regler.udbetalingsalder import tidligste_udbetalingsalder
@@ -78,6 +79,8 @@ class Plan:
     varighed: dict[str, int]     # ratepension-id → udbetalingsår
     opsaettelse: int             # folkepensionens opsættelse i år
     form: dict[str, tuple[str, int | None]] = field(default_factory=dict)  # kapitalpension → (udbetalingsform, år)
+    # 042 US3: en foreslået opdeling (ordnings-id → andele); forløbenes start og varighed står under `<id>#n`.
+    opdeling: dict[str, tuple[float, ...]] = field(default_factory=dict)
 
     def noegle(self) -> tuple:
         return (tuple(sorted(self.starter.items())), tuple(sorted(self.varighed.items())), self.opsaettelse,
@@ -392,7 +395,6 @@ def optimer(
     # 042a: en opdelt ratepension søges som sine forløb (`<id>#n`): start og varighed pr. forløb, andelene fast.
     valider_opdeling(profil, beregningsdato)
     oprindelig, profil = profil, udfold(profil)
-    udgangspunkt, dimensioner = soegerum(profil, antagelser, satsaar, beregningsdato)
     basis = beregn(profil, antagelser, satsaar, beregningsdato, med_spaend=False)
     ref = _reference_for(oprindelig, antagelser, satsaar, beregningsdato, basis)
     # 030: uden valgt stopalder udledes den af borgerens egen plan og ligger fast under søgningen.
@@ -402,6 +404,24 @@ def optimer(
         fast_stop = (stop, basis.folkepensionsalder)
         if profil.loen is not None:
             profil = replace(profil, loen=replace(profil.loen, stop_alder=stop))
+    # 042 US3: en stor ratepension, der hverken er delt eller udbetaler, kan foreslås delt op.
+    alder_nu = beregningsdato.year - profil.foedselsdato.year
+    kandidat = max((o for o in profil.ordninger if o.type == "ratepension" and not o.del_af
+                    and o.saldo >= OPDELING_FORSLAG_FRA_KR and o.udbetaling_start_alder >= alder_nu),
+                   key=lambda o: (o.saldo, o.id), default=None)
+    ekstra = len(OPDELING_MOENSTRE) * len(OPDELING_ANDELE) + OPDELING_SOEGNING if kandidat else 0
+    r0 = _soeg(profil, antagelser, satsaar, beregningsdato, ref, fast_stop, basis, maks_evalueringer,
+               (lambda n, b: fremdrift(n, b + ekstra)) if fremdrift else None)
+    if kandidat is None:
+        return r0
+    return _med_opdeling(r0, profil, antagelser, satsaar, beregningsdato, ref, fast_stop, kandidat.id, fremdrift)
+
+
+def _soeg(profil: Pensionsprofil, antagelser: Antagelser, satsaar: int, beregningsdato: date, ref: _Reference,
+          fast_stop: tuple[int, int] | None, basis: Fremskrivning, maks_evalueringer: int,
+          fremdrift: Callable[[int, int], None] | None) -> Optimering:
+    """Koordinatsøgningen (007) for en udfoldet profil med givne værn og fast stopalder."""
+    udgangspunkt, dimensioner = soegerum(profil, antagelser, satsaar, beregningsdato)
     mulige = math.prod(len(d) for d in dimensioner)
     udtoemmende = mulige <= maks_evalueringer
     budget = mulige if udtoemmende else maks_evalueringer
@@ -464,3 +484,66 @@ def optimer(
     p, a = anvend(profil, antagelser, bedste_plan)
     return Optimering(udgangspunkt, udgangspunkt_maaned, bedste_plan,
                       fast_niveau(beregn(p, a, satsaar, beregningsdato, med_spaend=False), ref.vindue), len(score), mulige, udtoemmende)
+
+
+# ── Forslag om opdeling (042 US3) ──────────────────────────────────────────────────────────────
+# Modelparametre, ikke lov. Startmønstre for to forløb ud fra den bedste uopdelte plans start s og varighed n:
+# stafet (s i 10 år, derefter resten), overlap (et kort forløb oven i et langt) og pause (5 år mellem to forløb).
+OPDELING_ANDELE = (0.3, 0.5, 0.7)
+OPDELING_MOENSTRE = ("stafet", "overlap", "pause")
+OPDELING_PAUSE_AAR = 5
+OPDELING_SOEGNING = 600   # beregninger i søgningen fra det bedste startmønster
+
+
+def _moenster(navn: str, andel: float, s: int, n: int, min_aar: int) -> tuple[Delordning, Delordning]:
+    if navn == "stafet":
+        return Delordning(andel, s, min_aar), Delordning(1 - andel, s + min_aar, max(min_aar, n - min_aar))
+    if navn == "overlap":
+        return Delordning(andel, s, min_aar), Delordning(1 - andel, s, max(min_aar, n + OPDELING_PAUSE_AAR))
+    return Delordning(andel, s, min_aar), Delordning(1 - andel, s + min_aar + OPDELING_PAUSE_AAR, min_aar)
+
+
+def _med_opdeling(r0: Optimering, profil: Pensionsprofil, antagelser: Antagelser, satsaar: int, beregningsdato: date,
+                  ref: _Reference, fast_stop: tuple[int, int] | None, kid: str,
+                  fremdrift: Callable[[int, int], None] | None) -> Optimering:
+    """Den bedste uopdelte plan (`r0`) eller, hvis det hæver det faste beløb (afrundet som hovedtallet), samme plan
+    med ordningen `kid` delt i to forløb. Startmønstrene afprøves med de samme værn, og det bedste søges videre."""
+    plan0 = r0.bedste or r0.udgangspunkt
+    m0 = r0.bedste_maaned if r0.bedste else r0.udgangspunkt_maaned
+    p0, a0 = anvend(profil, antagelser, plan0)
+    o = next(x for x in p0.ordninger if x.id == kid)
+    min_aar = int(Regelopslag(satsaar, satsaar, 0.0).v("ordning.ratepension.min_aar"))
+    n = o.udbetaling_aar or min_aar
+    i_alt = r0.evalueret + len(OPDELING_MOENSTRE) * len(OPDELING_ANDELE) + OPDELING_SOEGNING
+    bedste = None  # (fast beløb, udfoldet profil, resultat, andele)
+    tael = 0
+    for navn in OPDELING_MOENSTRE:
+        for andel in OPDELING_ANDELE:
+            tael += 1
+            if fremdrift:
+                fremdrift(r0.evalueret + tael, i_alt)
+            dele = _moenster(navn, andel, o.udbetaling_start_alder, n, min_aar)
+            delt = udfold(replace(p0, ordninger=tuple(replace(x, opdeling=dele) if x.id == kid else x
+                                                      for x in p0.ordninger)))
+            if fast_stop is not None and stopalder(replace(delt, loen=None), fast_stop[1]) != fast_stop[0]:
+                continue
+            try:
+                res = beregn(delt, a0, satsaar, beregningsdato, med_spaend=False)
+            except UgyldigtInput:
+                continue  # fx fristen for sidste rate
+            m = _gennemfoerlig(res, ref)
+            if m is not None and (bedste is None or round(m) > round(bedste[0])):
+                bedste = (m, delt, res, tuple(d.andel for d in dele))
+    if bedste is None:
+        return replace(r0, evalueret=r0.evalueret + tael)
+    m1, delt, res, andele = bedste
+    start = r0.evalueret + tael
+    r1 = _soeg(delt, a0, satsaar, beregningsdato, ref, fast_stop, res, OPDELING_SOEGNING,
+               (lambda k, b: fremdrift(start + k, start + b)) if fremdrift else None)
+    if r1.bedste is not None:
+        m1 = r1.bedste_maaned
+    evalueret = r0.evalueret + tael + r1.evalueret
+    if round(m1, -2) <= round(m0, -2):
+        return replace(r0, evalueret=evalueret)
+    plan1 = replace(r1.bedste or r1.udgangspunkt, opdeling={kid: andele})
+    return Optimering(r0.udgangspunkt, r0.udgangspunkt_maaned, plan1, m1, evalueret, r0.mulige + r1.mulige, False)

@@ -17,6 +17,9 @@ from .model import Ordning, Pensionsprofil, UgyldigtInput
 MIN_DELORDNINGER = 2
 MAKS_DELORDNINGER = 3
 ANDEL_TOLERANCE = 1e-4  # 0,01 %-point
+# "Find bedste plan" afprøver en opdeling, når ratepensionens saldo i dag er mindst dette (dagens kroner).
+# Produktejerens valg 2026-11-30; under det er gevinsten typisk lille, og søgningen bliver kortere.
+OPDELING_FORSLAG_FRA_KR = 3_000_000
 
 
 def valider_opdeling(profil: Pensionsprofil, beregningsdato: date) -> None:

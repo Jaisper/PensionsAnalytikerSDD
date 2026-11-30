@@ -84,3 +84,33 @@ def test_find_bedste_plan_flytter_forloebene():
 
 
 IDAG_DATO = __import__("datetime").date.fromisoformat(IDAG)
+
+
+def stor_ratepension(saldo=5_000_000):
+    g = json.loads(json.dumps(GUIDE))
+    g["person"]["foedselsdato"] = "1966-05-01"
+    g["ordninger"] = [{**GUIDE["ordninger"][0], "saldo": saldo, "udbetaling_start_alder": 65, "udbetaling_aar": 10}]
+    return g
+
+
+def test_find_bedste_plan_foreslaar_en_opdeling():
+    # 042 US3 (produktejeren): over 3 mio. kr. må søgningen selv foreslå at dele ratepensionen op, når det hæver
+    # det faste beløb. Her: mange penge tidligt og en lang hale (et kort og et langt forløb fra samme start).
+    r = app.optimer(json.dumps(stor_ratepension()), IDAG)["data"]
+    assert r["forbedret"]
+    dele = r["plan"]["ordninger"]["o1"]["opdeling"]
+    assert len(dele) == 2 and sum(d["andel_pct"] for d in dele) == 100
+    assert all(d["udbetaling_aar"] >= 10 for d in dele)
+    a = next(a for a in r["aendringer"] if a["felt"] == "opdeling")
+    assert a["id"] == "o1" and a["til"] == dele
+    assert not any("#" in a["id"] for a in r["aendringer"])
+    # Forslaget giver det lovede beløb, når det bruges.
+    g = stor_ratepension()
+    g["ordninger"][0].update(r["plan"]["ordninger"]["o1"])
+    g["antagelser"]["folkepension_opsaettelse_aar"] = r["plan"]["folkepension_opsaettelse_aar"]
+    assert app.beregn(json.dumps(g), IDAG)["data"]["hovedtal"]["maaned"] == r["efter"]
+
+
+def test_under_taersklen_foreslaas_ingen_opdeling():
+    r = app.optimer(json.dumps(stor_ratepension(2_900_000)), IDAG)["data"]
+    assert "opdeling" not in r["plan"]["ordninger"].get("o1", {})
