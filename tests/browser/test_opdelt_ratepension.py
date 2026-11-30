@@ -142,6 +142,7 @@ def test_find_bedste_plan_flytter_forloebene(side):
     dele = side.evaluate("tilstand.aktuelleSvar.ordninger[0].opdeling")
     assert [d["andel_pct"] for d in dele] == [50, 50]
     assert all(d["udbetaling_aar"] >= 10 for d in dele)
-    for li in side.locator(".forslag__liste li").all_inner_texts():
-        assert "Folkepension" in li or "forløb" in li     # forløbene har deres eget navn
+    linjer = side.locator(".forslag__liste li").all_text_contents()   # listen kan være foldet sammen
+    assert linjer and any("forløb" in li for li in linjer)              # forløbene er flyttet og har deres navn
+    assert all("Folkepension" in li or "forløb" in li for li in linjer)
     assert side.fejl == []
