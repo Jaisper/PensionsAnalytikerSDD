@@ -45,3 +45,19 @@ def test_fejl_ved_forloebets_felt():
 def test_ugyldig_andel_peger_paa_opdelingen():
     r = app.beregn(json.dumps(delt(("x", 65, 10), (50, 75, 10))), IDAG)
     assert not r["ok"] and r["fejl"]["felt"] == "ordninger[o1].opdeling"
+
+
+def test_sidste_rate_pr_ordning():
+    # PBL § 8, stk. 1, nr. 3 og § 11 A, stk. 1, nr. 4: sidste rate senest 30 år efter pensionsudbetalingsalderen
+    # for den konkrete ordning, ikke 30 år efter den valgte start.
+    import math
+    g = app.beregn(json.dumps(GUIDE), IDAG)["data"]["graenser"]
+    o = g["ordninger"]["o1"]
+    assert o["sidste_rate"] == math.ceil(o["tidligste"]) + g["ratepension_aar"]["maks"]
+    g = json.loads(json.dumps(GUIDE))
+    g["ordninger"][0].update(tidligste_udbetalingsalder=60, udbetaling_start_alder=69, udbetaling_aar=22)
+    v = app.beregn(json.dumps(g), IDAG)
+    assert v["ok"] and v["data"]["graenser"]["ordninger"]["o1"]["sidste_rate"] == 90
+    g["ordninger"][0]["udbetaling_aar"] = 23
+    r = app.beregn(json.dumps(g), IDAG)
+    assert not r["ok"] and "90-årig" in r["fejl"]["besked"]

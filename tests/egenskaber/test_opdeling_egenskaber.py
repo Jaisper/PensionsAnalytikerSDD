@@ -11,12 +11,17 @@ from tests.conftest import BEREGNINGSDATO
 from tests.golden.test_opdelt_ratepension import ANT, PROFIL
 
 
+SIDSTE_RATE = 93
+
+
 @st.composite
 def opdelinger(draw):
     n = draw(st.integers(min_value=2, max_value=3))
     vaegte = draw(st.lists(st.integers(min_value=1, max_value=9), min_size=n, max_size=n))
     starter = draw(st.lists(st.integers(min_value=63, max_value=75), min_size=n, max_size=n))
-    varigheder = draw(st.lists(st.integers(min_value=10, max_value=20), min_size=n, max_size=n))
+    # Kun lovlige forløb: sidste rate senest som SIDSTE_RATE-årig (PBL § 11 A, 30 år efter
+    # pensionsudbetalingsalderen 63 for en aftale fra 2010, født 1964).
+    varigheder = [draw(st.integers(min_value=10, max_value=min(20, SIDSTE_RATE - s + 1))) for s in starter]
     return tuple(Delordning(v / sum(vaegte), s, a) for v, s, a in zip(vaegte, starter, varigheder))
 
 
