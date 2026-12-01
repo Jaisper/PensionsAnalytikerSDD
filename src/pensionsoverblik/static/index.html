@@ -167,11 +167,6 @@
               </div>
             </div>
             <p class="felt__hjaelp" id="pension-hjaelp">Står på lønsedlen. Pengene går til de ordninger i næste trin, der er markeret "Indbetales via din løn".<span id="pension-rapport" hidden></span></p>
-            <div class="felt" data-felt="loen.stop_alder">
-              <label for="stop-alder">Jeg stopper med at arbejde som <span class="valgfri">(valgfri)</span></label>
-              <input id="stop-alder" inputmode="numeric" class="alder" aria-describedby="stop-alder-hjaelp" placeholder="år">
-              <p class="felt__hjaelp" id="stop-alder-hjaelp">Lader du feltet stå tomt, stopper du, når din første udbetaling begynder (højst ved folkepensionsalderen).</p>
-            </div>
             <details class="tabel-alternativ" id="deltid">
               <summary>Arbejder du ved siden af pensionen?</summary>
               <div class="felt" data-felt="loen.deltid_aarlig">
@@ -259,10 +254,6 @@
               </div>
             </div>
             <p class="felt__hjaelp" id="p-pension-hjaelp">Står på lønsedlen.<span id="p-pension-rapport" hidden></span></p>
-            <div class="felt">
-              <label for="p-stop-alder">Din partner stopper med at arbejde som <span class="valgfri">(valgfri)</span></label>
-              <input id="p-stop-alder" inputmode="numeric" class="alder" placeholder="år">
-            </div>
           </fieldset>
 
           <!-- Trin 4: opsparing uden for pension (feature 013) -->
@@ -384,11 +375,17 @@
             </div>
             <!-- 040: planens slutning og penge tilbage, pr. person. -->
             <fieldset class="opsparing-gruppe">
-              <legend><h3>Hvor længe skal pengene række?</h3></legend>
-              <p class="felt__hjaelp" id="plan-slut-hjaelp">Folkepension og livrente kommer stadig, så længe du lever. Det er din øvrige opsparing, der skal række.</p>
+              <legend><h3>Hvornår stopper du, og hvor længe skal pengene række?</h3></legend>
+              <!-- Flyttet fra "Om dig" 2026-12-01 (produktejer): stop og slut står sammen, begge som tal. -->
+              <div class="felt" data-felt="loen.stop_alder" id="stop-alder-felt">
+                <label for="stop-alder">Jeg stopper med at arbejde som <span class="valgfri">(valgfri)</span></label>
+                <input id="stop-alder" inputmode="numeric" class="alder" aria-describedby="stop-alder-hjaelp" placeholder="år">
+                <p class="felt__hjaelp" id="stop-alder-hjaelp">Lader du feltet stå tomt, stopper du, når din første udbetaling begynder (højst ved folkepensionsalderen).</p>
+              </div>
               <div class="felt" data-felt="antagelser.plan_slut_alder">
-                <label for="plan-slut">Til og med alderen</label>
-                <div class="skyder"><input type="range" id="plan-slut" min="70" max="110" step="1" value="90" aria-describedby="plan-slut-hjaelp"><output for="plan-slut" id="plan-slut-v">90 år</output></div>
+                <label for="plan-slut">Pengene skal række til og med alderen</label>
+                <input id="plan-slut" inputmode="numeric" class="alder" value="90" placeholder="90" aria-describedby="plan-slut-hjaelp">
+                <p class="felt__hjaelp" id="plan-slut-hjaelp">Mellem 70 og 110 år. Folkepension og livrente kommer stadig, så længe du lever. Det er din øvrige opsparing, der skal række.</p>
               </div>
               <div class="felt" data-felt="antagelser.rest_ved_plan_slut">
                 <label for="rest-slut">Penge tilbage, når planen slutter</label>
@@ -396,9 +393,13 @@
                 <p class="felt__hjaelp" id="rest-slut-hjaelp">I dagens kroner. Fx til et par ekstra år eller til dine arvinger. Så bliver det faste beløb lidt mindre.</p>
               </div>
               <div id="p-plan-slut-felter" hidden>
+                <div class="felt" data-felt="person.partner.profil.loen.stop_alder" id="p-stop-alder-felt">
+                  <label for="p-stop-alder">Din partner stopper med at arbejde som <span class="valgfri">(valgfri)</span></label>
+                  <input id="p-stop-alder" inputmode="numeric" class="alder" placeholder="år">
+                </div>
                 <div class="felt" data-felt="person.partner.antagelser.plan_slut_alder">
-                  <label for="p-plan-slut">Din partners plan til og med alderen</label>
-                  <div class="skyder"><input type="range" id="p-plan-slut" min="70" max="110" step="1" value="90"><output for="p-plan-slut" id="p-plan-slut-v">90 år</output></div>
+                  <label for="p-plan-slut">Din partners penge skal række til og med alderen</label>
+                  <input id="p-plan-slut" inputmode="numeric" class="alder" value="90" placeholder="90">
                 </div>
                 <div class="felt" data-felt="person.partner.antagelser.rest_ved_plan_slut">
                   <label for="p-rest-slut">Penge tilbage, når din partners plan slutter</label>

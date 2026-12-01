@@ -56,7 +56,7 @@ def vent_paa_ny_beregning(side):
 
 def test_ingen_skydere_i_tidslinjen(resultat):
     assert resultat.locator("#tidslinje input[type=range]").count() == 0
-    assert resultat.locator(".tl-raekke").count() == 5
+    assert resultat.locator(".tl-raekke").count() == 6  # 2026-12-01: + planens periode
 
 
 def test_traek_bjaelke_flytter_start_og_regner_igen(resultat):

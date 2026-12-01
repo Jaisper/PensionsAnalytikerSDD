@@ -204,6 +204,8 @@ function visTrin(n, fokus = true) {
   opdaterOpsparing();
   $("#tilbage").hidden = n === 1;
   $("#naeste").textContent = n === 5 ? "Se min pension" : "Næste →";
+  // Stopalderen bruges kun med en løn (017), så den vises kun, når der er skrevet en.
+  if (n === 5) { $("#stop-alder-felt").hidden = !loenSvar(); $("#p-stop-alder-felt").hidden = !loenSvar("p-"); }
   if (fokus) $(`.trin[data-trin="${n}"] h2`).focus();
 }
 
@@ -531,14 +533,18 @@ function partnerAntagelser(forrige) {
 
 // 040: planens slutning og penge tilbage. Standardalderen sendes som null (som før 040: livrentens horisont).
 const STANDARD_SLUT = 90;
-const slutAlder = (v) => (+v === STANDARD_SLUT ? null : +v);
+// Talfeltet (2026-12-01): tomt betyder standarden. Andre værdier valideres af kernen ved feltet.
+const slutAlder = (v) => {
+  const tekst = String(v ?? "").trim();
+  if (tekst === "" || +tekst === STANDARD_SLUT) return null;
+  return Number.isInteger(+tekst) ? +tekst : tekst;
+};
 function slutSvar(pre = "") {
   return { plan_slut_alder: slutAlder($(`#${pre}plan-slut`).value), rest_ved_plan_slut: beloeb($(`#${pre}rest-slut`).value) ?? 0 };
 }
 function saetSlutFelter(pre, a) {
   const alder = a?.plan_slut_alder ?? STANDARD_SLUT;
   $(`#${pre}plan-slut`).value = alder;
-  $(`#${pre}plan-slut-v`).textContent = `${alder} år`;
   $(`#${pre}rest-slut`).value = a?.rest_ved_plan_slut ? kr(a.rest_ved_plan_slut) : "";
 }
 
@@ -1908,13 +1914,27 @@ function tidslinjeRaekker(v) {
       min: 0, maks: g.opsaettelse_maks,
       hent: () => s.antagelser.folkepension_opsaettelse_aar, saet: (n) => { s.antagelser.folkepension_opsaettelse_aar = n; },
       tekst: (n) => (n ? `${n} år (fra ${g.folkepensionsalder + n} år)` : `nej (fra ${g.folkepensionsalder} år)`) } } });
-  // Feature 025: stopalderen som et punkt øverst, når den viste person har en løn.
+  // Feature 025 + 040 (2026-12-01): planen som én periode øverst, som en ratepension. Starten er stopalderen
+  // (kan trækkes med en løn, ellers fast ved den første udbetaling); grebet er planens slutning. Slutningen
+  // står fast, når starten flyttes, fordi varigheden regnes ud fra den.
   const loen = s.person?.loen;
-  if (loen) {
-    raekker.unshift({ id: "stopalder", type: "stopalder", titel: "Du stopper med at arbejde", farve: "--kilde-loen", engang: true,
-      kontroller: { start: { navn: "Stopper", label: "Du stopper med at arbejde", ned: "Stop 1 år tidligere", op: "Stop 1 år senere",
-        min: g.stopalder.min, maks: g.stopalder.maks,
-        hent: () => loen.stop_alder ?? g.stopalder.aktuel, saet: (n) => { loen.stop_alder = n; }, tekst: (n) => `${n} år` } } });
+  const ps = g.plan_slut;
+  if (ps) {
+    const start = () => (loen ? loen.stop_alder ?? g.stopalder.aktuel : g.stopalder.aktuel);
+    const slut = () => aktiveAntagelser().plan_slut_alder ?? STANDARD_SLUT;
+    raekker.unshift({ id: "plan", type: "plan", titel: "Din plan", farve: "--kilde-loen", engang: false, loen: !!loen,
+      kontroller: {
+        start: loen
+          ? { navn: "Stopper", label: "Du stopper med at arbejde", ned: "Stop 1 år tidligere", op: "Stop 1 år senere",
+            min: g.stopalder.min, maks: g.stopalder.maks, hent: start, saet: (n) => { loen.stop_alder = n; }, tekst: (n) => `${n} år` }
+          : { navn: "Første udbetaling", label: "Din plan, første udbetaling", ned: "", op: "",
+            min: g.stopalder.aktuel, maks: g.stopalder.aktuel, hent: start, saet: () => {}, tekst: (n) => `${n} år` },
+        varighed: { navn: "Slutter", label: "Pengene skal række til og med", ned: "Slut 1 år tidligere", op: "Slut 1 år senere",
+          get min() { return Math.max(1, ps.min - start() + 1); }, get maks() { return ps.maks - start() + 1; },
+          hent: () => slut() - start() + 1,
+          saet: (n) => { aktiveAntagelser().plan_slut_alder = slutAlder(start() + n - 1); },
+          tekst: (n) => `til og med ${start() + n - 1} år` },
+      } });
   }
   return raekker;
 }
@@ -1930,7 +1950,7 @@ function spaend(r, v) {
 
 function periodeTekst(r, v) {
   const [fra, til] = spaend(r, v);
-  if (r.id === "stopalder") return `som ${fra} år`;
+  if (r.id === "plan") return r.loen ? `stop som ${fra} år · pengene rækker til og med ${til} år` : `${fra}–${til} år · pengene rækker til og med ${til} år`;
   const hvor = r.direkte ? "udbetales direkte" : "til buffer";
   if (r.form === "portioner") return `${fra}–${til} år · ${r.kontroller.varighed.hent()} portioner · ${hvor}`;
   if (r.form === "ratepension") return `${fra}–${til} år · omlagt til ratepension`;
@@ -1952,7 +1972,8 @@ function tegnTidslinje(v) {
       : null;
     forbindKontrol(bjaelke, r, r.kontroller.start);
     if (greb) forbindKontrol(greb, r, r.kontroller.varighed);
-    const trin = Object.entries(r.kontroller).map(([noegle, k]) => {
+    // En fast start (planen uden løn) har ingen knapper.
+    const trin = Object.entries(r.kontroller).filter(([, k]) => k.min !== k.maks).map(([noegle, k]) => {
       const knap = (retning) => {
         const b = el("button", { type: "button", class: "tl-trinknap", "aria-label": retning < 0 ? k.ned : k.op,
           "data-kontrol": `${r.id}:${noegle}:${retning}`, tekst: retning < 0 ? "‹" : "›" });
@@ -1987,6 +2008,7 @@ function opdaterRaekke(r) {
     kontrol.setAttribute("aria-valuenow", n);
     kontrol.setAttribute("aria-valuetext", k.tekst(n));
     const gruppe = $(`.tl-trin__gruppe[data-noegle="${noegle}"]`, raekke);
+    if (!gruppe) continue;  // fast start uden knapper
     $(".tl-trin__vaerdi", gruppe).textContent = k.tekst(n);
     $(`[data-kontrol="${r.id}:${noegle}:-1"]`, gruppe).disabled = n <= k.min;
     $(`[data-kontrol="${r.id}:${noegle}:1"]`, gruppe).disabled = n >= k.maks;
@@ -2900,7 +2922,7 @@ function forbind() {
     });
   });
   for (const [id, fmt] of [["afkast", (v) => `${decimal(v)} %`], ["inflation", (v) => `${decimal(v)} %`], ["opsaettelse", (v) => (+v ? `${v} år` : "Nej")],
-    ["p-opsaettelse", (v) => (+v ? `${v} år` : "Nej")], ["plan-slut", (v) => `${v} år`], ["p-plan-slut", (v) => `${v} år`]]) {
+    ["p-opsaettelse", (v) => (+v ? `${v} år` : "Nej")]]) {
     $(`#${id}`).addEventListener("input", (e) => { $(`#${id}-v`).textContent = fmt(e.target.value); });
   }
   $("#tilfoej-ordning").addEventListener("click", () => tilfoejOrdning($("#ny-type").value));

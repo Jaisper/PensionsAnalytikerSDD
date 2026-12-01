@@ -104,7 +104,7 @@ def ny_side(browser, base_url):
     ctx.close()
 
 
-def koer_guide(page, pdf_sti=None):
+def koer_guide(page, pdf_sti=None, stop=None):
     """Guiden som en borger: evt. upload af rapporten, kommune, ordninger og resultat."""
     if pdf_sti is not None:
         page.set_input_files("#pdf-fil", str(pdf_sti))
@@ -119,6 +119,8 @@ def koer_guide(page, pdf_sti=None):
             felt.fill("70")
     page.click("#naeste")                       # trin 4: opsparing (013)
     page.click("#naeste")                       # trin 5: forventninger
+    if stop:
+        page.fill("#stop-alder", stop)          # står ved planens slutning (2026-12-01)
     page.click("#naeste")
     page.wait_for_selector("#resultat:not([hidden])")
 
