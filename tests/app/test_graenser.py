@@ -51,3 +51,11 @@ def test_stopalderen_der_gaelder_nu_er_udledt_uden_valg():
     assert graenser(enlig_profil(ordninger=ordninger, loen=Loen(480_000)), 2026)["stopalder"]["aktuel"] == 65
     assert graenser(enlig_profil(ordninger=ordninger, loen=Loen(480_000, stop_alder=66)), 2026)["stopalder"]["aktuel"] == 66
     assert graenser(enlig_profil(ordninger=(), loen=Loen(480_000)), 2026)["stopalder"]["aktuel"] == 68
+
+
+def test_planens_slutning_som_kernens_validering():
+    # 2026-12-01: punktet for planens slutning i tidslinjen. 70–110 år og efter den nuværende alder (040).
+    profil = enlig_profil(ordninger=())
+    g = graenser(profil, 2026)["plan_slut"]
+    assert g["maks"] == 110
+    assert g["min"] == max(70, 2026 - profil.foedselsdato.year + 1)
