@@ -7,7 +7,7 @@ from tests.browser.test_tidslinje import marker_resultat, traek, vent_paa_ny_ber
 
 pytestmark = pytest.mark.browser
 
-PUNKT = '.tl-raekke[data-id="stopalder"] .tl-bjaelke'
+PUNKT = '.tl-raekke[data-id="plan"] .tl-bjaelke'  # 2026-12-01: starten på planens periode'
 
 
 @pytest.fixture
@@ -19,8 +19,7 @@ def med_loen(side, tmp_path):
     side.set_input_files("#pdf-fil", str(pdf))
     side.wait_for_selector("#pdf-status p")
     side.fill("#loen-maaned", "40000")
-    side.fill("#stop-alder", "64")
-    koer_guide(side)
+    koer_guide(side, stop="64")
     vent_paa_planen(side)
     return side
 
@@ -36,7 +35,7 @@ def test_punktet_staar_ved_stopalderen_med_grænser_fra_kernen(med_loen):
     assert punkt.get_attribute("aria-valuemin") == "60"
     assert punkt.get_attribute("aria-valuemax") == "69"
     assert punkt.get_attribute("aria-label") == "Du stopper med at arbejde"
-    assert med_loen.locator(".tl-raekke").first.get_attribute("data-id") == "stopalder"
+    assert med_loen.locator(".tl-raekke").first.get_attribute("data-id") == "plan"
 
 
 def test_traek_punktet_flytter_stopalderen_og_regner_igen(med_loen):
@@ -45,7 +44,7 @@ def test_traek_punktet_flytter_stopalderen_og_regner_igen(med_loen):
     assert stopalder(med_loen) == 62
     assert med_loen.input_value("#stop-alder") == "62"
     vent_paa_ny_beregning(med_loen)
-    assert "62 år" in med_loen.inner_text('.tl-raekke[data-id="stopalder"] .tl-hoved')
+    assert "62 år" in med_loen.inner_text('.tl-raekke[data-id="plan"] .tl-hoved')
     assert med_loen.fejl == []
 
 
@@ -61,13 +60,17 @@ def test_grænser_og_tastatur(med_loen):
 
 def test_klik_viser_knapper(med_loen):
     med_loen.locator(PUNKT).click()
-    raekke = med_loen.locator('.tl-raekke[data-id="stopalder"]')
+    raekke = med_loen.locator('.tl-raekke[data-id="plan"]')
     raekke.get_by_role("button", name="Stop 1 år tidligere").click()
     assert stopalder(med_loen) == 63
 
 
-def test_ingen_raekke_uden_loen(resultat):
-    assert resultat.locator('.tl-raekke[data-id="stopalder"]').count() == 0
+def test_uden_loen_staar_starten_fast(resultat):
+    # 2026-12-01: planen er en periode; uden løn kan starten (stopalderen) ikke flyttes, kun slutningen.
+    raekke = resultat.locator('.tl-raekke[data-id="plan"]')
+    assert raekke.count() == 1
+    assert raekke.locator('.tl-trin__gruppe[data-noegle="start"]').count() == 0
+    assert raekke.locator('.tl-trin__gruppe[data-noegle="varighed"]').count() == 1
 
 
 @pytest.fixture
