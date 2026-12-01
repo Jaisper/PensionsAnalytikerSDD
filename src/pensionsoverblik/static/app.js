@@ -2166,7 +2166,8 @@ function placerBjaelker() {
     b.dataset.slut = slut;
     const til = placer(b, start, slut, r.engang);
     const greb = $(".tl-greb", raekke);
-    if (greb) greb.style.left = `${x0 + til * prAar - PUNKT_PX / 2}px`;
+    // Grebet holdes i sporet, også når perioden når aksens sidste år (planens slutning, 2026-12-01).
+    if (greb) greb.style.left = `${Math.min(bredde - PUNKT_PX, Math.max(0, x0 + til * prAar - PUNKT_PX / 2))}px`;
   });
 }
 
