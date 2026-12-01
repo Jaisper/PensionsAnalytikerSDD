@@ -19,13 +19,15 @@ def med_rapport(side, tmp_path):
     side.fill("#kommune", "Aarhus")
 
 
-def til_resultat(side):
+def til_resultat(side, stop=None):
     side.click("#naeste")                       # trin 2: ordninger
     for felt in side.query_selector_all("#ordninger input[id$='-udbetaling_start_alder']"):
         if not felt.input_value():
             felt.fill("70")
     side.click("#naeste")                       # trin 4: opsparing
     side.click("#naeste")                       # trin 5: forventninger
+    if stop:
+        side.fill("#stop-alder", stop)
     side.click("#naeste")
     side.wait_for_selector("#resultat:not([hidden])")
 
@@ -39,8 +41,7 @@ def test_loensedlen_sendes_og_rapporten_vises_ved_procenterne(side, tmp_path):
     side.fill("#pension-eget", "4")
     side.fill("#pension-firma", "8,5")
     assert "% af lønnen" in side.inner_text("#pension-rapport")
-    side.fill("#stop-alder", "64")
-    til_resultat(side)
+    til_resultat(side, stop="64")
     loen = side.evaluate("tilstand.aktuelleSvar.person.loen")
     assert (loen["aarlig"], loen["pension_eget"], loen["pension_firma"]) == (480000, 0.04, 0.085)
     ordninger = side.evaluate("tilstand.aktuelleSvar.ordninger")
@@ -66,7 +67,7 @@ def test_gemt_aarsloen_aabnes_som_maanedsloen(side, ny_side, tmp_path):
     """FR-005: en fil gemt før 017c har årslønnen i feltet "loen"."""
     side.fill("#foedselsdato", "1966-03-01")
     side.fill("#kommune", "Aarhus")
-    side.fill("#stop-alder", "64")
+    side.evaluate("document.querySelector('#stop-alder').value = '64'")  # står på trin 5
     felter = side.evaluate("guideFelter()")
     felter.pop("loen-maaned")
     felter["loen"] = "480.000"

@@ -16,13 +16,13 @@ def til_resultat(side, loen="40000", stop="64", bank=None):
     side.fill("#kommune", "Aarhus")
     if loen:
         side.fill("#loen-maaned", loen)  # pr. måned (017c)
-    if stop:
-        side.fill("#stop-alder", stop)
     side.click("#naeste")                       # trin 2: ordninger
     side.click("#naeste")                       # trin 4: opsparing
     if bank:
         side.fill("#bank", bank)
     side.click("#naeste")                       # trin 5: forventninger
+    if stop:
+        side.fill("#stop-alder", stop)          # står ved planens slutning (2026-12-01)
     side.click("#naeste")
     side.wait_for_selector("#resultat:not([hidden])")
 

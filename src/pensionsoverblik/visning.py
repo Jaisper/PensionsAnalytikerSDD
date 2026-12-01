@@ -294,6 +294,7 @@ def graenser(profil, satsaar: int) -> dict:
     from pensionskerne.register.opslag import Regelopslag
     from pensionskerne.regler.folkepension import folkepensionsalder
     from pensionskerne.regler.udbetalingsalder import tidligste_udbetalingsalder
+    from pensionskerne.validering import PLAN_SLUT_MAKS, PLAN_SLUT_MIN
 
     o = Regelopslag(satsaar, satsaar, 0.0)
     fp_alder = folkepensionsalder(profil.foedselsdato, o)
@@ -330,4 +331,6 @@ def graenser(profil, satsaar: int) -> dict:
                             "maks": o.v("ordning.ratepension.maks_aar_efter_udbetalingsalder")},
         "opsaettelse_maks": o.v("opsat.maks_aar"),
         "stopalder": stopalder,
+        # 2026-12-01: planens slutning som punkt i tidslinjen — samme grænser som kernens validering (040).
+        "plan_slut": {"min": max(PLAN_SLUT_MIN, satsaar - profil.foedselsdato.year + 1), "maks": PLAN_SLUT_MAKS},
     }

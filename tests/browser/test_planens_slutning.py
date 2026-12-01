@@ -20,6 +20,11 @@ def til_forventninger(side):
     assert side.locator('.trin[data-trin="5"]').is_visible()
 
 
+def saet_alder(side, sel, vaerdi):
+    """Talfeltet i guiden (2026-12-01)."""
+    side.fill(sel, str(vaerdi))
+
+
 def saet_slider(side, sel, vaerdi):
     side.locator(sel).fill(str(vaerdi))
     side.locator(sel).dispatch_event("input")
@@ -28,9 +33,10 @@ def saet_slider(side, sel, vaerdi):
 def test_felterne_i_guiden_sendes_med(side):
     til_forventninger(side)
     assert side.locator("#plan-slut").input_value() == "90"
-    assert "90 år" in side.inner_text("#plan-slut-v")
-    saet_slider(side, "#plan-slut", 95)
-    assert side.inner_text("#plan-slut-v") == "95 år"
+    assert side.locator("#plan-slut").get_attribute("type") != "range"
+    # Stopalderen står lige før, og kun når der er en løn.
+    assert not side.locator("#stop-alder").is_visible()
+    saet_alder(side, "#plan-slut", 95)
     side.fill("#rest-slut", "250.000")
     side.click("#naeste")
     side.wait_for_selector("#resultat:not([hidden])")
@@ -86,7 +92,7 @@ def test_proev_andre_forudsaetninger(side):
 
 def test_samme_som_cpython(side):
     til_forventninger(side)
-    saet_slider(side, "#plan-slut", 93)
+    saet_alder(side, "#plan-slut", 93)
     side.fill("#rest-slut", "200000")
     side.click("#naeste")
     side.wait_for_selector("#resultat:not([hidden])")
@@ -116,3 +122,36 @@ def test_axe_paa_forventningstrinnet(side):
     indlaes_axe(side)
     fejl = side.evaluate("async () => (await axe.run('.trin[data-trin=\"5\"]')).violations.map((v) => v.id)")
     assert fejl == []
+
+
+def test_tomt_felt_er_standarden_og_ugyldig_alder_vises_ved_feltet(side):
+    """2026-12-01: planens slutning er et talfelt. Tomt = standarden; uden for 70–110 = fejl ved feltet."""
+    til_forventninger(side)
+    saet_alder(side, "#plan-slut", 120)
+    side.click("#naeste")
+    side.wait_for_selector('[data-felt~="antagelser.plan_slut_alder"] .felt__fejl')
+    saet_alder(side, "#plan-slut", "")
+    side.click("#naeste")
+    side.wait_for_selector("#resultat:not([hidden])")
+    assert side.evaluate("tilstand.aktuelleSvar.antagelser.plan_slut_alder") is None
+
+
+def test_planens_slutning_er_grebet_paa_planens_periode(side):
+    """2026-12-01: planen er en periode i tidslinjen som en ratepension; grebet er slutningen, og guidens felt følger med."""
+    til_forventninger(side)
+    side.click("#naeste")
+    side.wait_for_selector("#resultat:not([hidden])")
+    vent_paa_planen(side, timeout=120000)
+    punkt = side.locator('.tl-raekke[data-id="plan"] .tl-greb')
+    assert punkt.get_attribute("aria-valuetext") == "til og med 90 år"
+    start = side.evaluate("tilstand.tlRaekker[0].kontroller.start.hent()")
+    marker_resultat(side)
+    punkt.focus()
+    side.keyboard.press("ArrowLeft")
+    vent_paa_ny_beregning(side)
+    assert side.evaluate("tilstand.aktuelleSvar.antagelser.plan_slut_alder") == 89
+    assert side.input_value("#plan-slut") == "89"
+    assert side.evaluate("tilstand.v.hovedtal.til_alder") == 89
+    assert "til og med 89 år" in side.inner_text('.tl-raekke[data-id="plan"]')
+    assert side.evaluate("tilstand.tlRaekker[0].kontroller.start.hent()") == start  # starten står fast
+    assert side.fejl == []
