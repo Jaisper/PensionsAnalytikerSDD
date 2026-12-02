@@ -92,6 +92,18 @@ Ejendomsskatteloven" og er skrevet i registret med status "verificeret". Den jur
   stigning siden i år. Når både vurdering og satser følger inflationen, er det et forsigtigt skøn.
   Er felterne tomme, regnes uden indefrysning.
 
+### Modelvalg fra implementeringen (T003–T009)
+
+- Beløbene i `Bolig` (vurderinger, rabat, indefrysning) gælder **hele boligen**. Kernen ganger med
+  profilens ejerandel. Hjælpeteksterne skal sige det.
+- Indefrysningen følger stigningen i skatten **før pensionistnedslaget**. Ellers ville aftrapningen
+  i § 26 blive indefrosset i stedet for betalt, og den skal betales.
+- Pensionistnedslaget gives, når personen eller ægtefællen har nået folkepensionsalderen i året
+  (§ 25), også ved opsat folkepension. Indkomsten efter § 26 er personlig indkomst, kapitalindkomst
+  fra opsparingen, anden kapitalindkomst og aktieindkomst (realiserede gevinster; udbytte modelleres
+  ikke, så bundfradraget for udbytte bruges ikke). For gifte lægges partnerens tilsvarende indkomst
+  til. Samlevende uden ægteskab regnes som enlige (§ 26 taler om ægtefæller).
+
 ## R006 Fritidsboliger og udland i 014a
 
 - 014a beregner kun danske boliger. Datamodellen har land og anvendelse fra start (FR-001).

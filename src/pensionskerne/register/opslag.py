@@ -73,6 +73,12 @@ class Regelopslag:
         self._registrer(f"kirkeskat.{noegle}", reg.status, reg.kilde)
         return reg.kirkeskat[noegle]
 
+    def grundskyld(self, navn: str) -> float:
+        """Kommunens grundskyldspromille som brøk (ESL § 28; feature 014a)."""
+        reg, noegle = self._kommune(navn)
+        self._registrer(f"grundskyld.{noegle}", reg.status, reg.kilde)
+        return reg.grundskyld[noegle]
+
     def _kommune(self, navn: str):
         reg = kommuneregister(self.satsaar)
         noegle = kommune_noegle(self.satsaar, navn)

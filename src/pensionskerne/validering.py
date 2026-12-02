@@ -14,6 +14,7 @@ from .register.opslag import Regelopslag
 ORDNINGSTYPER = ("ratepension", "livsvarig", "aldersopsparing", "kapitalpension")
 UDBETALINGSFORMER = ("engangs", "portioner", "ratepension", "livsvarig")
 AKTIVTYPER = ("bank", "depot", "ask")  # feature 013 og 013b
+BOLIGTYPER = ("parcelhus", "raekkehus", "ejerlejlighed", "sommerhus")  # feature 014a
 # Planens slutning (040): borgerens eget valg inden for et rimeligt spænd (ikke en lovregel).
 PLAN_SLUT_MIN, PLAN_SLUT_MAKS = 70, 110
 
@@ -142,6 +143,30 @@ def valider(profil: Pensionsprofil, antagelser: Antagelser, satsaar: int, beregn
             _ikke_negativ(f"{felt}.aarligt_indskud", aktiv.aarligt_indskud)
             if profil.loen is None or (profil.loen.aarlig <= 0 and profil.loen.deltid_aarlig <= 0):
                 raise UgyldigtInput(f"{felt}.aarligt_indskud", "Løbende indskud kræver, at du har en løn")
+
+    bolig_ids: set[str] = set()
+    helaar = 0
+    for bolig in profil.boliger:  # 014a
+        felt = f"boliger[{bolig.id}]"
+        if bolig.id in bolig_ids:
+            raise UgyldigtInput(felt, "Boligens id skal være unikt")
+        bolig_ids.add(bolig.id)
+        if bolig.land != "DK":
+            raise UgyldigtInput(f"{felt}.land", "Vi kan endnu kun regne på boliger i Danmark")
+        if bolig.type not in BOLIGTYPER:
+            raise UgyldigtInput(f"{felt}.type", f"Ukendt boligtype: {bolig.type}")
+        if bolig.anvendelse not in ("helaar", "fritid"):
+            raise UgyldigtInput(f"{felt}.anvendelse", f"Ukendt anvendelse: {bolig.anvendelse}")
+        if bolig.anvendelse == "helaar":
+            helaar += 1
+            if helaar > 1:
+                raise UgyldigtInput(f"{felt}.anvendelse", "Du kan kun have én helårsbolig. Vælg fritidsbolig")
+        if not 0 < bolig.ejerandel <= 1:
+            raise UgyldigtInput(f"{felt}.ejerandel", "Ejerandelen skal være over 0 og højst 100 %")
+        for navn in ("ejendomsvaerdi", "grundvaerdi", "skatterabat", "indefrysning_aar", "indefrosset_gaeld", "vaerdi"):
+            _ikke_negativ(f"{felt}.{navn}", getattr(bolig, navn))
+        if bolig.kommune is not None and register.kommune_noegle(satsaar, bolig.kommune) is None:
+            raise UgyldigtInput(f"{felt}.kommune", f"Ukendt kommune: {bolig.kommune}")
 
     if not 0 <= antagelser.folkepension_opsaettelse_aar <= o.v("opsat.maks_aar"):
         raise UgyldigtInput(

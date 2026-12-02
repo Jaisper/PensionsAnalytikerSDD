@@ -15,12 +15,13 @@ from dataclasses import dataclass, field, replace
 from datetime import date
 
 from .model import (
-    AKTIVLAG, Engangsbeloeb, FormueAar, JaevnAar, JaevnUdbetaling, Aarsdetaljer, SkatDetaljer,
+    AKTIVLAG, BoligAar, Engangsbeloeb, FormueAar, JaevnAar, JaevnUdbetaling, Aarsdetaljer, SkatDetaljer,
     Aarsresultat, Advarsel, Antagelser, Fremskrivning, Indkomstkilde, Ordning,
     Partner, PartnerIndkomst, Pensionsprofil, stopalder,
 )
 from .register.opslag import Regelopslag
 from .regler.aktier import aktieindkomst_skat, ask_skat
+from .regler.ejendomsskat import boligskat, indefrosset_gaeld, indefrysning
 from .regler.loen import ligningsmaessige_fradrag, pension_af_loen
 from .regler.folkepension import (
     folkepensionsalder, foerste_aar_andel, indtaegtsgrundlag, pensionstillaeg, tillaegsregel,
@@ -747,6 +748,14 @@ def beregn(
             break
         tilstand, forrige = ny, niveauer
 
+    # ── 3c. Boligskatter (feature 014a) ──────────────────────────────────────
+    # Kun oplysning: skatterne lægges på årene, men ændrer ikke det disponible beløb eller udjævningen
+    # (FR-007). Optimeringen trækker dem fra sit mål. Regnes fra i dag, så den indefrosne gæld er med fra
+    # start, også i år før tabellen.
+    if profil.boliger:
+        aar = _med_boliger(profil, aar, alder_nu, tabel_slut, fp_alder, partner_fp_alder if aegtefaelle else None,
+                           antagelser.inflation, aarets_opslag, opslag, samlet)
+
     # Forbrugsprofilens bånd i personens egne aldre (033): fra stopalderen, i en husstand fra det fælles
     # startår (forskudt med aldersforskellen).
     if forbrug.start_kalenderaar is None:
@@ -905,6 +914,70 @@ def beregn(
         jaevn_til_alder=min(jaevn_til, aar[-1].alder) if aar else None,
         forbrug_baand=forbrug_baand,
     )
+
+
+def _med_boliger(profil: Pensionsprofil, aar: list[Aarsresultat], alder_nu: int, tabel_slut: int, fp_alder: int,
+                 partner_fp_alder: int | None, inflation: float, aarets_opslag: dict[int, Regelopslag],
+                 opslag: Callable[[int], Regelopslag], samlet: Regelopslag) -> list[Aarsresultat]:
+    """Årene med boligskatterne pr. bolig (014a). Pensionistnedslaget (ESL §§ 25–26) gives, når personen eller
+    ægtefællen har nået folkepensionsalderen i året, og aftrappes med årets indkomst (for ægtefæller samlet).
+    Vurderingerne følger inflationen (modelvalg). Det indefrosne beløb er årets oplyste beløb plus skattens
+    stigning før pensionistnedslag siden i år (modelvalg, research R005)."""
+    pr_alder = {a.alder: a for a in aar}
+    foedselsaar = profil.foedselsdato.year
+    partner = profil.partner if partner_fp_alder is not None else None
+
+    def partner_tal(kalenderaar: int, o: Regelopslag) -> tuple[bool, float]:
+        if partner is None:
+            return False, 0.0
+        pensionist = kalenderaar - partner.foedselsdato.year >= partner_fp_alder
+        pr = partner.nedslagsindkomst_pr_aar
+        if pr:
+            return pensionist, pr.get(kalenderaar, pr[max(pr)] if kalenderaar > max(pr) else pr[min(pr)])
+        ind = _partner_indkomst(partner, kalenderaar, o)
+        return pensionist, ind.am_pligtig_arbejdsindkomst * (1 - o.v("skat.am_bidrag")) + ind.oevrig_indkomst
+
+    pr_bolig: dict[int, list[BoligAar]] = {}
+    for bolig in profil.boliger:
+        kommune = bolig.kommune or profil.kommune
+        gaeld = bolig.indefrosset_gaeld or 0.0
+        grundlag_nu: float | None = None
+        andel = bolig.ejerandel
+        for alder in range(alder_nu, tabel_slut + 1):
+            kalenderaar = foedselsaar + alder
+            o = aarets_opslag.get(alder) or aarets_opslag.setdefault(alder, opslag(alder))
+            vaekst = (1 + inflation) ** (alder - alder_nu)
+            a = pr_alder.get(alder)
+            partner_pensionist, partner_indkomst = partner_tal(kalenderaar, o)
+            egen = (a.personlig_indkomst + a.kapitalindkomst + a.aktieindkomst) if a else 0.0
+            indkomst = egen + max(0.0, profil.anden_kapitalindkomst) + partner_indkomst
+            s = boligskat(bolig.ejendomsvaerdi * vaekst, bolig.grundvaerdi * vaekst, kommune, bolig.type,
+                          bolig.anvendelse, bolig.erhvervet_senest_1998, alder >= fp_alder or partner_pensionist,
+                          indkomst, partner is not None, bolig.skatterabat, o)
+            if grundlag_nu is None:
+                grundlag_nu = s.foer_pensionistnedslag
+            frosset = 0.0
+            if bolig.indefrysning_aar is not None:
+                forskel = max(0.0, bolig.indefrysning_aar + s.foer_pensionistnedslag - grundlag_nu)
+                frosset = min(s.skat, indefrysning(forskel, o))
+            if gaeld or frosset:
+                gaeld = indefrosset_gaeld(gaeld, frosset, o)
+            pr_bolig.setdefault(alder, []).append(BoligAar(
+                bolig_id=bolig.id, ejendomsvaerdi=bolig.ejendomsvaerdi * vaekst,
+                ejendomsvaerdiskat=s.ejendomsvaerdiskat * andel, nedslag_1998=s.nedslag_1998 * andel,
+                pensionistnedslag=s.pensionistnedslag * andel, grundskyld=s.grundskyld * andel,
+                skatterabat=s.skatterabat * andel, indefrosset=frosset * andel, indefrosset_gaeld=gaeld * andel,
+                betalt=(s.skat - frosset) * andel,
+            ))
+    ud = []
+    for i, a in enumerate(aar):
+        o = aarets_opslag[a.alder]
+        if i == 0:
+            o.marker("forenkling:bolig_vurdering_foelger_inflation")
+        ud.append(replace(a, boliger=tuple(pr_bolig.get(a.alder, ())), sporing=tuple(o.brugt), flag=tuple(o.flag)))
+    for o in aarets_opslag.values():
+        samlet.overtag(o)
+    return ud
 
 
 def _formue(alder_nu, tabel_start, aar, jaevn, plan_foer_ultimo, uroert_ultimo, vaekst) -> tuple[FormueAar, ...]:
