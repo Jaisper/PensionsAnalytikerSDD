@@ -483,10 +483,17 @@ thead th { background: var(--graa-50); position: sticky; top: 0; }
 .opsparing-gruppe h3 { margin: 0 0 4px; font-size: 1.2rem; color: var(--petrol-700); }
 
 /* Feature 014a: boligerne under grafen */
-.boliger-panel { margin-top: 20px; }
 .boliger-liste { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
 .bolig-kort { border: 1.5px solid var(--graa-200); border-left: 6px solid var(--kilde-bolig); border-radius: 10px; padding: 12px 16px; }
 .bolig-kort h4 { margin: 0 0 6px; }
 .bolig-kort dl { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin: 0; }
 .bolig-kort dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .tl-bjaelke--visning { cursor: default; opacity: 0.75; }
+.bolig-kort dl + dl { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--graa-200); }
+.bolig-kort .tabel-alternativ { margin-top: 10px; }
+.boliger-liste { grid-template-columns: 1fr; }
+.bolig-grafer { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); margin: 0 0 20px; }
+.graf-ramme--bolig { position: relative; height: 280px; margin: 0; }
+/* 014b: lånets type over hele bredden, så navnet kan læses */
+.laan-kort .felt:first-of-type { grid-column: 1 / -1; }
+.laan-kort select { width: 100%; max-width: 420px; }

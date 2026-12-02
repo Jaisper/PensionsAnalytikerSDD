@@ -114,6 +114,16 @@ def _boliger(res: Fremskrivning, advarsler: list[dict]) -> dict | None:
             "indefrosset_maaned": serie(lambda b: b.indefrosset / MAANEDER),
             "ydelse_maaned": serie(lambda b: b.ydelse / MAANEDER),  # 014b
             "restgaeld": serie(lambda b: b.restgaeld),
+            # Fuld opdeling pr. måned (produktejer 2026-12-02): skatten før nedslag, nedslagene og rabatten som
+            # minus, grundskyld, det indefrosne som minus, rente og bidrag og afdrag. Summen er boligudgiften.
+            "poster": [{"noegle": n, "titel": t, "maaned": serie(lambda b, f=f: f(b) / MAANEDER)} for n, t, f in (
+                ("ejendomsvaerdiskat", "Ejendomsværdiskat", lambda b: b.ejendomsvaerdiskat + b.nedslag_1998 + b.pensionistnedslag),
+                ("nedslag", "Nedslag (1998 og pensionist)", lambda b: -(b.nedslag_1998 + b.pensionistnedslag)),
+                ("grundskyld", "Grundskyld", lambda b: b.grundskyld),
+                ("skatterabat", "Skatterabat", lambda b: -b.skatterabat),
+                ("indefrosset", "Indefrosset (lånt af staten)", lambda b: -b.indefrosset),
+                ("rente_bidrag", "Rente og bidrag", lambda b: b.rente + b.bidrag),
+                ("afdrag", "Afdrag", lambda b: b.afdrag))],
         })
     return {"aldre": [a.alder for a in res.aar], "liste": liste, "advarsler": advarsler}
 
