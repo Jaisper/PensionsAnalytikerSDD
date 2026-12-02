@@ -60,5 +60,8 @@ def test_personfradrag_udnyttes_af_kapitalindkomst():
     assert s.total == pytest.approx(5_900 * FLAD, abs=0.01)
 
 
-def test_negativ_kapitalindkomst_ignoreres():
-    assert skat(300_000, -20_000).total == pytest.approx(skat(300_000).total)
+def test_negativ_kapitalindkomst_giver_fradrag():
+    # Ændret i 014b (2026-12-02): før blev negativ kapitalindkomst ignoreret, fordi kernen ikke havde lån.
+    # Nu trækkes den fra i kommune- og kirkeskatten, og der gives skattenedslag (PSL §§ 4 og 11). Golden
+    # cases i tests/golden/test_negativ_kapitalindkomst.py.
+    assert skat(300_000, -20_000).total < skat(300_000).total

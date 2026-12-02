@@ -31,6 +31,7 @@ from .regler.ordninger import engangs_netto, indbetalingsloft, livsvarig_ydelse,
 from .regler.skat import beregn_skat, fordel
 from .regler.udbetalingsalder import tidligste_udbetalingsalder
 from .regler.ydelser import aeldrecheck, mediecheck, tillaegsprocent
+from .laan import LaanAar, laaneplan
 from .jaevn import BUFFER_MAKS_ITERATIONER, BUFFER_TOLERANCE_KR, baand, beregn_jaevn, vaegte
 from .prognose import beregn_branchestandard
 from .validering import valider
@@ -358,6 +359,12 @@ def beregn(
     foerste_andel = foerste_aar_andel(profil.foedselsdato)
 
     aarets_opslag: dict[int, Regelopslag] = {}  # genbruges på tværs af bufferens iterationer
+    # 014b: lånene år for år (hele boligen) og renter og bidrag med ejerandelen (negativ kapitalindkomst).
+    laaneplaner = _laaneplaner(profil, alder_nu, tabel_slut)
+    renteudgifter: dict[int, float] = {}
+    for bolig in profil.boliger:
+        for alder, la in laaneplaner.get(bolig.id, {}).items():
+            renteudgifter[alder] = renteudgifter.get(alder, 0.0) + (la.rente + la.bidrag) * bolig.ejerandel
 
     # ── 3a. Opsparing uden for pension (feature 013 og 013b) ─────────────────
     # Al opsparing forrentes som bufferen (pensionens afkast før PAL-skat); skatten afhænger af
@@ -571,10 +578,17 @@ def beregn(
                     and kalenderaar - profil.partner.foedselsdato.year >= partner_fp_alder
                 )
             buffer_ki = kapitalindkomst.get(alder, 0.0) + uroert_ki.get(alder, 0.0)
+            renter = renteudgifter.get(alder, 0.0)  # 014b
+            if renter and alder == tabel_start:
+                if any(l.type == "variabel" for b in profil.boliger for l in b.laan):
+                    o.marker("forenkling:laan_fast_rente")
+                if aegtefaelle:
+                    o.marker("forenkling:skattenedslag_ikke_overfoert")
             aktieindkomst = bufferen.aktieindkomst.get(alder, 0.0)
             ask_afkast = bufferen.ask_afkast.get(alder, 0.0) + uroert_ask.get(alder, 0.0)
+            # Kun positiv nettokapitalindkomst i indtægtsgrundlaget (LSP § 29, stk. 1, nr. 1; 014b).
             grundlag = indtaegtsgrundlag(
-                privat_s, atp_aar, profil.anden_kapitalindkomst + buffer_ki,
+                privat_s, atp_aar, max(0.0, profil.anden_kapitalindkomst + buffer_ki - renter),
                 _partner_indkomst(profil.partner, kalenderaar, o), partner_er_pensionist, o,
                 aktieindkomst=aktieindkomst,
             )
@@ -607,14 +621,16 @@ def beregn(
             pi_pr_kilde = {k: b for k, (_, b) in brutto.items()}
             pi = sum(pi_pr_kilde.values())
             overfoert = ekstra_bundfradrag = 0.0
+            partner_ki = None
             if aegtefaelle and profil.partner is not None:
                 overfoert = profil.partner.uudnyttet_personfradrag_pr_aar.get(kalenderaar, 0.0)
                 if kalenderaar in profil.partner.kapitalindkomst_pr_aar:
                     ekstra_bundfradrag = max(0.0, o.v("skat.kapitalindkomst.bundfradrag")
                                              - profil.partner.kapitalindkomst_pr_aar[kalenderaar])
-            skat = beregn_skat(pi, kommuneskat, kirkeskat, o, kapitalindkomst=buffer_ki,
+                    partner_ki = profil.partner.kapitalindkomst_pr_aar[kalenderaar]  # 014b: § 6, stk. 3, og § 11
+            skat = beregn_skat(pi, kommuneskat, kirkeskat, o, kapitalindkomst=buffer_ki - renter,
                                overfoert_personfradrag=overfoert, ekstra_ki_bundfradrag=ekstra_bundfradrag,
-                               ligningsmaessige_fradrag=lmf)
+                               ligningsmaessige_fradrag=lmf, partner_kapitalindkomst=partner_ki)
             skat_pi = skat.total - skat.skat_kapitalindkomst
             andele = fordel(skat_pi, pi_pr_kilde)
             kilder = tuple(
@@ -657,7 +673,7 @@ def beregn(
                     formue_primo=formue_primo, formuegraense=formuegraense,
                 ),
                 aktieindkomst=aktieindkomst, skat_aktieindkomst=skat_aktier, skat_aktiesparekonto=skat_ask,
-                indskud_opsparing=indskud_i_alt.get(alder, 0.0),
+                indskud_opsparing=indskud_i_alt.get(alder, 0.0), renteudgifter=renter,
             ))
             samlet.overtag(o)
         return aar, mellemskat_aldre, atp_skoennet, aktie_over_aldre
@@ -754,7 +770,25 @@ def beregn(
     # start, også i år før tabellen.
     if profil.boliger:
         aar = _med_boliger(profil, aar, alder_nu, tabel_slut, fp_alder, partner_fp_alder if aegtefaelle else None,
-                           antagelser.inflation, aarets_opslag, opslag, samlet)
+                           antagelser.inflation, aarets_opslag, opslag, samlet, laaneplaner)
+        # 014b: afdragsfrihed, der slutter efter, at det faste beløb begynder, med ydelsen før og efter.
+        for bolig in profil.boliger:
+            for laan in bolig.laan:
+                if laan.afdragsfri_til_aar is None:
+                    continue
+                slut = laan.afdragsfri_til_aar - foedselsaar
+                plan = laaneplaner[bolig.id + "#" + laan.id]
+                if slut < jaevn_fra or slut + 1 not in plan:
+                    continue
+                inf = 1 + antagelser.inflation
+                foer = plan[slut].ydelse * bolig.ejerandel / inf ** (slut - alder_nu) / 12
+                efter = plan[slut + 1].ydelse * bolig.ejerandel / inf ** (slut + 1 - alder_nu) / 12
+                advarsler.append(Advarsel(
+                    "AFDRAGSFRIHED_UDLOEBER",
+                    f"Afdragsfriheden på dit lån i {bolig.navn or bolig.id} slutter, når du er {slut}. Din ydelse "
+                    f"stiger fra ca. {_kr(foer)} til ca. {_kr(efter)} kr. om måneden (i dagens kroner).",
+                    aldre=(slut + 1, slut + 1),
+                ))
         # Oplysning, ikke fejl: rabat og indefrysning kan ikke regnes af kernen (research R003, R005).
         uden_rabat = [b.navn or b.id for b in profil.boliger if b.skatterabat is None]
         if uden_rabat:
@@ -931,9 +965,29 @@ def beregn(
     )
 
 
+def _laaneplaner(profil: Pensionsprofil, alder_nu: int, tabel_slut: int) -> dict[str, dict[int, LaanAar]]:
+    """Lånene år for år fra i dag (014b), for hele boligen: pr. lån (`<bolig>#<lån>`) og samlet pr. bolig."""
+    foedselsaar = profil.foedselsdato.year
+    aar = range(alder_nu, tabel_slut + 1)
+    planer: dict[str, dict[int, LaanAar]] = {}
+    for bolig in profil.boliger:
+        samlet = {alder: LaanAar(0.0, 0.0, 0.0, 0.0) for alder in aar}
+        for laan in bolig.laan:
+            fri = laan.afdragsfri_til_aar - (foedselsaar + alder_nu) + 1 if laan.afdragsfri_til_aar else 0
+            plan = dict(zip(aar, laaneplan(laan.restgaeld, laan.rente, laan.bidragssats, laan.restloebetid_aar, fri,
+                                           laan.type, len(aar))))
+            planer[f"{bolig.id}#{laan.id}"] = plan
+            samlet = {alder: LaanAar(*(getattr(samlet[alder], f) + getattr(plan[alder], f)
+                                       for f in ("rente", "bidrag", "afdrag", "restgaeld"))) for alder in aar}
+        if bolig.laan:
+            planer[bolig.id] = samlet
+    return planer
+
+
 def _med_boliger(profil: Pensionsprofil, aar: list[Aarsresultat], alder_nu: int, tabel_slut: int, fp_alder: int,
                  partner_fp_alder: int | None, inflation: float, aarets_opslag: dict[int, Regelopslag],
-                 opslag: Callable[[int], Regelopslag], samlet: Regelopslag) -> list[Aarsresultat]:
+                 opslag: Callable[[int], Regelopslag], samlet: Regelopslag,
+                 laaneplaner: dict[str, dict[int, LaanAar]] | None = None) -> list[Aarsresultat]:
     """Årene med boligskatterne pr. bolig (014a). Pensionistnedslaget (ESL §§ 25–26) gives, når personen eller
     ægtefællen har nået folkepensionsalderen i året, og aftrappes med årets indkomst (for ægtefæller samlet).
     Vurderingerne følger inflationen (modelvalg). Det indefrosne beløb er årets oplyste beløb plus skattens
@@ -964,8 +1018,10 @@ def _med_boliger(profil: Pensionsprofil, aar: list[Aarsresultat], alder_nu: int,
             vaekst = (1 + inflation) ** (alder - alder_nu)
             a = pr_alder.get(alder)
             partner_pensionist, partner_indkomst = partner_tal(kalenderaar, o)
-            egen = (a.personlig_indkomst + a.kapitalindkomst + a.aktieindkomst) if a else 0.0
-            indkomst = egen + max(0.0, profil.anden_kapitalindkomst) + partner_indkomst
+            # ESL § 26: personlig indkomst + positiv nettokapitalindkomst (014b) + aktieindkomst.
+            ki = (a.nettokapitalindkomst if a else 0.0) + profil.anden_kapitalindkomst
+            egen = (a.personlig_indkomst + a.aktieindkomst) if a else 0.0
+            indkomst = egen + max(0.0, ki) + partner_indkomst
             s = boligskat(bolig.ejendomsvaerdi * vaekst, bolig.grundvaerdi * vaekst, kommune, bolig.type,
                           bolig.anvendelse, bolig.erhvervet_senest_1998, alder >= fp_alder or partner_pensionist,
                           indkomst, partner is not None, bolig.skatterabat, o)
@@ -977,14 +1033,17 @@ def _med_boliger(profil: Pensionsprofil, aar: list[Aarsresultat], alder_nu: int,
                 frosset = min(s.skat, indefrysning(forskel, o))
             if gaeld or frosset:
                 gaeld = indefrosset_gaeld(gaeld, frosset, o)
+            la = (laaneplaner or {}).get(bolig.id, {}).get(alder, LaanAar(0.0, 0.0, 0.0, 0.0))
+            vaerdi = (bolig.vaerdi if bolig.vaerdi is not None else bolig.ejendomsvaerdi) * vaekst
             pr_bolig.setdefault(alder, []).append(BoligAar(
                 bolig_id=bolig.id, ejendomsvaerdi=bolig.ejendomsvaerdi * vaekst,
                 ejendomsvaerdiskat=s.ejendomsvaerdiskat * andel, nedslag_1998=s.nedslag_1998 * andel,
                 pensionistnedslag=s.pensionistnedslag * andel, grundskyld=s.grundskyld * andel,
                 skatterabat=s.skatterabat * andel, indefrosset=frosset * andel, indefrosset_gaeld=gaeld * andel,
                 betalt=(s.skat - frosset) * andel, ejerandel=andel,
-                vaerdi=(bolig.vaerdi if bolig.vaerdi is not None else bolig.ejendomsvaerdi) * vaekst,
-                frivaerdi=((bolig.vaerdi if bolig.vaerdi is not None else bolig.ejendomsvaerdi) * vaekst - gaeld) * andel,
+                vaerdi=vaerdi, frivaerdi=(vaerdi - gaeld - la.restgaeld) * andel,
+                rente=la.rente * andel, bidrag=la.bidrag * andel, afdrag=la.afdrag * andel,
+                restgaeld=la.restgaeld * andel,
             ))
     ud = []
     for i, a in enumerate(aar):
