@@ -60,6 +60,9 @@ def partner_fra(res: Fremskrivning, profil: Pensionsprofil, antagelser: Antagels
         kapitalindkomst_pr_aar={k: pr_aar[k].kapitalindkomst if k in pr_aar else 0.0 for k in aar},
         uudnyttet_personfradrag_pr_aar={k: a.uudnyttet_personfradrag for k, a in pr_aar.items()},
         aktieindkomst_pr_aar={k: pr_aar[k].aktieindkomst if k in pr_aar else 0.0 for k in aar},
+        # 014a: ESL § 26 — personlig indkomst plus positiv kapital- og aktieindkomst.
+        nedslagsindkomst_pr_aar={k: (pr_aar[k].personlig_indkomst + pr_aar[k].kapitalindkomst + pr_aar[k].aktieindkomst
+                                     if k in pr_aar else 0.0) + max(0.0, profil.anden_kapitalindkomst) for k in aar},
         pensionist_fra_aar=foedselsaar + res.folkepensionsalder + antagelser.folkepension_opsaettelse_aar,
     )
 

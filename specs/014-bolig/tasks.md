@@ -13,22 +13,25 @@ Test først (Princip IV). Hver opgave har sin test før koden.
 
 ## Trin 1: kernen
 
-- [ ] T003 `model.Bolig` og `Pensionsprofil.boliger`. Validering med fejl ved feltet. Test: tom liste
+- [x] T003 `model.Bolig` og `Pensionsprofil.boliger`. Validering med fejl ved feltet. Test: tom liste
   giver uændret resultat (SC-001: hele suiten og alle golden cases er grønne uden ændringer).
-- [ ] T004 `regler/ejendomsskat.py`: ejendomsværdiskat over og under grundbeløbet og nedslag efter
+- [x] T004 `regler/ejendomsskat.py`: ejendomsværdiskat over og under grundbeløbet og nedslag efter
   §§ 23–24 (ejerlejlighed uden § 24, loftet på 1.200 kr.). Golden cases regnet i hånden med
   kildehenvisning (SC-002).
-- [ ] T005 Pensionistnedslag efter §§ 25–26 for enlig og gift: under, i og over aftrapningen,
+- [x] T005 Pensionistnedslag efter §§ 25–26 for enlig og gift: under, i og over aftrapningen,
   sommerhus 2.000 kr., skatten aldrig negativ. Golden cases.
-- [ ] T006 Grundskyld i to kommuner. Skatterabat fast i kroner (§ 40, stk. 5), også når den er større
+- [x] T006 Grundskyld i to kommuner. Skatterabat fast i kroner (§ 40, stk. 5), også når den er større
   end skatten. Golden cases.
-- [ ] T007 Indefrysning over tre år: bagatelgrænsen, rente med tilskrivning ved årets udgang og gæld
+- [x] T007 Indefrysning over tre år: bagatelgrænsen, rente med tilskrivning ved årets udgang og gæld
   ved planens slutning (SC-002). Golden case.
-- [ ] T008 Fremskrivningen: boligskatter pr. år i `Aarsresultat`, ejerandel og husstandens indkomst
+- [x] T008 Fremskrivningen: boligskatter pr. år i `Aarsresultat`, ejerandel og husstandens indkomst
   til § 26. Egenskabstest: skatterne er ≥ 0, og pensionistnedslaget falder ikke, når indkomsten
   falder.
-- [ ] T009 Optimeringen tager boligskatterne med, når der er boliger. Golden case med en pensionist
+- [x] T009 Optimeringen tager boligskatterne med, når der er boliger. Golden case med en pensionist
   lige over grundbeløbet i § 26, hvor planen ændres. Uden boliger er alt uændret.
+  Målet er `maal_niveau` (beløbet efter boligskat). Værnene bruger stadig det faste beløb, fordi målet
+  kan blive negativt, og så vender gulvet på 70 % forkert. `Optimering.udgangspunkt_maaned` og
+  `bedste_maaned` er med boliger efter boligskat. Det skal brugerfladen sige (T014).
 
 ## Trin 2: app og forklaring
 

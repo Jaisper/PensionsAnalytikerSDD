@@ -184,3 +184,12 @@ beskrivelse = "Har du delt din ratepension op i flere forløb, fordeler vi dine 
 begrundelse = "Hvilket forløb indbetalingerne går til, aftaler du med dit pensionsselskab. Vi kender ikke aftalen."
 betydning = "Går alle indbetalinger til det sidste forløb, kommer lidt flere penge senere og lidt færre tidligt."
 kilde = "Feature 042, produktejerens valg 2026-11-30"
+
+[[forenkling]]
+id = "bolig_vurdering_foelger_inflation"
+omfang = "markeret"
+titel = "Boligens vurdering følger inflationen"
+beskrivelse = "Vi regner med, at ejendomsværdien og grundværdien stiger med inflationen hvert år. Så er skatten på din bolig den samme i dagens kroner, bortset fra nedslag og rabat, som står fast i kroner."
+begrundelse = "Boligpriserne kan gå både op og ned, og vi kender ikke de fremtidige vurderinger. Inflationen er et neutralt skøn. Prisudviklingen kommer i en senere udgave."
+betydning = "Stiger boligpriserne mere end inflationen, bliver din boligskat højere end vist, og omvendt."
+kilde = "Feature 014a, research R001 og R005; 014e erstatter skønnet"
