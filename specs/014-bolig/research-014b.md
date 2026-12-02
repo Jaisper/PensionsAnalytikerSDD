@@ -8,9 +8,12 @@ beløbsgrænser i lovgivningen: Personskatteloven". Senere ændringer af PSL (fx
 ## R101 Renter og bidrag er kapitalindkomst – afklaret
 
 - Kapitalindkomst er nettobeløbet af bl.a. renteindtægter og **renteudgifter** (PSL § 4, stk. 1, nr. 1).
-- **Bidrag** til realkreditinstitutter er fradragsberettiget efter ligningslovens § 5 C og er
-  kapitalindkomst efter PSL § 4, stk. 1, nr. 12 (DJV C.A.11.2.3). Paragraffens ordlyd tjekkes i den
-  gældende ligningslov (T101).
+- **Bidrag**: "Løbende bidrag til reservefonds og administration til realkreditinstitutioner er
+  fradragsberettiget ved indkomstopgørelsen" (DJV C.H.3.2.3.3). Fradraget gives som for renter, når
+  ydelsen forfalder (ligningslovens § 5, stk. 1, LBK nr. 1500 af 24/11/2025, læst). Det er derfor
+  kapitalindkomst som renteudgiften (PSL § 4, stk. 1, nr. 1). Ligningslovens § 5 C handler om
+  vedhængende renter og er ikke hjemlen. Et indskud til reservefonden ved stiftelse er ikke
+  fradragsberettiget og modelleres ikke.
 - Renten på indefrysningslån kan **ikke** trækkes fra (014a, R005). Den indgår derfor ikke.
 - Afdrag er ikke en udgift i skattemæssig forstand og påvirker ikke skatten.
 
@@ -60,4 +63,5 @@ beløbsgrænser i lovgivningen: Personskatteloven". Senere ændringer af PSL (fx
 
 - [Personskatteloven, LBK nr. 1284 af 14/6/2021 (PDF)](https://www.retsinformation.dk/eli/lta/2021/1284/pdf): §§ 3, 4, 6, 11
 - [Skatteministeriet, satser og beløbsgrænser: Personskatteloven](https://svmn.dk/tal-og-metode/satser/satser-og-beloebsgraenser-i-lovgivningen/personskatteloven)
-- [DJV C.A.11.2.3, bidrag til realkreditinstitutter](https://tax.dk/jv/ca/C_A_11_2_3.htm) (sekundær gengivelse)
+- [Ligningsloven, LBK nr. 1500 af 24/11/2025 (PDF)](https://www.retsinformation.dk/eli/lta/2025/1500/pdf): § 5, stk. 1
+- [DJV C.H.3.2.3.3, renter på lån i fast ejendom](https://tax.dk/jv/ch/C_H_3_2_3_3.htm) (gengivelse af Den juridiske vejledning)

@@ -4,8 +4,8 @@ Test først (Princip IV).
 
 ## Trin 0: kilder og register
 
-- [ ] T101 Tjek PSL §§ 4, 6, stk. 3, og 11 i den gældende lovbekendtgørelse, og ligningslovens § 5 C
-  (bidrag). Skriv `skat.kapitalindkomst.nedslag.sats` og `.graense` i registret med kilde. Test i
+- [x] T101 Tjek PSL §§ 4, 6, stk. 3, og 11 (LBK nr. 1284/2021 og satserne for 2026) og hjemlen for
+  fradrag for bidrag (LL § 5, stk. 1, og DJV C.H.3.2.3.3). Skriv `skat.kapitalindkomst.nedslag.sats` og `.graense` i registret med kilde. Test i
   `tests/register/`.
 
 ## Trin 1: kernen

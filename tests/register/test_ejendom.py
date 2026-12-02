@@ -53,3 +53,12 @@ def test_grundskyld_for_alle_98_kommuner():
 ])
 def test_grundskyld_stemmer_med_top_20_listen(kommune, promille):
     assert register.kommuneregister(2026).grundskyld[kommune] == pytest.approx(promille / 1000)
+
+
+# 014b T101: skattenedslag for negativ nettokapitalindkomst (PSL § 11, stk. 1–2).
+@pytest.mark.parametrize("id,vaerdi", [("skat.kapitalindkomst.nedslag.sats", 0.08),
+                                       ("skat.kapitalindkomst.nedslag.graense", 50_000)])
+def test_skattenedslag_for_negativ_kapitalindkomst(id, vaerdi):
+    p = register.post(2026, id)
+    assert p.vaerdi == pytest.approx(vaerdi) and p.status == "verificeret" and "§ 11" in p.kilde
+    assert not p.reguleres
