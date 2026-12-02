@@ -25,6 +25,7 @@ def til_resultat(side, stop=None):
         if not felt.input_value():
             felt.fill("70")
     side.click("#naeste")                       # trin 4: opsparing
+    side.click("#naeste")                       # trin 6: boliger (014a)
     side.click("#naeste")                       # trin 5: forventninger
     if stop:
         side.fill("#stop-alder", stop)
@@ -56,6 +57,7 @@ def test_procenter_uden_ordning_fra_loennen_giver_fejl_ved_feltet(side):
     side.fill("#loen-maaned", "40000")
     side.fill("#pension-firma", "8")
     side.click("#naeste")                       # trin 2 (ingen ordninger)
+    side.click("#naeste")
     side.click("#naeste")
     side.click("#naeste")
     side.click("#naeste")

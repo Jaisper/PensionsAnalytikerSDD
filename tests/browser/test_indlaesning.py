@@ -12,6 +12,7 @@ def _udfyld_guide(side):
     side.click("#naeste")
     side.click("#naeste")
     side.click("#naeste")  # opsparing (013)
+    side.click("#naeste")  # boliger (014a)
 
 
 def test_banner_mens_motoren_indlaeses_og_guiden_kan_bruges(ny_side):

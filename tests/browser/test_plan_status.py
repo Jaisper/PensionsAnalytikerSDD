@@ -227,7 +227,7 @@ def test_bjaelkerne_foelger_grafen_for_et_par_med_forskellig_alder(side, tmp_pat
     for felt in side.query_selector_all("#p-ordninger input[id$='-udbetaling_start_alder']"):
         if not felt.input_value():
             felt.fill("70")
-    for _ in range(3):
+    for _ in range(4):  # opsparing, boliger (014a), forventninger, resultat
         side.click("#naeste")
     side.wait_for_selector("#resultat:not([hidden])")
     vent_paa_planen(side, timeout=120000)

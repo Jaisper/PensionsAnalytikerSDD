@@ -53,7 +53,8 @@
             <li data-trin="2"><span>2</span> Dine ordninger</li>
             <li data-trin="3" hidden><span>3</span> Din partners ordninger</li>
             <li data-trin="4"><span>3</span> Opsparing</li>
-            <li data-trin="5"><span>4</span> Forventninger</li>
+            <li data-trin="6"><span>4</span> Bolig</li>
+            <li data-trin="5"><span>5</span> Forventninger</li>
           </ol>
 
           <div class="motor" id="motor" role="status" aria-live="polite">
@@ -344,6 +345,26 @@
             </div>
           </fieldset>
 
+          <!-- Bolig (feature 014a): egen side mellem opsparing og forventninger. data-trin="6", så forventninger
+               stadig er trin 5; rækkefølgen står i TRIN_ORDEN i app.js. -->
+          <fieldset class="trin" data-trin="6" hidden>
+            <legend><h2 tabindex="-1">Dine boliger</h2></legend>
+            <p class="hjaelp">Ejer du din bolig eller et sommerhus, regner vi boligskatten med: ejendomsværdiskat og grundskyld. Tallene står på din forskudsopgørelse og på vurderingsportalen.dk. Har du ingen ejerbolig, så gå videre.</p>
+            <div id="boliger" class="ordninger"></div>
+            <div class="tilfoej">
+              <label for="ny-bolig-type">Tilføj bolig</label>
+              <div class="tilfoej__raekke">
+                <select id="ny-bolig-type">
+                  <option value="parcelhus">Parcelhus</option>
+                  <option value="raekkehus">Rækkehus</option>
+                  <option value="ejerlejlighed">Ejerlejlighed</option>
+                  <option value="sommerhus">Sommerhus</option>
+                </select>
+                <button type="button" class="knap knap--sekundaer" id="tilfoej-bolig">+ Tilføj</button>
+              </div>
+            </div>
+          </fieldset>
+
           <!-- Trin 5 -->
           <fieldset class="trin" data-trin="5" hidden>
             <legend><h2 tabindex="-1">Dine forventninger</h2></legend>
@@ -435,6 +456,7 @@
           <p class="hero__forklaring" id="hovedtal-forklaring"></p>
           <p class="hero__loen" id="hovedtal-loen" hidden></p>
           <p class="hero__loen" id="hovedtal-rest" hidden></p>
+          <p class="hero__loen" id="hovedtal-bolig" hidden></p>
           <div class="hero__plan" id="hovedtal-plan" role="status" aria-live="polite" hidden></div>
           <p class="hero__aendring" id="hovedtal-aendring" aria-live="polite"></p>
           <p class="hero__spaend" id="hovedtal-spaend"></p>
@@ -552,6 +574,12 @@
               <p class="felt__hjaelp"><span class="kroner-stort">I dagens kroner</span> ved årets udgang. Den opsparing, der bruges i din faste udbetaling, er brugt op ved planens slutning. Urørt opsparing vokser med afkastet.</p>
               <div class="tabel-rul" id="formue-tabel"></div>
             </details>
+            <section class="boliger-panel" id="boliger-panel" aria-labelledby="boliger-titel" hidden>
+              <h3 id="boliger-titel">Dine boliger</h3>
+              <p class="felt__hjaelp"><span class="kroner-stort">I dagens kroner</span>. Boligskatten er det, du betaler om måneden, når rabat og indefrysning er trukket fra. Friværdien er din andel af værdien minus din andel af den indefrosne gæld. Den tæller ikke som opsparing.</p>
+              <div id="boliger-liste" class="boliger-liste"></div>
+              <div id="bolig-advarsler" class="advarsler"></div>
+            </section>
           </div>
         </section>
       </div>

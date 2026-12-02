@@ -169,3 +169,26 @@ def test_ugyldige_boliger_giver_fejl_ved_feltet(boliger, felt):
 def test_sporingen_viser_satserne():
     a = beregn(pensionist(HUS), NUL, 2026, BEREGNINGSDATO).aar[0]
     assert {"ejendom.evs.sats", "ejendom.pensionistnedslag.helaar", "grundskyld.aarhus"} <= set(a.sporing)
+
+
+# ── FR-003: værdi og friværdi; advarsler, når rabat og indefrysning ikke er oplyst ──
+
+def test_vaerdi_og_frivaerdi():
+    hus = replace(HUS, vaerdi=4_000_000, ejerandel=0.5, indefrysning_aar=1_000, indefrosset_gaeld=10_000)
+    b = beregn(pensionist(hus), NUL, 2026, BEREGNINGSDATO).aar[0].boliger[0]
+    assert b.vaerdi == 4_000_000 and b.ejerandel == 0.5
+    # din andel af værdien minus din andel af den indefrosne gæld
+    assert b.frivaerdi == pytest.approx(2_000_000 - b.indefrosset_gaeld)
+
+
+def test_uden_skoen_er_vaerdien_ejendomsvaerdien():
+    b = beregn(pensionist(HUS), NUL, 2026, BEREGNINGSDATO).aar[0].boliger[0]
+    assert b.vaerdi == 3_000_000
+
+
+def test_advarsler_naar_rabat_og_indefrysning_ikke_er_oplyst():
+    koder = {a.kode for a in beregn(pensionist(HUS), NUL, 2026, BEREGNINGSDATO).advarsler}
+    assert {"BOLIG_RABAT_UKENDT", "BOLIG_INDEFRYSNING_UKENDT"} <= koder
+    oplyst = replace(HUS, skatterabat=0, indefrysning_aar=0)
+    koder = {a.kode for a in beregn(pensionist(oplyst), NUL, 2026, BEREGNINGSDATO).advarsler}
+    assert not koder & {"BOLIG_RABAT_UKENDT", "BOLIG_INDEFRYSNING_UKENDT"}
