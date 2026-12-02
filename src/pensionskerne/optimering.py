@@ -90,7 +90,7 @@ class Plan:
 @dataclass(frozen=True)
 class Optimering:
     udgangspunkt: Plan
-    udgangspunkt_maaned: float   # fast beløb hele perioden (kr./md., dagens kroner)
+    udgangspunkt_maaned: float   # fast beløb hele perioden (kr./md., dagens kroner); med boliger efter boligskat (014a)
     bedste: Plan | None          # None = ingen bedre gennemførlig plan fundet
     bedste_maaned: float | None
     evalueret: int
@@ -109,12 +109,28 @@ def _jaevn_real(res: Fremskrivning) -> list[float | None]:
 def fast_niveau(res: Fremskrivning, vindue: range) -> float:
     """Det faste beløb hele perioden (kr./md., dagens kroner): det laveste jævne beløb i vinduet, i
     forhold til forbrugsprofilen (033) — beløbet ved 100 %. År på 0 % tæller ikke med (033b)."""
+    return min(_niveauer(res, vindue, False), default=0.0) / MAANEDER
+
+
+def maal_niveau(res: Fremskrivning, vindue: range) -> float:
+    """Optimeringens mål (kr./md., dagens kroner): som det faste beløb, men med boliger (014a) beløbet tilbage
+    efter årets betalte boligskatter, så pensionistnedslagets aftrapning (ESL § 26) tæller med. Uden boliger er
+    det det faste beløb. Værnene bruger stadig det faste beløb."""
+    return min(_niveauer(res, vindue, True), default=0.0) / MAANEDER
+
+
+def _niveauer(res: Fremskrivning, vindue: range, efter_bolig: bool) -> list[float]:
     if res.jaevn:
         pr_alder = dict(zip((a.alder for a in res.aar), _jaevn_real(res)))
+        vaegt = [j.vaegt for j in res.jaevn.aar]
     else:
         pr_alder = {a.alder: a.netto_real for a in res.aar}
-    niveauer = [x for x in (pr_alder.get(alder, 0.0) for alder in vindue) if x is not None]
-    return min(niveauer, default=0.0) / MAANEDER
+        vaegt = [1.0] * len(res.aar)
+    if efter_bolig:
+        for a, w in zip(res.aar, vaegt):
+            if a.boliger and w > 0 and pr_alder.get(a.alder) is not None:
+                pr_alder[a.alder] -= a.boligskat * a.realfaktor / w
+    return [x for x in (pr_alder.get(alder, 0.0) for alder in vindue) if x is not None]
 
 
 def vindue(res: Fremskrivning) -> range:
@@ -280,6 +296,7 @@ class _Reference:
     hardship_aar: int
     laveste_buffer: float
     buffer_hul_aar: int
+    maal: float = 0.0   # optimeringens mål for borgerens plan (014a: efter boligskat)
 
 
 def _raa(res: Fremskrivning, vindue: range) -> dict[int, float]:
@@ -299,7 +316,7 @@ def _reference(res: Fremskrivning, profil: Pensionsprofil) -> _Reference:
     raa = _raa(res, v)
     buffer = _buffer_real(res)
     return _Reference(
-        vindue=v, maaned=m, laveste_raa=min(raa.values()),
+        vindue=v, maaned=m, maal=maal_niveau(res, v), laveste_raa=min(raa.values()),
         hardship_aar=sum(1 for v in raa.values() if v < HARDSHIP_ANDEL * m * MAANEDER),
         laveste_buffer=min(buffer, default=0.0), buffer_hul_aar=sum(1 for b in buffer if b < -BUFFER_NUL_KR),
     )
@@ -335,7 +352,7 @@ def _reference_for(profil: Pensionsprofil, antagelser: Antagelser, satsaar: int,
 
 
 def _gennemfoerlig(res: Fremskrivning, ref: _Reference) -> float | None:
-    """Kandidatens faste beløb hele perioden, eller None hvis et værn brydes."""
+    """Kandidatens mål (`maal_niveau`), eller None hvis et værn brydes. Værnene bruger det faste beløb."""
     m = fast_niveau(res, ref.vindue)
     if m < GULV_ANDEL * ref.maaned:
         return None
@@ -349,7 +366,7 @@ def _gennemfoerlig(res: Fremskrivning, ref: _Reference) -> float | None:
         return None
     if sum(1 for b in buffer if b < -BUFFER_NUL_KR) > ref.buffer_hul_aar:
         return None
-    return m
+    return maal_niveau(res, ref.vindue)
 
 
 def _evaluer_plan(plan: Plan, profil: Pensionsprofil, antagelser: Antagelser, satsaar: int,
@@ -473,7 +490,7 @@ def _soeg(profil: Pensionsprofil, antagelser: Antagelser, satsaar: int, beregnin
     if fremdrift:
         fremdrift(budget, budget)
 
-    udgangspunkt_maaned = ref.maaned
+    udgangspunkt_maaned = ref.maal
     gennemfoerlige = [(s, v) for v, s in score.items() if s is not None]
     if not gennemfoerlige:
         return Optimering(udgangspunkt, udgangspunkt_maaned, None, None, len(score), mulige, udtoemmende)
@@ -483,7 +500,7 @@ def _soeg(profil: Pensionsprofil, antagelser: Antagelser, satsaar: int, beregnin
         return Optimering(udgangspunkt, udgangspunkt_maaned, None, None, len(score), mulige, udtoemmende)
     p, a = anvend(profil, antagelser, bedste_plan)
     return Optimering(udgangspunkt, udgangspunkt_maaned, bedste_plan,
-                      fast_niveau(beregn(p, a, satsaar, beregningsdato, med_spaend=False), ref.vindue), len(score), mulige, udtoemmende)
+                      maal_niveau(beregn(p, a, satsaar, beregningsdato, med_spaend=False), ref.vindue), len(score), mulige, udtoemmende)
 
 
 # ── Forslag om opdeling (042 US3) ──────────────────────────────────────────────────────────────

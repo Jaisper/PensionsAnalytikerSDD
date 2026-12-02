@@ -1,0 +1,96 @@
+"""014a T010–T011: boliger gennem oversættelse, visning og indgang. Boligerne er husstandens og står én gang i
+guidens JSON; hver persons profil får sin egen ejerandel. Visningen omformaterer kun kernens tal."""
+import json
+
+import pytest
+
+from pensionsoverblik import app
+from pensionsoverblik.katalog import ADVARSLER
+from pensionsoverblik.oversaet import til_husstand, til_kerne
+from tests.app.test_husstand_app import IDAG, PAR
+from tests.app.test_oversaet import GUIDE
+
+HUS = {"id": "hus", "type": "parcelhus", "anvendelse": "helaar", "navn": "Huset", "ejendomsvaerdi": 3000000,
+       "grundvaerdi": 1000000, "kommune": "", "erhvervet_senest_1998": False, "vaerdi": 4000000,
+       "skatterabat": None, "indefrysning_aar": None, "indefrosset_gaeld": None}
+
+
+def med(guide, *boliger):
+    return {**guide, "boliger": list(boliger)}
+
+
+def test_bolig_oversaettes_med_egen_andel():
+    profil, _ = til_kerne(med(GUIDE, HUS))
+    b, = profil.boliger
+    assert (b.id, b.type, b.ejendomsvaerdi, b.ejerandel, b.kommune, b.skatterabat) == (
+        "hus", "parcelhus", 3000000, 1.0, None, None)
+
+
+def test_par_deler_boligen_efter_ejerandel():
+    hus = {**HUS, "ejerandel_pct": 50, "ejerandel_partner_pct": 50}
+    a, _, b, _ = til_husstand(med(PAR, hus))
+    assert a.boliger[0].ejerandel == 0.5 and b.boliger[0].ejerandel == 0.5
+
+
+def test_en_bolig_kun_partneren_ejer_staar_kun_hos_partneren():
+    hus = {**HUS, "ejerandel_pct": 0, "ejerandel_partner_pct": 100}
+    a, _, b, _ = til_husstand(med(PAR, hus))
+    assert a.boliger == () and b.boliger[0].ejerandel == 1.0
+
+
+def test_ejerandele_over_100_procent_er_en_fejl_ved_feltet():
+    hus = {**HUS, "ejerandel_pct": 60, "ejerandel_partner_pct": 60}
+    r = app.beregn(json.dumps(med(PAR, hus)), IDAG)
+    assert not r["ok"] and r["fejl"]["felt"] == "boliger[hus].ejerandel_pct"
+
+
+def test_kernens_feltfejl_peger_paa_boligens_felt():
+    r = app.beregn(json.dumps(med(GUIDE, {**HUS, "ejendomsvaerdi": -1})), IDAG)
+    assert not r["ok"] and r["fejl"]["felt"] == "boliger[hus].ejendomsvaerdi"
+
+
+def test_uden_boliger_ingen_boligvisning_og_samme_hovedtal():
+    uden = app.beregn(json.dumps(GUIDE), IDAG)["data"]
+    med_hus = app.beregn(json.dumps(med(GUIDE, HUS)), IDAG)["data"]
+    assert uden["boliger"] is None and "bolig" not in uden["hovedtal"]
+    assert med_hus["hovedtal"]["maaned"] == uden["hovedtal"]["maaned"]
+
+
+def test_visningen_viser_boligen_i_dagens_kroner():
+    v = app.beregn(json.dumps(med(GUIDE, HUS)), IDAG)["data"]
+    b, = v["boliger"]["liste"]
+    n = len(v["boliger"]["aldre"])
+    assert b["id"] == "hus" and len(b["skat_maaned"]) == n and len(b["frivaerdi"]) == n
+    aar0 = v["aar"][0]
+    assert b["skat_maaned"][0] == pytest.approx(aar0["boligskat"] * aar0["realfaktor"] / 12)
+    assert b["frivaerdi"][0] == pytest.approx(4000000)  # ingen gæld; værdien følger inflationen
+    assert v["boliger"]["aldre"][0] == v["aar"][0]["alder"]
+
+
+def test_hovedtallet_faar_heraf_til_bolig_og_tilbage():
+    v = app.beregn(json.dumps(med(GUIDE, HUS)), IDAG)["data"]
+    h = v["hovedtal"]
+    fra = next(a for a in v["aar"] if a["alder"] == h["fra_alder"])
+    heraf = round(fra["boligskat"] * fra["realfaktor"] / 12, -2)
+    assert h["bolig"] == {"maaned": heraf, "tilbage": h["maaned"] - heraf, "alder": h["fra_alder"]}
+
+
+def test_satserne_viser_grundskyldspromillen():
+    v = app.beregn(json.dumps(med(GUIDE, HUS)), IDAG)["data"]
+    s = next(x for x in v["satser"] if x["id"] == "grundskyld.aarhus")
+    assert s["vaerdi"] == 0.006 and s["status"] == "verificeret"
+
+
+def test_advarslerne_staar_ved_boligerne():
+    v = app.beregn(json.dumps(med(GUIDE, HUS)), IDAG)["data"]
+    assert {a["kode"] for a in v["boliger"]["advarsler"]} == {"BOLIG_RABAT_UKENDT", "BOLIG_INDEFRYSNING_UKENDT"}
+    assert all(ADVARSLER[k]["placering"] == "bolig" for k in ("BOLIG_RABAT_UKENDT", "BOLIG_INDEFRYSNING_UKENDT"))
+    oplyst = {**HUS, "skatterabat": 0, "indefrysning_aar": 0}
+    v = app.beregn(json.dumps(med(GUIDE, oplyst)), IDAG)["data"]
+    assert v["boliger"]["advarsler"] == []
+
+
+def test_samlet_for_par_har_boligskat_pr_person():
+    hus = {**HUS, "ejerandel_pct": 50, "ejerandel_partner_pct": 50}
+    v = app.beregn(json.dumps(med(PAR, hus)), IDAG)["data"]
+    assert v["boliger"] and v["husstand"]["partner"]["boliger"]

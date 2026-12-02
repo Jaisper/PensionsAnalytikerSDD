@@ -163,7 +163,7 @@ def test_hver_kendt_advarsel_placeres_som_i_kataloget():
         elif info["placering"] == "graf":
             assert v["graf"]["markeringer"][0]["fra"] == 70
             assert v["generelle_advarsler"][0]["kode"] == kode
-        elif info["placering"] == "generel":
+        elif info["placering"] in ("generel", "bolig"):  # 014a: uden boliger står boligens advarsler generelt
             assert v["generelle_advarsler"][0]["kode"] == kode
         else:  # kort
             kort = [k for k in v["kort"] if k["noegle"] == info["placering"]]

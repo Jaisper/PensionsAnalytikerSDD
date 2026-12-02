@@ -92,6 +92,40 @@ def _formue(res: Fremskrivning) -> dict | None:
             "rest": i_plan[-1] + uden[-1], "rest_alder": res.formue[-1].alder}
 
 
+def _boliger(res: Fremskrivning, advarsler: list[dict]) -> dict | None:
+    """Boligerne år for år i dagens kroner (feature 014a): boligskat pr. måned, værdi, indefrosset gæld og
+    friværdi pr. bolig. Kun omformatering af kernens tal."""
+    if not any(a.boliger for a in res.aar):
+        return None
+    ids = list(dict.fromkeys(b.bolig_id for a in res.aar for b in a.boliger))
+    liste = []
+    for id in ids:
+        raekke = [(next((b for b in a.boliger if b.bolig_id == id), None), a.realfaktor) for a in res.aar]
+
+        def serie(f, raekke=raekke):
+            return [f(b) * r if b else 0.0 for b, r in raekke]
+
+        foerste = next(b for b, _ in raekke if b)
+        liste.append({
+            "id": id, "ejerandel": foerste.ejerandel,
+            "skat_maaned": serie(lambda b: b.betalt / MAANEDER),
+            "vaerdi": serie(lambda b: b.vaerdi), "frivaerdi": serie(lambda b: b.frivaerdi),
+            "indefrosset_gaeld": serie(lambda b: b.indefrosset_gaeld),
+            "indefrosset_maaned": serie(lambda b: b.indefrosset / MAANEDER),
+        })
+    return {"aldre": [a.alder for a in res.aar], "liste": liste, "advarsler": advarsler}
+
+
+def _hovedtal_bolig(hovedtal: dict, res: Fremskrivning) -> None:
+    """Heraf til bolig og tilbage efter boligudgifter (014a, FR-007): boligskatten pr. måned i det
+    første år med det faste beløb, afrundet som hovedtallet."""
+    a = next((x for x in res.aar if x.alder == hovedtal["fra_alder"]), None)
+    if a is None or not a.boliger:
+        return
+    heraf = round(a.boligskat * a.realfaktor / MAANEDER, -2)
+    hovedtal["bolig"] = {"maaned": heraf, "tilbage": hovedtal["maaned"] - heraf, "alder": a.alder}
+
+
 def _forenklinger(res: Fremskrivning) -> list[dict]:
     """Forenklingerne fra registret (feature 020): de markerede, der er brugt i beregningen, først,
     derefter dem, der altid gælder."""
@@ -105,9 +139,10 @@ def _satser(res: Fremskrivning) -> list[dict]:
     satser = []
     kommuner = register.kommuneregister(res.satsaar)
     for id in res.sporing_samlet:
-        if id.startswith(("kommune.", "kirkeskat.")):
+        if id.startswith(("kommune.", "kirkeskat.", "grundskyld.")):
             noegle = id.split(".", 1)[1]
-            tabel = kommuner.satser if id.startswith("kommune.") else kommuner.kirkeskat
+            tabel = {"kommune": kommuner.satser, "kirkeskat": kommuner.kirkeskat,
+                     "grundskyld": kommuner.grundskyld}[id.split(".", 1)[0]]
             satser.append({"id": id, "vaerdi": tabel[noegle], "enhed": "brok",
                            "kilde": kommuner.kilde, "status": kommuner.status})
         elif not id.startswith("antagelse."):
@@ -133,7 +168,8 @@ def byg_visning(res: Fremskrivning) -> dict:
         for noegle, sum_ in pr_kort.items():
             detaljer[noegle].append({"alder": a.alder, **sum_})
 
-    hovedtal_advarsler, generelle, markeringer = [], [], []
+    hovedtal_advarsler, generelle, markeringer, bolig_advarsler = [], [], [], []
+    har_boliger = any(a.boliger for a in res.aar)
     kort_advarsler: dict[str, list[dict]] = {noegle: [] for noegle in KORT}
     for a in res.advarsler:
         placering = ADVARSLER.get(a.kode, UKENDT_ADVARSEL)["placering"]
@@ -144,6 +180,8 @@ def byg_visning(res: Fremskrivning) -> dict:
                 markeringer.append({"fra": a.aldre[0], "til": a.aldre[1], "kode": a.kode,
                                     "titel": ADVARSLER[a.kode]["titel"]})
             generelle.append(_advarsel(a))
+        elif placering == "bolig" and har_boliger:  # 014a: står ved boligerne, ellers generel
+            bolig_advarsler.append(_advarsel(a))
         elif placering in KORT and detaljer[placering]:
             kort_advarsler[placering].append(_advarsel(a))
         else:
@@ -225,6 +263,7 @@ def byg_visning(res: Fremskrivning) -> dict:
     drivere = sorted(({"noegle": n, "titel": KORT[n]["titel"], "maaned": round(sum(serier[n][i_fra:]) / periode)} for n in KORT
                       if sum(serier[n][i_fra:]) > 0), key=lambda d: -d["maaned"])[:DRIVERE]
     hovedtal["forklaring"] = {"drivere": drivere, "iterationer": res.buffer_iterationer}
+    _hovedtal_bolig(hovedtal, res)
     jaevn_aar = {j.alder: j for j in res.jaevn.aar} if res.jaevn else {}
 
     return {
@@ -252,6 +291,7 @@ def byg_visning(res: Fremskrivning) -> dict:
             "realfaktor": [1.0] * foran + [a.realfaktor for a in res.aar],
         },
         "formue": _formue(res),
+        "boliger": _boliger(res, bolig_advarsler),  # 014a
         "grundlag": {"type": res.antagelser.beregningsgrundlag,
                      "saet": register.post(res.satsaar, "raadet.saet").vaerdi["navn"]
                      if res.antagelser.beregningsgrundlag == "branchestandard" else None},
@@ -269,6 +309,7 @@ def byg_visning(res: Fremskrivning) -> dict:
             "kapitalindkomst": a.kapitalindkomst, "skat_kapitalindkomst": a.skat_kapitalindkomst,
             "aktieindkomst": a.aktieindkomst, "skat_aktieindkomst": a.skat_aktieindkomst,  # 013b
             "skat_aktiesparekonto": a.skat_aktiesparekonto, "indskud_opsparing": a.indskud_opsparing,
+            "boligskat": a.boligskat, "boliger": [asdict(b) for b in a.boliger],  # 014a
             # Til "Dit år" (020)
             "realfaktor": a.realfaktor,
             "kilder": [{"id": k.kilde_id, "type": k.type, "titel": KILDE_TITLER[k.type],

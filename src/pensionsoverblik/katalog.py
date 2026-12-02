@@ -88,6 +88,8 @@ ADVARSLER: dict[str, dict[str, str]] = {
     "BUFFER_IKKE_KONVERGERET": {"placering": "hovedtal", "ikon": "!", "titel": "Usikkert tal"},
     "UDBETALING_FOER_LOVLIG_ALDER": {"placering": "generel", "ikon": "!", "titel": "Tjek din startalder"},
     "PORTIONER_KRAEVER_AFTALE": {"placering": "generel", "ikon": "≈", "titel": "Kapitalpension i portioner"},
+    "BOLIG_RABAT_UKENDT": {"placering": "bolig", "ikon": "≈", "titel": "Skatterabat ikke oplyst"},  # 014a
+    "BOLIG_INDEFRYSNING_UKENDT": {"placering": "bolig", "ikon": "≈", "titel": "Indefrysning ikke oplyst"},  # 014a
     "OMLAEGNING_KRAEVER_OVERFOERSEL": {"placering": "generel", "ikon": "≈", "titel": "Omlægning af kapitalpension"},
 }
 
