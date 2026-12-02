@@ -4,11 +4,11 @@ Test først (Princip IV). Hver opgave har sin test før koden.
 
 ## Trin 0: kilder og register
 
-- [ ] T001 Tjek ESL §§ 13, 22–26, 36–43, 46–51 mod den gældende lovbekendtgørelse (ændringer siden lov
+- [x] T001 Tjek ESL §§ 13, 22–26, 36–43, 46–51 mod den gældende lovbekendtgørelse (ændringer siden lov
   nr. 678/2023). Hent 2026-tal: grundbeløbet i § 22 (reguleret 2026), grundbeløbene i § 26 og
   bagatelgrænsen i § 51 fra Skatteministeriets satser. Skriv dem i `register/2026.toml` med kilde og
   status.
-- [ ] T002 Grundskyldspromiller 2026 for 98 kommuner i `kommuner_2026.toml` (`[grundskyld]`), med
+- [x] T002 Grundskyldspromiller 2026 for 98 kommuner i `kommuner_2026.toml` (`[grundskyld]`), med
   kilde, krydstjekket mod top-20-listen. Test: alle 98 kommuner i kommuneskattabellen har en promille.
 
 ## Trin 1: kernen
@@ -34,8 +34,9 @@ Test først (Princip IV). Hver opgave har sin test før koden.
 
 - [ ] T010 `oversaet.py` og `visning.py`: boliger ind og ud, "Heraf til bolig", "Tilbage efter
   boligudgifter", panelet og tidslinjens række (kun visning). Test i `tests/app/`.
-- [ ] T011 `katalog.py` og `forklaringer.toml`: fem emner og to advarsler på tre niveauer.
-  Kontrakttest for forklaringerne (ingen tal i teksten).
+- [ ] T011 `katalog.py` og `forklaringer.toml`: to advarsler på tre niveauer og `kort` på emnerne.
+  De fem emner er skrevet sammen med T001, fordi alle registerposter skal have et emne
+  (`tests/app/test_forklaringer.py`). Tjek teksterne mod den færdige kerne.
 - [ ] T012 "Sådan regner…" (`docs/metode.md`) og "Sådan fungerer…" om boligskatter og modelvalgene
   (rabat, indefrysning, inflation).
 

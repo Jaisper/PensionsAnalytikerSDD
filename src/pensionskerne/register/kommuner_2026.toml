@@ -4,7 +4,7 @@
 # som kernen beregner selv (regler/skat.py).
 
 satsaar = 2026
-kilde = "Skatteministeriet (svmn.dk), Kommuneskattesatser 2026 (kommuneskattesatser_2026.xlsx): kommunal skatteprocent og kirkeskatteprocent"
+kilde = "Skatteministeriet (svmn.dk), Kommuneskattesatser 2026 (kommuneskattesatser_2026.xlsx): kommunal skatteprocent, kirkeskatteprocent og grundskyldspromille"
 status = "verificeret"
 
 [satser]
@@ -310,3 +310,106 @@ vordingborg = "Vordingborg"
 [aliaser]
 arhus = "aarhus"
 lyngby = "lyngbytaarbaek"
+
+# Grundskyldspromille 2026 (brøk), feature 014a. Kilde: samme regneark, kolonnen "Grundskyldspromille".
+# Krydstjekket 2026-12-02 mod top-20-listen: Frederiksberg 3,10, København 5,10, Odense 5,70, Aarhus 6,00, Varde 17,70.
+# Højst 30 promille (ESL § 28, stk. 1).
+[grundskyld]
+aabenraa = 0.0078
+aalborg = 0.0074
+aarhus = 0.006
+aero = 0.0111
+albertslund = 0.0091
+allerod = 0.008
+assens = 0.0112
+ballerup = 0.0083
+billund = 0.0072
+bornholm = 0.0107
+brondby = 0.0049
+bronderslev = 0.0171
+dragor = 0.0081
+egedal = 0.0088
+esbjerg = 0.0099
+faaborgmidtfyn = 0.0085
+fano = 0.0125
+favrskov = 0.0106
+faxe = 0.008
+fredensborg = 0.0083
+fredericia = 0.013
+frederiksberg = 0.0031
+frederikshavn = 0.0134
+frederikssund = 0.012
+fureso = 0.007
+gentofte = 0.0051
+gladsaxe = 0.0059
+glostrup = 0.0065
+greve = 0.0055
+gribskov = 0.0111
+guldborgsund = 0.0159
+haderslev = 0.0127
+halsnaes = 0.0109
+hedensted = 0.0079
+helsingor = 0.0095
+herlev = 0.0054
+herning = 0.0099
+hillerod = 0.0066
+hjorring = 0.0165
+hojetaastrup = 0.0063
+holbaek = 0.0081
+holstebro = 0.0115
+horsens = 0.0087
+horsholm = 0.0085
+hvidovre = 0.0065
+ikastbrande = 0.0091
+ishoj = 0.0065
+jammerbugt = 0.0132
+kalundborg = 0.0166
+kerteminde = 0.0124
+kobenhavn = 0.0051
+koge = 0.0053
+kolding = 0.0111
+laeso = 0.0127
+langeland = 0.0122
+lejre = 0.0096
+lemvig = 0.0154
+lolland = 0.0174
+lyngbytaarbaek = 0.0067
+mariagerfjord = 0.0157
+middelfart = 0.0068
+morso = 0.0153
+naestved = 0.0098
+norddjurs = 0.0168
+nordfyns = 0.0151
+nyborg = 0.0128
+odder = 0.0144
+odense = 0.0057
+odsherred = 0.0123
+randers = 0.0139
+rebild = 0.0089
+ringkobingskjern = 0.0164
+ringsted = 0.007
+rodovre = 0.0078
+roskilde = 0.0074
+rudersdal = 0.0094
+samso = 0.0105
+silkeborg = 0.011
+skanderborg = 0.0086
+skive = 0.0116
+slagelse = 0.0111
+solrod = 0.0079
+sonderborg = 0.0135
+soro = 0.0098
+stevns = 0.0083
+struer = 0.0155
+svendborg = 0.0088
+syddjurs = 0.0142
+tarnby = 0.006
+thisted = 0.0112
+tonder = 0.0108
+vallensbaek = 0.0086
+varde = 0.0177
+vejen = 0.009
+vejle = 0.0105
+vesthimmerland = 0.0093
+viborg = 0.0115
+vordingborg = 0.0135
