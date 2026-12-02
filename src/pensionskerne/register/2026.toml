@@ -689,3 +689,132 @@ enhed = "tabel"
 kilde = "Antagelse (feature 035): porteføljen er en blanding af Rådets 'Globale aktier (developed markets)' og 'Stats- og realkreditobligationer'; aktieandelen er det eneste valg. Henstillingen pkt. 7.2 overlader indplaceringen i aktivklasser til selskabet"
 status = "sekundaer"
 vaerdi = { aktier = "Globale aktier (developed markets)", obligationer = "Stats- og realkreditobligationer" }
+
+# ── Boligskatter (feature 014a) ──────────────────────────────────────────────
+# Ejendomsskatteloven (ESL), lov nr. 678 af 3. juni 2023 med ændringer til og med lov nr. 1779 af
+# 29. december 2025. Satserne er tjekket mod Skatteministeriets "Satser og beløbsgrænser i
+# lovgivningen: Ejendomsskatteloven" (svmn.dk), kolonnen 2026. Lov nr. 562/2025 ophævede § 22, stk. 1,
+# så den tidligere § 22, stk. 2-4, nu er stk. 1-3.
+
+[[post]]
+id = "ejendom.beskatningsgrundlag"
+vaerdi = 0.80
+enhed = "brok"
+kilde = "ESL § 13, stk. 2, og § 17, stk. 2: 80 pct. af ejendomsværdien og grundværdien for det forudgående år; Skatteministeriet, satser 2026"
+status = "verificeret"
+
+[[post]]
+id = "ejendom.evs.sats"
+vaerdi = 0.0051
+enhed = "brok"
+kilde = "ESL § 22, stk. 1 (tidl. stk. 2, jf. lov nr. 562/2025): 5,1 promille op til progressionsgrænsen; Skatteministeriet, satser 2026"
+status = "verificeret"
+
+[[post]]
+id = "ejendom.evs.sats_over_graensen"
+vaerdi = 0.014
+enhed = "brok"
+kilde = "ESL § 22, stk. 1, 2. pkt.: 14,0 promille af grundlaget over progressionsgrænsen; Skatteministeriet, satser 2026"
+status = "verificeret"
+
+[[post]]
+id = "ejendom.evs.progressionsgraense"
+vaerdi = 9007000
+enhed = "kr_aar"
+kilde = "ESL § 22, stk. 1-3: grundbeløb 9.200.000 kr. (2024-niveau), reguleret hvert andet år efter ejerboligværdiindekset; 9.007.000 kr. i 2026 og 2027 (Skatteministeriet, satser 2026). Frem i tiden fremskrives grænsen med satsreguleringen (modelvalg, research R001)"
+status = "verificeret"
+reguleres = true
+
+[[post]]
+id = "ejendom.nedslag_1998.sats"
+vaerdi = 0.001
+enhed = "brok"
+kilde = "ESL § 23, stk. 1: 1 promille af grundlaget for ejerboliger erhvervet senest 1. juli 1998; Skatteministeriet, satser 2026"
+status = "verificeret"
+
+[[post]]
+id = "ejendom.nedslag_1998_ekstra.sats"
+vaerdi = 0.0021
+enhed = "brok"
+kilde = "ESL § 24, stk. 1: yderligere 2,1 promille for samme ejere, ikke ejerlejligheder; Skatteministeriet, satser 2026"
+status = "verificeret"
+
+[[post]]
+id = "ejendom.nedslag_1998_ekstra.loft"
+vaerdi = 1200
+enhed = "kr_aar"
+kilde = "ESL § 24, stk. 1: højst 1.200 kr. pr. boligenhed, ureguleret; Skatteministeriet, satser 2026"
+status = "verificeret"
+
+[[post]]
+id = "ejendom.pensionistnedslag.helaar"
+vaerdi = 6000
+enhed = "kr_aar"
+kilde = "ESL § 25, stk. 1: 6.000 kr. pr. boligenhed, når ejeren har nået folkepensionsalderen inden indkomstårets udgang, ureguleret; Skatteministeriet, satser 2026"
+status = "verificeret"
+
+[[post]]
+id = "ejendom.pensionistnedslag.fritid"
+vaerdi = 2000
+enhed = "kr_aar"
+kilde = "ESL § 25, stk. 1: 2.000 kr. for fritidsboliger, ureguleret; Skatteministeriet, satser 2026"
+status = "verificeret"
+
+[[post]]
+id = "ejendom.pensionistnedslag.aftrapning"
+vaerdi = 0.05
+enhed = "brok"
+kilde = "ESL § 26, stk. 1: nedslaget reduceres med 5 pct. af indkomsten over indkomstgrænsen; Skatteministeriet, satser 2026"
+status = "verificeret"
+
+[[post]]
+id = "ejendom.pensionistnedslag.graense_enlig"
+vaerdi = 239800
+enhed = "kr_aar"
+kilde = "ESL § 26, stk. 1: grundbeløb 174.600 kr. (2010-niveau), reguleret efter PSL § 20; 239.800 kr. i 2026 (Skatteministeriet, satser 2026)"
+status = "verificeret"
+reguleres = true
+
+[[post]]
+id = "ejendom.pensionistnedslag.graense_par"
+vaerdi = 368800
+enhed = "kr_aar"
+kilde = "ESL § 26, stk. 1: grundbeløb 268.600 kr. (2010-niveau) for ægtepar, reguleret efter PSL § 20; 368.800 kr. i 2026 (Skatteministeriet, satser 2026)"
+status = "verificeret"
+reguleres = true
+
+[[post]]
+id = "ejendom.pensionistnedslag.udbytte_enlig"
+vaerdi = 5000
+enhed = "kr_aar"
+kilde = "ESL § 26, stk. 1: udbytteindkomst op til 5.000 kr. medregnes ikke (enlige); Skatteministeriet, satser 2026"
+status = "verificeret"
+
+[[post]]
+id = "ejendom.pensionistnedslag.udbytte_par"
+vaerdi = 10000
+enhed = "kr_aar"
+kilde = "ESL § 26, stk. 1: udbytteindkomst op til 10.000 kr. medregnes ikke (ægtepar); Skatteministeriet, satser 2026"
+status = "verificeret"
+
+[[post]]
+id = "ejendom.grundskyld.maks"
+vaerdi = 0.030
+enhed = "brok"
+kilde = "ESL § 28, stk. 1: kommunens grundskyldspromille er højst 30 promille; Skatteministeriet, satser 2026. Den enkelte kommunes promille står i kommuner_2026.toml"
+status = "verificeret"
+
+[[post]]
+id = "ejendom.indefrysning.bagatelgraense"
+vaerdi = 322
+enhed = "kr_aar"
+kilde = "ESL § 51, stk. 3: forskelsbeløb på højst 234 kr. (2010-niveau, reguleret efter PSL § 20) indgår ikke i lånet; 322 kr. i 2026 (Skatteministeriet, satser 2026)"
+status = "verificeret"
+reguleres = true
+
+[[post]]
+id = "ejendom.indefrysning.rente"
+vaerdi = 0.0216
+enhed = "brok"
+kilde = "ESL § 61, stk. 3: rentesatsen er den statslige udlånsrente nedsat med 25 pct.; 2,88 pct. i 2026 giver 2,16 pct. Renten tilskrives ved årets udgang og kan ikke fradrages (Vurderingsportalen, indefrysningslån). Frem i tiden holdes renten fast (modelvalg)"
+status = "verificeret"

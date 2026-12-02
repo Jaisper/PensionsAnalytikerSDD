@@ -47,6 +47,7 @@ class Kommuneregister:
     aliaser: dict[str, str]
     kilde: str
     status: str
+    grundskyld: dict[str, float]  # promille som brøk (feature 014a)
 
 
 def normaliser_kommune(navn: str) -> str:
@@ -110,7 +111,7 @@ def kommuneregister(aar: int) -> Kommuneregister:
     data = _laes(f"kommuner_{aar}.toml")
     return Kommuneregister(
         satser=dict(data["satser"]), kirkeskat=dict(data["kirkeskat"]), navne=dict(data["navne"]), aliaser=dict(data.get("aliaser", {})),
-        kilde=data["kilde"], status=data["status"],
+        kilde=data["kilde"], status=data["status"], grundskyld=dict(data["grundskyld"]),
     )
 
 
