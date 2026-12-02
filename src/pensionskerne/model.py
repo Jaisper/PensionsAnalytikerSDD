@@ -95,6 +95,20 @@ class Aktiv:
 
 
 @dataclass(frozen=True)
+class Laan:
+    """Et lån i en bolig (feature 014b): realkreditlån med fast eller variabel rente eller banklån. Beløbet er
+    for hele boligen. Renten er fast frem i tiden (også variabel: den nuværende, produktejer 2026-12-01).
+    Afdragsfri til og med kalenderåret `afdragsfri_til_aar`."""
+    id: str
+    restgaeld: float
+    rente: float                        # pålydende rente pr. år (brøk)
+    restloebetid_aar: int
+    type: str = "fast"                  # "fast" | "variabel" | "bank"
+    bidragssats: float = 0.0            # bidrag pr. år af restgælden (brøk)
+    afdragsfri_til_aar: int | None = None
+
+
+@dataclass(frozen=True)
 class Bolig:
     """En ejerbolig eller fritidsbolig (feature 014a). Beløbene er for hele boligen i dag; profilen ejer
     `ejerandel` af den. Vurderingerne følger inflationen frem i tiden (modelvalg, 014e erstatter det).
@@ -113,6 +127,7 @@ class Bolig:
     vaerdi: float | None = None         # borgerens skøn over handelsværdien (visningen); None = ejendomsværdien
     navn: str = ""
     land: str = "DK"
+    laan: tuple[Laan, ...] = ()         # 014b
 
 
 @dataclass(frozen=True)
@@ -246,6 +261,7 @@ class SkatDetaljer:
     toptopskat: float = 0.0
     skatteloft_nedslag: float = 0.0
     aegtefaelle_nedsaettelse: float = 0.0
+    kapitalindkomst_nedslag: float = 0.0   # 014b: PSL § 11
 
 
 @dataclass(frozen=True)
@@ -276,7 +292,15 @@ class BoligAar:
     betalt: float
     ejerandel: float = 1.0
     vaerdi: float = 0.0             # hele boligens værdi (borgerens skøn, ellers ejendomsværdien), fremskrevet
-    frivaerdi: float = 0.0          # din andel af værdien minus din andel af den indefrosne gæld (014b: også lån)
+    frivaerdi: float = 0.0          # din andel af værdien minus restgæld og indefrosset gæld
+    rente: float = 0.0              # 014b: lånenes renter, bidrag og afdrag i året og restgælden ved årets udgang
+    bidrag: float = 0.0
+    afdrag: float = 0.0
+    restgaeld: float = 0.0
+
+    @property
+    def ydelse(self) -> float:
+        return self.rente + self.bidrag + self.afdrag
 
 
 @dataclass(frozen=True)
@@ -305,11 +329,22 @@ class Aarsresultat:
     skat_aktiesparekonto: float = 0.0
     indskud_opsparing: float = 0.0
     boliger: tuple[BoligAar, ...] = ()  # 014a: kun oplysning; indgår ikke i `disponibel` (FR-007)
+    renteudgifter: float = 0.0          # 014b: renter og bidrag på lån, din andel (negativ kapitalindkomst)
 
     @property
     def boligskat(self) -> float:
         """Årets betalte boligskatter (014a)."""
         return sum(b.betalt for b in self.boliger)
+
+    @property
+    def boligudgift(self) -> float:
+        """Årets boligudgifter: boligskat og ydelse på lån (014b). Trækkes ikke fra det faste beløb."""
+        return sum(b.betalt + b.ydelse for b in self.boliger)
+
+    @property
+    def nettokapitalindkomst(self) -> float:
+        """Bufferens kapitalindkomst minus renter og bidrag (014b); kan være negativ."""
+        return self.kapitalindkomst - self.renteudgifter
 
     @property
     def skat_opsparing(self) -> float:

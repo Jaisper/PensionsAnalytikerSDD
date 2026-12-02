@@ -6,6 +6,7 @@ from datetime import date
 
 from . import register
 from .jaevn import FORBRUG_MAKS, FORBRUG_MIN
+from .laan import LAANETYPER
 from .model import Antagelser, Pensionsprofil, UgyldigtInput, stopalder
 from .regler.folkepension import folkepensionsalder
 from .regler.udbetalingsalder import tidligste_udbetalingsalder
@@ -15,6 +16,8 @@ ORDNINGSTYPER = ("ratepension", "livsvarig", "aldersopsparing", "kapitalpension"
 UDBETALINGSFORMER = ("engangs", "portioner", "ratepension", "livsvarig")
 AKTIVTYPER = ("bank", "depot", "ask")  # feature 013 og 013b
 BOLIGTYPER = ("parcelhus", "raekkehus", "ejerlejlighed", "sommerhus")  # feature 014a
+# 014b: rimelige spænd for lån (ikke lov): satser højst 20 % og løbetid 1–40 år.
+LAAN_SATS_MAKS, LAAN_AAR_MAKS = 0.20, 40
 # Planens slutning (040): borgerens eget valg inden for et rimeligt spænd (ikke en lovregel).
 PLAN_SLUT_MIN, PLAN_SLUT_MAKS = 70, 110
 
@@ -167,6 +170,24 @@ def valider(profil: Pensionsprofil, antagelser: Antagelser, satsaar: int, beregn
             _ikke_negativ(f"{felt}.{navn}", getattr(bolig, navn))
         if bolig.kommune is not None and register.kommune_noegle(satsaar, bolig.kommune) is None:
             raise UgyldigtInput(f"{felt}.kommune", f"Ukendt kommune: {bolig.kommune}")
+        laan_ids: set[str] = set()
+        for laan in bolig.laan:  # 014b
+            lf = f"{felt}.laan[{laan.id}]"
+            if laan.id in laan_ids:
+                raise UgyldigtInput(lf, "Lånets id skal være unikt")
+            laan_ids.add(laan.id)
+            if laan.type not in LAANETYPER:
+                raise UgyldigtInput(f"{lf}.type", f"Ukendt lånetype: {laan.type}")
+            _ikke_negativ(f"{lf}.restgaeld", laan.restgaeld)
+            for navn in ("rente", "bidragssats"):
+                if not 0 <= getattr(laan, navn) <= LAAN_SATS_MAKS:
+                    raise UgyldigtInput(f"{lf}.{navn}", "Skriv en sats mellem 0 og 20 %")
+            if not 1 <= laan.restloebetid_aar <= LAAN_AAR_MAKS:
+                raise UgyldigtInput(f"{lf}.restloebetid_aar", f"Skriv en restløbetid mellem 1 og {LAAN_AAR_MAKS} år")
+            sidste = beregningsdato.year + laan.restloebetid_aar - 1
+            if laan.afdragsfri_til_aar is not None and not beregningsdato.year <= laan.afdragsfri_til_aar <= sidste:
+                raise UgyldigtInput(f"{lf}.afdragsfri_til_aar",
+                                    f"Afdragsfriheden skal slutte mellem {beregningsdato.year} og {sidste}")
 
     if not 0 <= antagelser.folkepension_opsaettelse_aar <= o.v("opsat.maks_aar"):
         raise UgyldigtInput(

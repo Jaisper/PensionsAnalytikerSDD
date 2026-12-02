@@ -94,3 +94,37 @@ def test_samlet_for_par_har_boligskat_pr_person():
     hus = {**HUS, "ejerandel_pct": 50, "ejerandel_partner_pct": 50}
     v = app.beregn(json.dumps(med(PAR, hus)), IDAG)["data"]
     assert v["boliger"] and v["husstand"]["partner"]["boliger"]
+
+
+# ── 014b T109: lån ───────────────────────────────────────────────────────────
+LAAN = {"id": "l1", "type": "fast", "restgaeld": 1000000, "rente_pct": 3, "bidrag_pct": 0.5,
+        "restloebetid_aar": 20, "afdragsfri_til_aar": None}
+
+
+def test_laan_oversaettes_med_procenter():
+    profil, _ = til_kerne(med(GUIDE, {**HUS, "laan": [LAAN]}))
+    l, = profil.boliger[0].laan
+    assert (l.id, l.type, l.restgaeld, l.restloebetid_aar, l.afdragsfri_til_aar) == ("l1", "fast", 1000000, 20, None)
+    assert (l.rente, l.bidragssats) == pytest.approx((0.03, 0.005))
+
+
+def test_laanets_feltfejl_peger_paa_laanet():
+    r = app.beregn(json.dumps(med(GUIDE, {**HUS, "laan": [{**LAAN, "restloebetid_aar": 0}]})), IDAG)
+    assert not r["ok"] and r["fejl"]["felt"] == "boliger[hus].laan[l1].restloebetid_aar"
+
+
+def test_heraf_til_bolig_med_ydelse_og_panelet_med_restgaeld():
+    v = app.beregn(json.dumps(med(GUIDE, {**HUS, "laan": [LAAN]})), IDAG)["data"]
+    h = v["hovedtal"]
+    fra = next(a for a in v["aar"] if a["alder"] == h["fra_alder"])
+    assert h["bolig"]["maaned"] == round(fra["boligudgift"] * fra["realfaktor"] / 12, -2)
+    assert fra["boligudgift"] > fra["boligskat"] and fra["renteudgifter"] > 0
+    b, = v["boliger"]["liste"]
+    assert len(b["ydelse_maaned"]) == len(b["restgaeld"]) == len(v["boliger"]["aldre"])
+    assert b["restgaeld"][0] > 0 and b["ydelse_maaned"][0] > 0
+
+
+def test_csv_har_renteudgifter_og_boligudgifter():
+    d = app.eksport(json.dumps(med(GUIDE, {**HUS, "laan": [LAAN]})), IDAG)["data"]
+    hoved = d["csv"].splitlines()[0].split(";")
+    assert "Renter og bidrag" in hoved and "Boligudgifter" in hoved

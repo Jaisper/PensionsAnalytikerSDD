@@ -193,3 +193,22 @@ beskrivelse = "Vi regner med, at ejendomsværdien og grundværdien stiger med in
 begrundelse = "Boligpriserne kan gå både op og ned, og vi kender ikke de fremtidige vurderinger. Inflationen er et neutralt skøn. Prisudviklingen kommer i en senere udgave."
 betydning = "Stiger boligpriserne mere end inflationen, bliver din boligskat højere end vist, og omvendt."
 kilde = "Feature 014a, research R001 og R005; 014e erstatter skønnet"
+
+[[forenkling]]
+id = "laan_fast_rente"
+omfang = "markeret"
+titel = "Renten på lånet står fast"
+beskrivelse = "Har du et lån med variabel rente, regner vi med din nuværende rente i hele lånets løbetid."
+begrundelse = "Ingen kender den fremtidige rente. Din nuværende rente er det mest neutrale bud."
+betydning = "Stiger renten, bliver din ydelse højere end vist, og dit rentefradrag også. Falder den, er det omvendt."
+kilde = "Feature 014b, research-014b R103 (produktejer 2026-12-01)"
+
+[[forenkling]]
+id = "skattenedslag_ikke_overfoert"
+omfang = "markeret"
+titel = "Ubrugt skattenedslag overføres ikke til ægtefællen"
+beskrivelse = "Kan du ikke bruge hele nedslaget for dine renteudgifter, fordi din skat er for lav, overfører vi ikke resten til din ægtefælle."
+begrundelse = "Det sker sjældent og kræver, at begge personers skat regnes samtidig."
+betydning = "I de sjældne tilfælde er jeres samlede skat lidt for høj, og jeres faste beløb lidt for lavt."
+kilde = "Personskatteloven § 11, stk. 4; feature 014b"
+
