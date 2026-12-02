@@ -16,6 +16,7 @@ pytestmark = pytest.mark.browser
 def til_forventninger(side):
     til_opsparingstrinnet(side)
     side.fill("#bank", "500000")
+    side.click("#naeste")                       # trin 6: boliger (014a)
     side.click("#naeste")
     assert side.locator('.trin[data-trin="5"]').is_visible()
 

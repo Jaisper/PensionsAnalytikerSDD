@@ -16,6 +16,9 @@ Ordningstype = Literal["ratepension", "livsvarig", "aldersopsparing", "kapitalpe
 # investeringsbeviser), frit depot (aktieindkomst ved salg) og aktiesparekonto (lagerskat) (013b).
 Aktivtype = Literal["bank", "depot", "ask"]
 AKTIVLAG = ("bank", "depot", "ask")
+# Feature 014a: boliger. `anvendelse` styrer pensionistnedslaget (ESL § 25): "fritid" giver det lille nedslag.
+Boligtype = Literal["parcelhus", "raekkehus", "ejerlejlighed", "sommerhus"]
+Boliganvendelse = Literal["helaar", "fritid"]
 Kildetype = Literal[
     "ratepension", "livsvarig", "grundbeloeb", "pensionstillaeg", "atp", "aeldrecheck", "mediecheck", "loen"
 ]
@@ -92,6 +95,27 @@ class Aktiv:
 
 
 @dataclass(frozen=True)
+class Bolig:
+    """En ejerbolig eller fritidsbolig (feature 014a). Beløbene er for hele boligen i dag; profilen ejer
+    `ejerandel` af den. Vurderingerne følger inflationen frem i tiden (modelvalg, 014e erstatter det).
+    Skatterabat og indefrysning kan ikke beregnes af kernen og oplyses af borgeren (research R003, R005)."""
+    id: str
+    type: Boligtype
+    ejendomsvaerdi: float               # den offentlige ejendomsværdi, årets ejendomsværdiskat regnes af
+    grundvaerdi: float = 0.0            # grundværdien, årets grundskyld regnes af
+    anvendelse: Boliganvendelse = "helaar"
+    kommune: str | None = None          # None = profilens kommune
+    erhvervet_senest_1998: bool = False # ESL §§ 23–24
+    ejerandel: float = 1.0              # profilens andel (0–1)
+    skatterabat: float | None = None    # kr. pr. år, fast i kroner (ESL § 40, stk. 5); None = ikke oplyst
+    indefrysning_aar: float | None = None   # årets indefrosne beløb; None = ikke oplyst
+    indefrosset_gaeld: float | None = None  # samlet indefrosset gæld i dag (primo)
+    vaerdi: float | None = None         # borgerens skøn over handelsværdien (visningen); None = ejendomsværdien
+    navn: str = ""
+    land: str = "DK"
+
+
+@dataclass(frozen=True)
 class Loen:
     """Løn (feature 017) i dagens kroner; reguleres med satsreguleringen (konstant købekraft)."""
     aarlig: float                           # årsløn før skat, inkl. egen pensionsindbetaling
@@ -120,6 +144,8 @@ class Partner:
     uudnyttet_personfradrag_pr_aar: Mapping[int, float] = field(default_factory=dict)  # skatteværdi
     aktieindkomst_pr_aar: Mapping[int, float] = field(default_factory=dict)   # partnerens aktieindkomst (013b)
     pensionist_fra_aar: int | None = None  # partnerens faktiske folkepensionsstart (None = ud fra alderen)
+    # 014a: partnerens indkomst efter ESL § 26 (personlig indkomst + positiv kapital- og aktieindkomst).
+    nedslagsindkomst_pr_aar: Mapping[int, float] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -135,6 +161,7 @@ class Pensionsprofil:
     ordninger: tuple[Ordning, ...] | list[Ordning] = ()
     atp_aarlig: float | None = None     # None = registrets fallback (markeres)
     partner: Partner | None = None
+    boliger: tuple[Bolig, ...] | list[Bolig] = ()     # feature 014a
 
 
 ENGANGSTYPER = ("aldersopsparing", "kapitalpension")
@@ -234,6 +261,25 @@ class Aarsdetaljer:
 
 
 @dataclass(frozen=True)
+class BoligAar:
+    """Én boligs skatter i året (feature 014a), profilens andel og nominelt. `betalt` er det, der betales i
+    året: skatterne minus rabat og indefrosset beløb. Ejendomsværdien er hele boligens."""
+    bolig_id: str
+    ejendomsvaerdi: float
+    ejendomsvaerdiskat: float       # efter 1998- og pensionistnedslag
+    nedslag_1998: float
+    pensionistnedslag: float
+    grundskyld: float
+    skatterabat: float
+    indefrosset: float              # årets lån (ESL §§ 46–51)
+    indefrosset_gaeld: float        # ved årets udgang
+    betalt: float
+    ejerandel: float = 1.0
+    vaerdi: float = 0.0             # hele boligens værdi (borgerens skøn, ellers ejendomsværdien), fremskrevet
+    frivaerdi: float = 0.0          # din andel af værdien minus din andel af den indefrosne gæld (014b: også lån)
+
+
+@dataclass(frozen=True)
 class Aarsresultat:
     alder: int
     kalenderaar: int
@@ -258,6 +304,12 @@ class Aarsresultat:
     skat_aktieindkomst: float = 0.0
     skat_aktiesparekonto: float = 0.0
     indskud_opsparing: float = 0.0
+    boliger: tuple[BoligAar, ...] = ()  # 014a: kun oplysning; indgår ikke i `disponibel` (FR-007)
+
+    @property
+    def boligskat(self) -> float:
+        """Årets betalte boligskatter (014a)."""
+        return sum(b.betalt for b in self.boliger)
 
     @property
     def skat_opsparing(self) -> float:

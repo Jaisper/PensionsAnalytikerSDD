@@ -745,6 +745,31 @@ Koderne: `MELLEMSKAT_INTERVAL`, `ATP_SKOENNET`, `UDBETALING_FOER_LOVLIG_ALDER`, 
 `OPSPARING_FOER_UDBETALING`, `FORBRUGSPROFIL`, `750_TIMER`, `BUFFER_IKKE_KONVERGERET`,
 `HUSSTAND_IKKE_KONVERGERET`. Den fulde liste med titler står i `src/pensionsoverblik/katalog.py`.<!-- /teknisk -->
 
+### 6.9 Boligskatter (014a<!-- teknisk -->, `regler/ejendomsskat.py`<!-- /teknisk -->)
+
+Borgeren kan oplyse sine boliger: højst én helårsbolig og et antal fritidsboliger i Danmark, hver med
+ejendomsværdi, grundværdi, kommune, ejerandel og om boligen er ejet siden senest 1. juli 1998. Beløbene er
+for hele boligen, og hver person i husstanden betaler sin andel. Kernen regner for hvert år fra i dag:
+
+| Skat | Regel | Kilde |
+|---|---|---|
+| Ejendomsværdiskat | En andel af ejendomsværdien for året før, lav sats op til progressionsgrænsen og høj sats over | Ejendomsskatteloven §§ 13 og 22 |
+| 1998-nedslag | Promillenedslag for ejere fra senest 1. juli 1998; det ekstra nedslag har et loft og gælder ikke ejerlejligheder | §§ 23–24 |
+| Pensionistnedslag | Fast beløb pr. bolig (mindre for fritidsboliger), når personen eller ægtefællen har nået folkepensionsalderen. Det aftrappes med en procentdel af indkomsten over en grænse; for ægtefæller med samlet indkomst | §§ 25–26 |
+| Grundskyld | En andel af grundværdien for året før gange kommunens promille | §§ 17 og 28 |
+| Skatterabat | Borgerens eget beløb fra forskudsopgørelsen, fast i kroner og trukket fra skatten, højst til nul | §§ 36–43 |
+| Indefrysning | Årets oplyste indefrosne beløb plus skattens stigning siden i år. Et lille beløb under bagatelgrænsen lånes ikke. Gælden forrentes ved årets udgang | §§ 46–51 og § 61 |
+
+Alle satser og kommunernes promiller står i registret. **Modelvalg**: Vurderingerne følger inflationen
+(forenklingen<!-- teknisk --> `bolig_vurdering_foelger_inflation`<!-- /teknisk -->). Rabat og indefrysning kan ikke regnes ud af de
+tal, borgeren har, så borgeren taster dem. Er felterne tomme, regnes uden, og det oplyses. Indefrysningen
+følger skatten før pensionistnedslaget, så aftrapningen betales og ikke indefryses.
+
+Boligskatterne ændrer **ikke** hovedtallet. Det er stadig det faste beløb efter skat. Under hovedtallet står
+"heraf til bolig" og "tilbage efter boligudgifter" for det første år med det faste beløb, og panelet "Dine
+boliger" viser skat, værdi, indefrosset gæld og friværdi pr. bolig. Friværdien tæller ikke som likvid
+formue.
+
 ---
 
 ## 7. Par og husstand
@@ -820,6 +845,9 @@ beløb hele perioden**. Det er en søgning over kernens egne, fulde beregninger 
   hovedtallet, afsnit 6.7). Søgningen gør dette laveste år så højt som muligt (maksimin). Den maksimerer
   altså ikke gennemsnittet eller summen. Det ville belønne planer med få gode og mange dårlige år.
   Giver to planer samme beløb, vinder den med det fladeste forløb.
+  Med boliger er målet beløbet **tilbage efter boligskat** i hvert år, fordi pensionistnedslaget i
+  ejendomsværdiskatten aftrappes med indkomsten (afsnit 6.9). Værnene nedenfor bruger stadig det faste
+  beløb.
 - **Søgerum**: startalder pr. ordning (fra pensionsalderen, dog tidligst den lovlige alder, til
   folkepensionsalderen plus den maksimale opsættelse), ratepensionens varighed, folkepensionens opsættelse
   og kapitalpensionens form (engangsbeløb, portioner over 2–20 år, omlægning til ratepension over 10–30 år

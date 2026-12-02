@@ -41,6 +41,7 @@ inventar = [
   "Præsentation: hovedtal, kort, graf, tidslinje, opsparingsgraf, faner, statusikoner og farver",
   "Nominelle beløb og dagens kroner, måned og år, alder og kalenderår",
   "Forbehold: information, ikke rådgivning",
+  "Boligskatter: ejendomsværdiskat, grundskyld, nedslag, skatterabat og indefrysning",
 ]
 
 [[emne]]
@@ -593,3 +594,55 @@ ord = "Skatteloft"
 niveau1 = "En grænse for, hvor høj din skat kan blive."
 niveau2 = "Bliver den samlede skattesats for høj, nedsættes de højeste skattetrin."
 niveau3 = "Personskatteloven § 19 (det skrå skatteloft), særskilt for kapitalindkomst."
+
+# ── Boligskatter (feature 014a) ──────────────────────────────────────────────
+
+[[emne]]
+id = "ejendomsvaerdiskat"
+titel = "Ejendomsværdiskat"
+inventar = ["Boligskatter: ejendomsværdiskat, grundskyld, nedslag, skatterabat og indefrysning"]
+registerposter = ["ejendom.beskatningsgrundlag", "ejendom.evs.*", "ejendom.nedslag_1998*"]
+advarsler = []
+niveau1 = "Ejer du en bolig, betaler du skat af den hvert år. Skatten følger boligens offentlige vurdering. En dyr bolig giver en højere sats på den øverste del. Har du ejet boligen siden før sommeren i halvfemserne, får du et lille nedslag."
+niveau2 = "Skatten regnes af en del af den offentlige ejendomsværdi for året før. Op til en grænse er satsen lav. Over grænsen er den højere. Grænsen følger priserne på boliger og bliver justeret hvert andet år. Har du ejet boligen siden før juli i halvfemserne, får du et nedslag. Ejer du ikke en lejlighed, får du et ekstra nedslag med et loft. Skatten deles mellem ejerne efter deres andel."
+niveau3 = "Ejendomsskatteloven § 13, stk. 2, og § 22, stk. 1–3: grundlaget er en andel af ejendomsværdien ansat for det forudgående indkomstår, med to satser og en progressionsgrænse, der reguleres med et ejerboligværdiindeks hvert andet år. §§ 23–24: nedslag for ejere fra senest 1. juli 1998; § 24 gælder ikke ejerlejligheder og har et loft pr. boligenhed. Frem i tiden fremskriver vi grænsen med satsreguleringen og vurderingen med inflationen (modelvalg). Kernen har intet ejerboligværdiindeks."
+
+[[emne]]
+id = "pensionistnedslag"
+titel = "Nedslag for pensionister"
+inventar = ["Boligskatter: ejendomsværdiskat, grundskyld, nedslag, skatterabat og indefrysning"]
+registerposter = ["ejendom.pensionistnedslag.*"]
+advarsler = []
+niveau1 = "Når du når folkepensionsalderen, får du et nedslag i skatten på din bolig. Nedslaget bliver mindre, hvis din indkomst er høj. Derfor kan en større pension i et år give lidt mere i boligskat. Vi tager det med, når vi finder den bedste plan."
+niveau2 = "Nedslaget er et fast beløb pr. bolig. For et sommerhus er det mindre. Det gives fra det år, hvor du eller din ægtefælle når folkepensionsalderen. Har I tilsammen en indkomst over en grænse, trækkes en del af det, I tjener over grænsen, fra nedslaget. Så virker det som lidt ekstra skat på jeres pension, indtil nedslaget er brugt op. Beløbet står fast i kroner og bliver ikke reguleret. Skatten bliver aldrig negativ."
+niveau3 = "Ejendomsskatteloven § 25: nedslag pr. boligenhed (mindre for fritidsboliger), når ejeren eller den samlevende ægtefælle har nået folkepensionsalderen inden indkomstårets udgang; uden regulering. § 26: nedslaget reduceres med en procentdel af personlig indkomst, positiv kapitalindkomst og positiv aktieindkomst over et bundfradrag for udbytte, i det omfang summen overstiger en grænse (for ægtepar samlet indkomst og en højere grænse). Grænserne reguleres efter personskattelovens § 20. Aftrapningen virker som en ekstra marginalskat og indgår derfor i optimeringen, når der er boliger."
+
+[[emne]]
+id = "grundskyld"
+titel = "Grundskyld"
+inventar = ["Boligskatter: ejendomsværdiskat, grundskyld, nedslag, skatterabat og indefrysning"]
+registerposter = ["ejendom.grundskyld.*"]
+advarsler = []
+niveau1 = "Grundskyld er en skat af grunden under din bolig. Den går til kommunen. Hver kommune har sin egen sats. Vi bruger satsen i den kommune, hvor boligen ligger."
+niveau2 = "Grundskylden regnes af en del af grundværdien for året før, ganget med kommunens promille. Promillen står i vores register for alle kommuner. Har du en skatterabat, trækkes den fra. Frem i tiden følger grundværdien inflationen, og promillen er den samme som i år."
+niveau3 = "Ejendomsskatteloven § 17, stk. 2: grundlaget er en andel af grundværdien for det forudgående år. § 28, stk. 1: kommunens promille med et loft. Satserne for 2026 er fra Skatteministeriets regneark over kommuneskatter. Stigningsbegrænsningen i § 45 gælder ikke ejerboliger; de har i stedet skatterabatten efter §§ 36–43."
+
+[[emne]]
+id = "skatterabat_bolig"
+titel = "Skatterabat på boligen"
+inventar = ["Boligskatter: ejendomsværdiskat, grundskyld, nedslag, skatterabat og indefrysning"]
+registerposter = []
+advarsler = ["BOLIG_RABAT_UKENDT"]
+niveau1 = "Ejede du boligen før de nye regler, får du måske en rabat på boligskatten. Rabatten står på din forskudsopgørelse. Du skriver den selv ind. Den er fast i kroner. Den forsvinder, hvis du sælger."
+niveau2 = "Rabatten skal sikre, at ejere fra før de nye vurderinger ikke betaler mere end før. Den blev regnet én gang ud fra skatten efter de gamle og de nye regler. Den kan ikke regnes ud af de tal, vi har om dig. Derfor skriver du den ind. Er feltet tomt, regner vi uden rabat og siger det. Rabatten falder ikke i kroner, men den bliver mindre værd med inflationen."
+niveau3 = "Ejendomsskatteloven §§ 36–43: rabat for fysiske personer, der har overtaget ejendommen senest 31. december 2023, opgjort som forskellen mellem skatten for 2024 efter nye og gamle regler og fastholdt nominelt (§ 40, stk. 5). Den bortfalder ved ejerskifte (§ 43) og nedsættes forholdsmæssigt ved delvist ejerskifte (§ 41). Kernen kan ikke regne efter de gamle regler, så beløbet er input (modelvalg)."
+
+[[emne]]
+id = "indefrysning"
+titel = "Indefrysning af boligskat"
+inventar = ["Boligskatter: ejendomsværdiskat, grundskyld, nedslag, skatterabat og indefrysning"]
+registerposter = ["ejendom.indefrysning.*"]
+advarsler = ["BOLIG_INDEFRYSNING_UKENDT"]
+niveau1 = "Stiger din boligskat, betaler du ikke stigningen nu. Den bliver lånt til dig af staten. Lånet skal betales, når du sælger boligen. Der er en lav rente på lånet. Du kan sige nej til lånet."
+niveau2 = "Lånet dækker forskellen mellem årets skat og skatten i et fast år. Er forskellen meget lille, lånes den ikke. Renten lægges til gælden ved årets udgang og kan ikke trækkes fra. Vi kan ikke regne skatten i det faste år ud. Derfor skriver du årets indefrosne beløb og den samlede gæld ind. Frem i tiden lægger vi skattens stigning siden i år til. Gælden vises ved planens slutning."
+niveau3 = "Ejendomsskatteloven §§ 46–51: lån for forskelsbeløbet mellem årets skat og skatten i sammenligningsåret (ejendomsværdiskat 2024, jf. § 47, stk. 2, som ændret ved lov nr. 1214/2024; grundskyld 2017; senere overtagelse giver overtagelsesåret, §§ 48 og 50). Bagatelgrænsen i § 51, stk. 3, reguleres efter personskattelovens § 20. Renten er den statslige udlånsrente nedsat efter § 61, stk. 3, og tilskrives ved årets udgang. Lånet forfalder ved ejerskifte (§§ 59–60). Fremskrivningen af forskelsbeløbet er et forsigtigt skøn (modelvalg)."

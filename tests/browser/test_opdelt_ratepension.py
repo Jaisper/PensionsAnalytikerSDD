@@ -81,6 +81,7 @@ def test_fejl_ved_forloebets_felt(side):
 def til_resultat_eller_fejl(side):
     side.click("#naeste")
     side.click("#naeste")
+    side.click("#naeste")
     side.wait_for_selector(".felt--fejl")
 
 
