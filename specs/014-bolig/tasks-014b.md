@@ -27,8 +27,16 @@ Test først (Princip IV).
 ## Trin 2: app, forklaring og brugerflade
 
 - [x] T109 `oversaet.py` og `visning.py`: lån ind og ud, "Heraf til bolig" med ydelse, panel og CSV.
-- [ ] T110 Forklaringer: emnerne `laan` og `negativ_kapitalindkomst` på tre niveauer og advarslen.
+- [x] T110 Forklaringer: emnerne `laan` og `negativ_kapitalindkomst` på tre niveauer og advarslen.
   Metodesiden og forenklingen for § 11, stk. 4.
-- [ ] T111 Brugerflade: "Tilføj lån" i boligkortet med underkort, fokus og fejl ved feltet. Gem og
+- [x] T111 Brugerflade: "Tilføj lån" i boligkortet med underkort, fokus og fejl ved feltet. Gem og
   åbn. Browsertest, axe, 360 px, Pyodide = CPython.
 - [ ] T112 Usikkerheden: scenariet med +2 procentpoint på variabel rente fra næste rentetilpasning.
+
+## Ændringer efter produktejerens gennemsyn (2026-12-02)
+
+- Boligtyperne hedder Villa/parcelhus, Rækkehus, Ejerlejlighed og Sommerhus/fritidshus. Andel og leje
+  kommer med 014h og 014f.
+- Boligkortet viser hele opdelingen pr. måned: ejendomsværdiskat, nedslag, grundskyld, rabat, indefrosset,
+  rente og bidrag, afdrag og i alt, plus restgæld, friværdi og "Se år for år".
+- Boligerne har deres egen sektion med egne diagrammer og står ikke længere i pensionens tidslinje.

@@ -22,7 +22,9 @@ const TYPER = {
 };
 
 /* Feature 014a: boliger. Typen styrer 1998-nedslaget (ESL § 24 gælder ikke ejerlejligheder). */
-const BOLIGTYPER = { parcelhus: "Parcelhus", raekkehus: "Rækkehus", ejerlejlighed: "Ejerlejlighed", sommerhus: "Sommerhus" };
+const BOLIGTYPER = { parcelhus: "Villa/parcelhus", raekkehus: "Rækkehus", ejerlejlighed: "Ejerlejlighed", sommerhus: "Sommerhus/fritidshus" };
+/* Feature 014b: lån i boligen. Realkreditlån betales i fire terminer, banklån i tolv (kernens laan.py). */
+const LAANETYPER = { fast: "Realkreditlån, fast rente", variabel: "Realkreditlån, variabel rente", bank: "Banklån" };
 
 const OPRETTET = {
   ved_ikke: { tekst: "Ved ikke", dato: "" },
@@ -256,6 +258,12 @@ function validerTrin(n) {
   if (n === 6) {  // 014a: ejendomsværdien skal stå; resten er valgfrit
     for (const b of tilstand.boliger) {
       if (beloeb(b.ejendomsvaerdi) === null) { visFejl(`boliger[${b.id}].ejendomsvaerdi`, "Skriv ejendomsværdien."); return false; }
+      for (const l of b.laan ?? []) {  // 014b
+        for (const [navn, kerne, tekst] of [["restgaeld", "restgaeld", "Skriv restgælden."], ["rente_pct", "rente", "Skriv renten."],
+          ["restloebetid_aar", "restloebetid_aar", "Skriv restløbetiden."]]) {
+          if (beloeb(l[navn]) === null) { visFejl(`boliger[${b.id}].laan[${l.id}].${kerne}`, tekst); return false; }
+        }
+      }
     }
   }
   if (n === 3 && fuldPartner() && !$("#p-foedselsdato").value) {
@@ -364,7 +372,7 @@ function tilfoejBolig(type) {
   const helaar = type !== "sommerhus" && !tilstand.boliger.some((b) => b.anvendelse === "helaar");
   tilstand.boliger.push({ id, type, anvendelse: helaar ? "helaar" : "fritid", navn: "", ejendomsvaerdi: "", grundvaerdi: "",
     kommune: "", erhvervet_senest_1998: false, ejerandel_pct: fuldPartner() ? 50 : 100, ejerandel_partner_pct: fuldPartner() ? 50 : 0,
-    vaerdi: "", skatterabat: "", indefrysning_aar: "", indefrosset_gaeld: "" });
+    vaerdi: "", skatterabat: "", indefrysning_aar: "", indefrosset_gaeld: "", laan: [] });
   tegnBoliger();
   $(`#${id}-ejendomsvaerdi`).focus();
 }
@@ -417,8 +425,50 @@ function tegnBoliger() {
     fjern.addEventListener("click", () => { tilstand.boliger = tilstand.boliger.filter((x) => x !== b); tegnBoliger(); $("#ny-bolig-type").focus(); });
     return el("div", { class: "ordning", style: "--farve: var(--kilde-bolig)" },
       el("div", { class: "ordning__top" }, el("h3", { id: `${b.id}-titel`, tekst: boligtitel(b) }), fjern),
-      el("div", { class: "ordning__felter" }, felter));
+      el("div", { class: "ordning__felter" }, felter),
+      laanFelter(b));
   }));
+}
+
+/* 014b: lånene som underkort i boligkortet, som forløbene i en opdelt ratepension (042). */
+function laanFelter(b) {
+  b.laan ??= [];
+  const tegnIgen = (fokus) => { tegnBoliger(); $(fokus)?.focus(); };
+  const kort = b.laan.map((l, i) => {
+    const felt = (navn, label, hjaelp, input, kerne = navn) => {
+      const id = `${b.id}-${l.id}-${navn}`;
+      input.id = id;
+      if (hjaelp) input.setAttribute("aria-describedby", `${id}-hjaelp`);
+      input.addEventListener(input.tagName === "SELECT" ? "change" : "input", () => { l[navn] = input.value; });
+      return el("div", { class: "felt", "data-felt": `boliger[${b.id}].laan[${l.id}].${kerne}` },
+        el("label", { for: id, tekst: label }), input,
+        hjaelp ? el("p", { class: "felt__hjaelp", id: `${id}-hjaelp`, tekst: hjaelp }) : null);
+    };
+    const tal = (navn, cls = "beloeb") => el("input", { inputmode: "numeric", class: cls, value: l[navn] ?? "" });
+    const type = el("select", {}, ...Object.entries(LAANETYPER).map(([k, t]) => el("option", { value: k, selected: l.type === k, tekst: t })));
+    const fjern = el("button", { type: "button", class: "knap knap--tekst", tekst: "Fjern lån", "aria-label": `Fjern lån ${i + 1} i ${boligtitel(b).toLowerCase()}` });
+    fjern.addEventListener("click", () => { b.laan.splice(i, 1); tegnIgen(`#${b.id}-tilfoej-laan`); });
+    return el("fieldset", { class: "opdeling__forloeb laan-kort" }, el("legend", { tekst: `Lån ${i + 1}` }),
+      felt("type", "Type", null, type),
+      felt("restgaeld", "Restgæld i dag (kr.)", "Står i din netbank eller på årsopgørelsen fra realkreditinstituttet. For hele lånet.", tal("restgaeld"), "restgaeld"),
+      felt("rente_pct", "Rente (%)", "Den pålydende rente. Ved variabel rente regner vi med den nuværende hele vejen.", tal("rente_pct", "alder"), "rente"),
+      felt("bidrag_pct", "Bidrag (%)", "Bidragssatsen om året. 0 for banklån.", tal("bidrag_pct", "alder"), "bidragssats"),
+      felt("restloebetid_aar", "Restløbetid (år)", null, tal("restloebetid_aar", "alder")),
+      felt("afdragsfri_til_aar", "Afdragsfri til og med år (valgfrit)", "Fx 2030. Tomt, hvis du betaler afdrag nu.", tal("afdragsfri_til_aar", "alder")),
+      fjern);
+  });
+  const tilfoej = el("button", { type: "button", class: "knap knap--sekundaer", id: `${b.id}-tilfoej-laan`, tekst: "+ Tilføj lån" });
+  tilfoej.addEventListener("click", () => {
+    const id = `l${b.laan.reduce((m, l) => Math.max(m, +String(l.id).slice(1) || 0), 0) + 1}`;
+    b.laan.push({ id, type: "fast", restgaeld: "", rente_pct: "", bidrag_pct: "", restloebetid_aar: "", afdragsfri_til_aar: "" });
+    tegnIgen(`#${b.id}-${id}-restgaeld`);
+  });
+  return el("div", { class: "opdeling" }, el("h4", { tekst: "Lån i boligen" }), ...kort, el("div", { class: "opdeling__knapper" }, tilfoej));
+}
+
+function laanSvar(l) {
+  return { id: l.id, type: l.type, restgaeld: beloeb(l.restgaeld), rente_pct: beloeb(l.rente_pct), bidrag_pct: beloeb(l.bidrag_pct) ?? 0,
+    restloebetid_aar: beloeb(l.restloebetid_aar), afdragsfri_til_aar: beloeb(l.afdragsfri_til_aar) };
 }
 
 function boligSvar(b) {
@@ -428,7 +478,7 @@ function boligSvar(b) {
     erhvervet_senest_1998: !!b.erhvervet_senest_1998,
     ejerandel_pct: beloeb(b.ejerandel_pct) ?? 100, ejerandel_partner_pct: fuldPartner() ? beloeb(b.ejerandel_partner_pct) ?? 0 : 0,
     vaerdi: valgfri("vaerdi"), skatterabat: valgfri("skatterabat"), indefrysning_aar: valgfri("indefrysning_aar"),
-    indefrosset_gaeld: valgfri("indefrosset_gaeld") };
+    indefrosset_gaeld: valgfri("indefrosset_gaeld"), laan: (b.laan ?? []).map(laanSvar) };
 }
 
 /* Feature 042: en ratepension delt op i 2–3 forløb, hvert med andel (%), start og antal år. Kernen udfolder dem
@@ -1190,20 +1240,76 @@ function tegnBoligPanel(v) {
   if (!b) return;
   const slutAlder = Math.min(aktiveAntagelser()?.plan_slut_alder ?? STANDARD_SLUT, b.aldre.at(-1));
   const iSlut = Math.max(0, b.aldre.indexOf(slutAlder));
+  // Fuld opdeling (produktejer 2026-12-02) i det første år med det faste beløb, ellers i dag.
+  const iNu = Math.max(0, b.aldre.indexOf(v.hovedtal.fra_alder));
+  const md = (x) => `${kr(x)} kr.`;
   $("#boliger-liste").replaceChildren(...b.liste.map((x) => {
     const g = tilstand.boliger.find((y) => y.id === x.id);
-    const linjer = [
-      [`Boligskat som ${b.aldre[0]}-årig`, `${kr(x.skat_maaned[0])} kr./md.`],
-      [`Boligskat som ${slutAlder}-årig`, `${kr(x.skat_maaned[iSlut])} kr./md.`],
-      [`Friværdi som ${b.aldre[0]}-årig`, `${kr(x.frivaerdi[0])} kr.`],
-      [`Friværdi som ${slutAlder}-årig`, `${kr(x.frivaerdi[iSlut])} kr.`],
-      ...(x.indefrosset_gaeld[iSlut] > 0 ? [[`Indefrosset gæld som ${slutAlder}-årig`, `${kr(x.indefrosset_gaeld[iSlut])} kr.`]] : []),
+    const poster = x.poster.filter((p) => p.maaned.some((y) => Math.abs(y) >= 0.5));
+    const i_alt = (i) => x.poster.reduce((s, p) => s + p.maaned[i], 0);
+    const opdeling = [...poster.map((p) => [p.titel, md(p.maaned[iNu])]), ["Boligudgift i alt", md(i_alt(iNu))]];
+    const status = [
+      [`Friværdi som ${b.aldre[iNu]}-årig`, md(x.frivaerdi[iNu])], [`Friværdi som ${slutAlder}-årig`, md(x.frivaerdi[iSlut])],
+      ...(x.restgaeld[iNu] > 0 ? [[`Restgæld som ${b.aldre[iNu]}-årig`, md(x.restgaeld[iNu])], [`Restgæld som ${slutAlder}-årig`, md(x.restgaeld[iSlut])]] : []),
+      ...(x.indefrosset_gaeld[iSlut] > 0 ? [[`Indefrosset skat som ${slutAlder}-årig`, md(x.indefrosset_gaeld[iSlut])]] : []),
     ];
+    const dl = (linjer) => el("dl", {}, linjer.flatMap(([dt, dd]) => [el("dt", { tekst: dt }), el("dd", { tekst: dd })]));
+    const tabel = el("details", { class: "tabel-alternativ" }, el("summary", { tekst: "Se år for år" }),
+      el("div", { class: "tabel-rul" }, el("table", {},
+        el("caption", { class: "sr-only", tekst: `${boligtitel(g)}: boligudgift pr. måned og friværdi pr. alder, i dagens kroner` }),
+        el("thead", {}, el("tr", {}, ...["Alder", ...poster.map((p) => p.titel), "I alt pr. md.", "Restgæld", "Friværdi"].map((t) => el("th", { scope: "col", tekst: t })))),
+        el("tbody", {}, b.aldre.map((alder, i) => el("tr", {}, el("th", { scope: "row", tekst: `${alder} år` }),
+          ...[...poster.map((p) => p.maaned[i]), i_alt(i), x.restgaeld[i], x.frivaerdi[i]].map((y) => el("td", { tekst: kr(y) }))))))));
     return el("article", { class: "bolig-kort" },
       el("h4", { tekst: `${boligtitel(g)}${x.ejerandel < 1 ? ` · ejerandel ${Math.round(x.ejerandel * 100)} %` : ""}` }),
-      el("dl", {}, linjer.flatMap(([dt, dd]) => [el("dt", { tekst: dt }), el("dd", { tekst: dd })])));
+      el("p", { class: "felt__hjaelp", tekst: `Pr. måned som ${b.aldre[iNu]}-årig:` }), dl(opdeling), dl(status), tabel);
   }));
   $("#bolig-advarsler").replaceChildren(...b.advarsler.map((a) => advarselEl(a)));
+  tegnBoliggrafer(b);
+}
+
+/* Boligernes egne diagrammer (produktejer 2026-12-02): boligudgiften pr. måned stablet og friværdien over tid,
+   summeret over boligerne. Kun kernens tal. */
+function tegnBoliggrafer(b) {
+  if (typeof Chart === "undefined") return;
+  const sum = (felt) => b.aldre.map((_, i) => Math.round(b.liste.reduce((s, x) => s + x[felt][i], 0)));
+  const udgift = {
+    labels: b.aldre.map((a) => `${a}`),
+    datasets: [
+      { label: "Boligskat", data: sum("skat_maaned"), backgroundColor: css("--kilde-bolig"), stack: "u" },
+      { label: "Rente og bidrag", data: b.aldre.map((_, i) => Math.round(b.liste.reduce((s, x) =>
+        s + x.poster.find((p) => p.noegle === "rente_bidrag").maaned[i], 0))), backgroundColor: css("--kilde-rate"), stack: "u" },
+      { label: "Afdrag", data: b.aldre.map((_, i) => Math.round(b.liste.reduce((s, x) =>
+        s + x.poster.find((p) => p.noegle === "afdrag").maaned[i], 0))), backgroundColor: css("--kilde-engangs"), stack: "u" },
+    ].filter((d) => d.data.some((y) => y)),
+  };
+  const formue = {
+    labels: b.aldre.map((a) => `${a}`),
+    datasets: [
+      { label: "Friværdi", data: sum("frivaerdi"), borderColor: css("--kilde-bolig"), backgroundColor: css("--kilde-bolig") + "33", fill: true },
+      { label: "Restgæld", data: sum("restgaeld"), borderColor: css("--kilde-rate") },
+      { label: "Indefrosset skat", data: sum("indefrosset_gaeld"), borderColor: css("--kilde-checks") },
+    ].filter((d) => d.data.some((y) => y)).map((d) => ({ ...d, type: "line", borderWidth: 2, pointRadius: 0, tension: 0 })),
+  };
+  const valg = (titel, stablet) => ({
+    responsive: true, maintainAspectRatio: false, animation: { duration: 250 },
+    plugins: { title: { display: true, text: titel, align: "start", color: css("--petrol-900") },
+      legend: { position: "bottom", labels: { boxWidth: 14 } },
+      tooltip: { callbacks: { title: (t) => `${t[0].label} år`, label: (c) => ` ${c.dataset.label}: ${kr(c.raw)} kr.` } } },
+    scales: { x: { stacked: stablet, grid: { display: false }, title: { display: true, text: "Alder" } },
+      y: { stacked: stablet, beginAtZero: true, ticks: { callback: (x) => `${kr(x)} kr.`, maxTicksLimit: 5 }, grid: { color: css("--graa-200") } } },
+  });
+  for (const [navn, data, titel, type, stablet] of [
+    ["boligudgiftGraf", udgift, "Boligudgift pr. måned, i dagens kroner", "bar", true],
+    ["boligformueGraf", formue, "Friværdi og gæld, i dagens kroner", "line", false]]) {
+    if (tilstand[navn]) {
+      tilstand[navn].data = data;
+      tilstand[navn].options.plugins.title.text = titel;
+      tilstand[navn].update();
+    } else {
+      tilstand[navn] = new Chart($(navn === "boligudgiftGraf" ? "#boligudgift-graf" : "#boligformue-graf"), { type, data, options: valg(titel, stablet) });
+    }
+  }
 }
 
 function tegnKort(v) {
@@ -1344,6 +1450,8 @@ function aabnPanel(navn, aaben) {
   knap.setAttribute("aria-expanded", String(aaben));
   $(`#${navn}-panel-indhold`).hidden = !aaben;
   if (navn === "graf" && aaben) requestAnimationFrame(() => { tilstand.graf?.resize(); placerBjaelker(); });
+  // 014: boligernes diagrammer tegnes i et foldet panel; de får deres størrelse, når panelet åbnes.
+  if (navn === "bolig" && aaben) requestAnimationFrame(() => { tilstand.boligudgiftGraf?.resize(); tilstand.boligformueGraf?.resize(); });
 }
 
 function flytFormularTilPanel() {
@@ -2032,12 +2140,6 @@ function tidslinjeRaekker(v) {
       min: 0, maks: g.opsaettelse_maks,
       hent: () => s.antagelser.folkepension_opsaettelse_aar, saet: (n) => { s.antagelser.folkepension_opsaettelse_aar = n; },
       tekst: (n) => (n ? `${n} år (fra ${g.folkepensionsalder + n} år)` : `nej (fra ${g.folkepensionsalder} år)`) } } });
-  // 014a: én række pr. bolig fra i dag til planens slutning. Kun visning; salgsåret kan trækkes fra 014c.
-  for (const x of v.boliger?.liste ?? []) {
-    const b = tilstand.boliger.find((y) => y.id === x.id);
-    raekker.push({ id: `bolig-${x.id}`, type: "bolig", titel: boligtitel(b), farve: "--kilde-bolig", engang: false, visning: true,
-      skat: x.skat_maaned[0], kontroller: {} });
-  }
   // Feature 025 + 040 (2026-12-01): planen som én periode øverst, som en ratepension. Starten er stopalderen
   // (kan trækkes med en løn, ellers fast ved den første udbetaling); grebet er planens slutning. Slutningen
   // står fast, når starten flyttes, fordi varigheden regnes ud fra den.
@@ -2894,8 +2996,10 @@ function tegnPerson(v, foersteGang) {
   // 014a: boligskatten er ikke trukket fra hovedtallet (FR-007); den står som supplement.
   $("#hovedtal-bolig").hidden = !h.bolig;
   if (h.bolig) {
-    $("#hovedtal-bolig").textContent = `Heraf går ca. ${kr(h.bolig.maaned)} kr. om måneden til ${partner ? "din partners andel af " : ""}boligskat`
-      + ` som ${h.bolig.alder}-årig. Tilbage efter boligskat: ca. ${kr(h.bolig.tilbage)} kr. om måneden (i dagens kroner).`;
+    const laan = v.boliger?.liste.some((x) => x.ydelse_maaned.some((y) => y > 0));
+    $("#hovedtal-bolig").textContent = `Heraf går ca. ${kr(h.bolig.maaned)} kr. om måneden til ${partner ? "din partners andel af " : ""}`
+      + `${laan ? "boligen (boligskat og ydelse på lån)" : "boligskat"} som ${h.bolig.alder}-årig. Tilbage efter boligudgifter: `
+      + `ca. ${kr(h.bolig.tilbage)} kr. om måneden (i dagens kroner).`;
   }
   tegnBoligPanel(v);
   const foer = tilstand.forrigeHovedtal;
@@ -3081,7 +3185,7 @@ function forbind() {
     grundlagFraGuide();  // 036: afkrydsningen nulstilles ikke
     visTrin(1);
   });
-  for (const navn of ["data", "graf"]) {
+  for (const navn of ["data", "graf", "bolig"]) {
     $(`#${navn}-panel-knap`).addEventListener("click", (e) => aabnPanel(navn, e.currentTarget.getAttribute("aria-expanded") !== "true"));
   }
   $("#opdater").addEventListener("click", opdaterFraPanel);

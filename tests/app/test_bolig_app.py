@@ -128,3 +128,15 @@ def test_csv_har_renteudgifter_og_boligudgifter():
     d = app.eksport(json.dumps(med(GUIDE, {**HUS, "laan": [LAAN]})), IDAG)["data"]
     hoved = d["csv"].splitlines()[0].split(";")
     assert "Renter og bidrag" in hoved and "Boligudgifter" in hoved
+
+
+def test_boligkortet_har_fuld_opdeling_pr_maaned():
+    v = app.beregn(json.dumps(med(GUIDE, {**HUS, "erhvervet_senest_1998": True, "skatterabat": 1000, "laan": [LAAN]})), IDAG)["data"]
+    b, = v["boliger"]["liste"]
+    i = 0
+    poster = b["poster"]
+    navne = [p["noegle"] for p in poster]
+    assert navne == ["ejendomsvaerdiskat", "nedslag", "grundskyld", "skatterabat", "indefrosset", "rente_bidrag", "afdrag"]
+    i_alt = sum(p["maaned"][i] for p in poster)
+    assert i_alt == pytest.approx(b["skat_maaned"][i] + b["ydelse_maaned"][i])
+    assert next(p for p in poster if p["noegle"] == "nedslag")["maaned"][i] < 0
