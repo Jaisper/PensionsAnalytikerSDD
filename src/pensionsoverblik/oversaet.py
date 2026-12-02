@@ -9,7 +9,7 @@ from datetime import date
 from typing import Any
 
 from pensionskerne import (
-    Aktiv, Antagelser, Delordning, Forbrugsprofil, Loen, Ordning, Partner, PartnerIndkomst, Pensionsprofil, UgyldigtInput,
+    Aktiv, Antagelser, Bolig, Delordning, Forbrugsprofil, Loen, Ordning, Partner, PartnerIndkomst, Pensionsprofil, UgyldigtInput,
 )
 
 # Partnerens indkomst indtastes som ét årsbeløb og bruges for alle kalenderår.
@@ -74,6 +74,7 @@ def til_kerne(data: dict) -> tuple[Pensionsprofil, Antagelser]:
         opsparing=_opsparing(person.get("opsparing") or []),
         loen=_loen(person.get("loen")),
         partner=partner,
+        boliger=_boliger(data.get("boliger") or [], "dig"),
     )
 
     a = data.get("antagelser") or {}
@@ -120,6 +121,7 @@ def til_husstand(data: dict) -> tuple[Pensionsprofil, Antagelser, Pensionsprofil
         opsparing=_opsparing(pp.get("opsparing") or []),
         loen=_loen(pp.get("loen")),
         partner=Partner(foedselsdato=profil_a.foedselsdato),
+        boliger=_boliger(data.get("boliger") or [], "partner"),  # 014a: samme boliger, partnerens andel
     )
     # 037: partnerens egen fordeling, eget afkast og eget grundlag. Mangler et felt (gemt før 037), bruges
     # dit. Inflationen er husstandens fælles, så "dagens kroner" er det samme for begge.
@@ -162,6 +164,39 @@ def _loen(l: dict | None) -> Loen | None:
                 # Lønsedlen (017c): andele af bruttolønnen.
                 pension_eget=_tal(l.get("pension_eget"), "loen.pension_eget"),
                 pension_firma=_tal(l.get("pension_firma"), "loen.pension_firma"))
+
+
+def _boliger(liste: list, hvem: str) -> tuple[Bolig, ...]:
+    """Husstandens boliger (feature 014a) med `hvem`s ejerandel ("dig" eller "partner"). Ejerandelene står i %
+    for hele husstanden; resten ejes af andre. En bolig, personen ikke ejer noget af, er ikke med i profilen.
+    Beløbene er for hele boligen; kernen ganger med andelen."""
+    boliger = []
+    for i, b in enumerate(liste):
+        id = str(b.get("id") or f"bolig{i + 1}")
+        felt = f"boliger[{id}]"
+        dig = _tal(b.get("ejerandel_pct"), f"{felt}.ejerandel_pct", 100.0)
+        partner = _tal(b.get("ejerandel_partner_pct"), f"{felt}.ejerandel_partner_pct", 0.0)
+        if dig < 0 or partner < 0 or dig + partner > 100:
+            raise UgyldigtInput(f"{felt}.ejerandel_pct",
+                                "Ejerandelene skal være mellem 0 og 100 % og tilsammen højst 100 %")
+        andel = (dig if hvem == "dig" else partner) / 100
+        if andel <= 0:
+            continue
+
+        def valgfri(navn: str, b=b, felt=felt) -> float | None:
+            return _tal(b.get(navn), f"{felt}.{navn}", None)
+
+        boliger.append(Bolig(
+            id=id, type=_kraev(b, "type", f"{felt}.type"), anvendelse=str(b.get("anvendelse") or "helaar"),
+            navn=str(b.get("navn") or ""), land=str(b.get("land") or "DK"),
+            ejendomsvaerdi=_tal(_kraev(b, "ejendomsvaerdi", f"{felt}.ejendomsvaerdi"), f"{felt}.ejendomsvaerdi"),
+            grundvaerdi=_tal(b.get("grundvaerdi"), f"{felt}.grundvaerdi"),
+            kommune=str(b.get("kommune") or "").strip() or None,
+            erhvervet_senest_1998=bool(b.get("erhvervet_senest_1998", False)), ejerandel=andel,
+            skatterabat=valgfri("skatterabat"), indefrysning_aar=valgfri("indefrysning_aar"),
+            indefrosset_gaeld=valgfri("indefrosset_gaeld"), vaerdi=valgfri("vaerdi"),
+        ))
+    return tuple(boliger)
 
 
 def _opsparing(liste: list) -> tuple[Aktiv, ...]:

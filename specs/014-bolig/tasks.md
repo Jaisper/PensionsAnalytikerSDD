@@ -35,21 +35,26 @@ Test først (Princip IV). Hver opgave har sin test før koden.
 
 ## Trin 2: app og forklaring
 
-- [ ] T010 `oversaet.py` og `visning.py`: boliger ind og ud, "Heraf til bolig", "Tilbage efter
+- [x] T010 `oversaet.py` og `visning.py`: boliger ind og ud, "Heraf til bolig", "Tilbage efter
   boligudgifter", panelet og tidslinjens række (kun visning). Test i `tests/app/`.
-- [ ] T011 `katalog.py` og `forklaringer.toml`: to advarsler på tre niveauer og `kort` på emnerne.
+- [x] T011 `katalog.py` og `forklaringer.toml`: to advarsler på tre niveauer. Advarslerne har
+  placeringen "bolig" og står i panelet "Dine boliger". Emnerne har ingen `kort`, fordi boligen ikke er
+  et kort under "Hvad består beløbet af?".
   De fem emner er skrevet sammen med T001, fordi alle registerposter skal have et emne
   (`tests/app/test_forklaringer.py`). Tjek teksterne mod den færdige kerne.
-- [ ] T012 "Sådan regner…" (`docs/metode.md`) og "Sådan fungerer…" om boligskatter og modelvalgene
+- [x] T012 "Sådan regner…" (`docs/metode.md`) og "Sådan fungerer…" om boligskatter og modelvalgene
   (rabat, indefrysning, inflation).
 
 ## Trin 3: brugerflade
 
-- [ ] T013 Egen side "Dine boliger" (trinnet "Bolig" mellem "Opsparing" og "Forventninger", som
+- [x] T013 Egen side "Dine boliger" (trinnet "Bolig" mellem "Opsparing" og "Forventninger", som
   opsparingens side): kort, "Tilføj bolig", "Fjern", fokus, felter med
   hjælpetekst og fejl ved feltet, kan springes over. Gem og åbn (024). Browsertest, axe 0 fejl, 360 px.
-- [ ] T014 Resultatet: linjerne under hovedtallet, panelet "Dine boliger" og tidslinjens række.
+- [x] T014 Resultatet: linjerne under hovedtallet, panelet "Dine boliger" og tidslinjens række.
   Browsertest: samme tal i Pyodide og CPython (SC-007), en beregning med tre boliger under 2 s.
+
+Brugerfladen: boligsiden har `data-trin="6"`, så "Forventninger" stadig er trin 5; rækkefølgen står i
+`TRIN_ORDEN` i `app.js`. Browsertestene, der går gennem guiden, har fået ét klik mere.
 
 ## Senere dele
 

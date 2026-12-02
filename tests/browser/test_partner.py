@@ -36,6 +36,7 @@ def til_resultat_som_par(side, tmp_path, civilstand="gift"):
         if not felt.input_value():
             felt.fill("70")
     side.click("#naeste")                       # → trin 4: opsparing (013)
+    side.click("#naeste")                       # → boliger (014a)
     side.click("#naeste")                       # → trin 5: forventninger
     side.click("#naeste")                       # → resultat
     side.wait_for_selector("#resultat:not([hidden])")

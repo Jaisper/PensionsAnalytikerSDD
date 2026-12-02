@@ -274,6 +274,9 @@ class BoligAar:
     indefrosset: float              # årets lån (ESL §§ 46–51)
     indefrosset_gaeld: float        # ved årets udgang
     betalt: float
+    ejerandel: float = 1.0
+    vaerdi: float = 0.0             # hele boligens værdi (borgerens skøn, ellers ejendomsværdien), fremskrevet
+    frivaerdi: float = 0.0          # din andel af værdien minus din andel af den indefrosne gæld (014b: også lån)
 
 
 @dataclass(frozen=True)

@@ -118,6 +118,7 @@ def koer_guide(page, pdf_sti=None, stop=None):
         if not felt.input_value():
             felt.fill("70")
     page.click("#naeste")                       # trin 4: opsparing (013)
+    page.click("#naeste")                       # trin 6: boliger (014a)
     page.click("#naeste")                       # trin 5: forventninger
     if stop:
         page.fill("#stop-alder", stop)          # står ved planens slutning (2026-12-01)

@@ -24,6 +24,7 @@ def til_opsparingstrinnet(side, civilstand="enlig"):
 
 
 def til_resultat(side):
+    side.click("#naeste")                       # trin 6: boliger (014a)
     side.click("#naeste")                       # trin 5: forventninger
     side.click("#naeste")
     side.wait_for_selector("#resultat:not([hidden])")

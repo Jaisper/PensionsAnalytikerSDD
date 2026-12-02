@@ -20,6 +20,7 @@ def til_resultat(side, loen="40000", stop="64", bank=None):
     side.click("#naeste")                       # trin 4: opsparing
     if bank:
         side.fill("#bank", bank)
+    side.click("#naeste")                       # trin 6: boliger (014a)
     side.click("#naeste")                       # trin 5: forventninger
     if stop:
         side.fill("#stop-alder", stop)          # står ved planens slutning (2026-12-01)

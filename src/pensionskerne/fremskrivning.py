@@ -755,6 +755,21 @@ def beregn(
     if profil.boliger:
         aar = _med_boliger(profil, aar, alder_nu, tabel_slut, fp_alder, partner_fp_alder if aegtefaelle else None,
                            antagelser.inflation, aarets_opslag, opslag, samlet)
+        # Oplysning, ikke fejl: rabat og indefrysning kan ikke regnes af kernen (research R003, R005).
+        uden_rabat = [b.navn or b.id for b in profil.boliger if b.skatterabat is None]
+        if uden_rabat:
+            advarsler.append(Advarsel(
+                "BOLIG_RABAT_UKENDT",
+                f"Vi har regnet uden skatterabat for {', '.join(uden_rabat)}. Ejede du boligen før 2024, har du "
+                "måske en rabat på boligskatten. Den står på din forskudsopgørelse.",
+            ))
+        uden_frys = [b.navn or b.id for b in profil.boliger if b.indefrysning_aar is None]
+        if uden_frys:
+            advarsler.append(Advarsel(
+                "BOLIG_INDEFRYSNING_UKENDT",
+                f"Vi har regnet uden indefrysning for {', '.join(uden_frys)}. Stiger din boligskat, låner staten "
+                "dig normalt stigningen, til du sælger. Beløbet står på din forskudsopgørelse.",
+            ))
 
     # Forbrugsprofilens bånd i personens egne aldre (033): fra stopalderen, i en husstand fra det fælles
     # startår (forskudt med aldersforskellen).
@@ -967,7 +982,9 @@ def _med_boliger(profil: Pensionsprofil, aar: list[Aarsresultat], alder_nu: int,
                 ejendomsvaerdiskat=s.ejendomsvaerdiskat * andel, nedslag_1998=s.nedslag_1998 * andel,
                 pensionistnedslag=s.pensionistnedslag * andel, grundskyld=s.grundskyld * andel,
                 skatterabat=s.skatterabat * andel, indefrosset=frosset * andel, indefrosset_gaeld=gaeld * andel,
-                betalt=(s.skat - frosset) * andel,
+                betalt=(s.skat - frosset) * andel, ejerandel=andel,
+                vaerdi=(bolig.vaerdi if bolig.vaerdi is not None else bolig.ejendomsvaerdi) * vaekst,
+                frivaerdi=((bolig.vaerdi if bolig.vaerdi is not None else bolig.ejendomsvaerdi) * vaekst - gaeld) * andel,
             ))
     ud = []
     for i, a in enumerate(aar):
