@@ -9,7 +9,7 @@ from datetime import date
 from typing import Any
 
 from pensionskerne import (
-    Aktiv, Antagelser, Bolig, Delordning, Forbrugsprofil, Loen, Ordning, Partner, PartnerIndkomst, Pensionsprofil, UgyldigtInput,
+    Aktiv, Antagelser, Bolig, Delordning, Laan, Forbrugsprofil, Loen, Ordning, Partner, PartnerIndkomst, Pensionsprofil, UgyldigtInput,
 )
 
 # Partnerens indkomst indtastes som ét årsbeløb og bruges for alle kalenderår.
@@ -195,8 +195,26 @@ def _boliger(liste: list, hvem: str) -> tuple[Bolig, ...]:
             erhvervet_senest_1998=bool(b.get("erhvervet_senest_1998", False)), ejerandel=andel,
             skatterabat=valgfri("skatterabat"), indefrysning_aar=valgfri("indefrysning_aar"),
             indefrosset_gaeld=valgfri("indefrosset_gaeld"), vaerdi=valgfri("vaerdi"),
+            laan=_laan(b.get("laan") or [], felt),
         ))
     return tuple(boliger)
+
+
+def _laan(liste: list, bolig_felt: str) -> tuple[Laan, ...]:
+    """Lånene i en bolig (feature 014b). Rente og bidrag står i % i guiden."""
+    laan = []
+    for i, l in enumerate(liste):
+        id = str(l.get("id") or f"laan{i + 1}")
+        felt = f"{bolig_felt}.laan[{id}]"
+        laan.append(Laan(
+            id=id, type=str(l.get("type") or "fast"),
+            restgaeld=_tal(_kraev(l, "restgaeld", f"{felt}.restgaeld"), f"{felt}.restgaeld"),
+            rente=_tal(_kraev(l, "rente_pct", f"{felt}.rente"), f"{felt}.rente") / 100,
+            bidragssats=_tal(l.get("bidrag_pct"), f"{felt}.bidragssats") / 100,
+            restloebetid_aar=_heltal(_kraev(l, "restloebetid_aar", f"{felt}.restloebetid_aar"), f"{felt}.restloebetid_aar"),
+            afdragsfri_til_aar=_heltal(l.get("afdragsfri_til_aar"), f"{felt}.afdragsfri_til_aar"),
+        ))
+    return tuple(laan)
 
 
 def _opsparing(liste: list) -> tuple[Aktiv, ...]:

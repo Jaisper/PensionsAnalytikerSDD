@@ -15,6 +15,13 @@ Løn (feature 017): ligningsmæssige fradrag (beskæftigelses-, job- og seniorfr
 den skattepligtige indkomst, som er grundlaget for kommune- og kirkeskat, men ikke for bund-,
 mellem- eller topskat (PSL §§ 6–7). Personfradraget regnes derfor for hvert grundlag for sig.
 
+Negativ nettokapitalindkomst (feature 014b: renter og bidrag på lån) trækkes fra i den skattepligtige
+indkomst (kommune- og kirkeskat), men ikke i bundskattens grundlag, som kun har positiv nettokapitalindkomst
+(PSL § 6, stk. 1). For gifte modregnes den enes negative i den andens positive før bundskatten (§ 6, stk.
+3). Der gives et nedslag på en procentdel af den negative nettokapitalindkomst op til en grænse; for gifte
+forhøjes grænsen med ægtefællens ubrugte del, efter at ægtefællens positive er modregnet (§ 11, stk. 1–3).
+Et nedslag, der ikke kan udnyttes, overføres ikke til ægtefællen (§ 11, stk. 4): en forenkling.
+
 Pensionsudbetalinger og offentlige ydelser (folkepension, ATP, ældrecheck, mediecheck)
 er personlig indkomst UDEN arbejdsmarkedsbidrag: AM-bidrag betales ved indbetaling til
 en pensionsordning, aldrig ved udbetaling (domænegrundlag A1).
@@ -84,11 +91,14 @@ def progressiv_skat(pi: float, kommuneskat: float, o: Regelopslag, ki_over: floa
 
 
 def _beregn(pi: float, ki: float, kommuneskat: float, kirkeskat: float, o: Regelopslag,
-            overfoert: float = 0.0, ekstra_ki_bundfradrag: float = 0.0, lmf: float = 0.0) -> Skatteberegning:
+            overfoert: float = 0.0, ekstra_ki_bundfradrag: float = 0.0, lmf: float = 0.0,
+            bund_ki: float | None = None, negativ_ki: float = 0.0, ekstra_graense: float = 0.0) -> Skatteberegning:
+    """`ki` er nettokapitalindkomsten (kan være negativ, 014b). `bund_ki` er den positive kapitalindkomst i
+    bundskattens grundlag efter § 6, stk. 3; `negativ_ki` og `ekstra_graense` er grundlaget for § 11."""
     bund_sats = o.v("skat.bundskat")
     kommune_sats = kommuneskat + kirkeskat
-    grundlag = pi + ki                                  # bundskat
-    skattepligtig = max(0.0, grundlag - lmf)            # kommune- og kirkeskat
+    grundlag = pi + (max(0.0, ki) if bund_ki is None else bund_ki)  # bundskat: kun positiv (§ 6)
+    skattepligtig = max(0.0, pi + ki - lmf)             # kommune- og kirkeskat
     flad = grundlag * bund_sats + skattepligtig * kommune_sats
     pf = o.v("skat.personfradrag")
     personfradrag = min(pf, max(0.0, grundlag)) * bund_sats + min(pf, skattepligtig) * kommune_sats
@@ -99,7 +109,12 @@ def _beregn(pi: float, ki: float, kommuneskat: float, kirkeskat: float, o: Regel
     # ens i CPython og Pyodide (SC-006).
     ki_over = max(0.0, ki - o.v("skat.kapitalindkomst.bundfradrag") - ekstra_ki_bundfradrag) if ki >= 1 else 0.0
     progressiv, nedslag = progressiv_skat(pi, kommuneskat, o, ki_over)
-    total = max(0.0, flad - personfradrag - nedsaettelse + progressiv - nedslag)
+    # § 11: nedslag for negativ nettokapitalindkomst, modregnet i skatterne (højst til nul).
+    kap_nedslag = 0.0
+    if negativ_ki > 0:
+        kap_nedslag = o.v("skat.kapitalindkomst.nedslag.sats") * min(
+            negativ_ki, o.v("skat.kapitalindkomst.nedslag.graense") + ekstra_graense)
+    total = max(0.0, flad - personfradrag - nedsaettelse + progressiv - nedslag - kap_nedslag)
     # Fordelingen pr. type (020): hvert trin rammer grundlaget over trinnets grænse; summen er
     # `progressiv`. Bund-, kommune- og kirkeskat efter personfradrag pr. grundlag.
     trin_grundlag = pi + ki_over
@@ -111,22 +126,35 @@ def _beregn(pi: float, ki: float, kommuneskat: float, kirkeskat: float, o: Regel
         "skatteloft_nedslag": nedslag,
         "aegtefaelle_nedsaettelse": nedsaettelse,
     }
+    if kap_nedslag:
+        fordeling["kapitalindkomst_nedslag"] = kap_nedslag  # 014b
     return Skatteberegning(pi, flad, personfradrag, progressiv, nedslag, total, kapitalindkomst=ki,
                            uudnyttet_personfradrag=uudnyttet, fordeling=fordeling)
 
 
 def beregn_skat(pi: float, kommuneskat: float, kirkeskat: float, o: Regelopslag,
                 kapitalindkomst: float = 0.0, overfoert_personfradrag: float = 0.0,
-                ekstra_ki_bundfradrag: float = 0.0, ligningsmaessige_fradrag: float = 0.0) -> Skatteberegning:
-    """Samlet skat af årets personlige indkomst og positive nettokapitalindkomst. Negativ
-    kapitalindkomst (fradrag) er ikke modelleret og ignoreres. `overfoert_personfradrag` og
-    `ekstra_ki_bundfradrag` er ægtefællens uudnyttede (kun gifte, PSL § 10, stk. 3, og § 7, stk. 5)."""
+                ekstra_ki_bundfradrag: float = 0.0, ligningsmaessige_fradrag: float = 0.0,
+                partner_kapitalindkomst: float | None = None) -> Skatteberegning:
+    """Samlet skat af årets personlige indkomst og nettokapitalindkomst. Kapitalindkomsten kan være negativ
+    (renter og bidrag, 014b). `overfoert_personfradrag` og `ekstra_ki_bundfradrag` er ægtefællens uudnyttede
+    (kun gifte, PSL § 10, stk. 3, og § 7, stk. 5). `partner_kapitalindkomst` er ægtefællens
+    nettokapitalindkomst (kun gifte; None ellers) til § 6, stk. 3, og § 11, stk. 3.
+    `skat_kapitalindkomst` er skattens ændring på grund af kapitalindkomsten (negativ ved et fradrag)."""
     lmf = ligningsmaessige_fradrag
     uden = _beregn(pi, 0.0, kommuneskat, kirkeskat, o, overfoert_personfradrag, lmf=lmf)
-    ki = max(0.0, kapitalindkomst)
+    ki = kapitalindkomst
     if ki == 0:
         return uden
-    med = _beregn(pi, ki, kommuneskat, kirkeskat, o, overfoert_personfradrag, ekstra_ki_bundfradrag, lmf)
+    p = partner_kapitalindkomst or 0.0
+    bund_ki = max(0.0, ki + min(0.0, p)) if ki > 0 else 0.0   # § 6, stk. 3
+    negativ = max(0.0, -ki)
+    ekstra_graense = 0.0
+    if negativ > 0 and partner_kapitalindkomst is not None:     # § 11, stk. 3
+        negativ = max(0.0, negativ - max(0.0, p))
+        ekstra_graense = max(0.0, o.v("skat.kapitalindkomst.nedslag.graense") - max(0.0, -p))
+    med = _beregn(pi, ki, kommuneskat, kirkeskat, o, overfoert_personfradrag, ekstra_ki_bundfradrag, lmf,
+                  bund_ki=bund_ki, negativ_ki=negativ, ekstra_graense=ekstra_graense)
     return replace(med, kapitalindkomst=ki, skat_kapitalindkomst=med.total - uden.total)
 
 
