@@ -349,16 +349,17 @@
                stadig er trin 5; rækkefølgen står i TRIN_ORDEN i app.js. -->
           <fieldset class="trin" data-trin="6" hidden>
             <legend><h2 tabindex="-1">Dine boliger</h2></legend>
-            <p class="hjaelp">Ejer du din bolig eller et sommerhus, regner vi boligskatten med: ejendomsværdiskat og grundskyld. Tallene står på din forskudsopgørelse og på vurderingsportalen.dk. Har du ingen ejerbolig, så gå videre.</p>
+            <p class="hjaelp">Ejer du din bolig eller et sommerhus, regner vi boligskatten og lånene med: ejendomsværdiskat, grundskyld, rente, bidrag og afdrag. Tallene står på din forskudsopgørelse, på vurderingsportalen.dk og hos dit realkreditinstitut. Andelsbolig og lejebolig kommer senere.</p>
+            <p class="hjaelp"><strong>Trinnet er valgfrit.</strong> Har du ingen ejerbolig, eller vil du regne uden din bolig, så tryk "Næste". Så regner vi din pension uden bolig, og du kan tilføje den senere under "Dine oplysninger".</p>
             <div id="boliger" class="ordninger"></div>
             <div class="tilfoej">
               <label for="ny-bolig-type">Tilføj bolig</label>
               <div class="tilfoej__raekke">
                 <select id="ny-bolig-type">
-                  <option value="parcelhus">Parcelhus</option>
+                  <option value="parcelhus">Villa/parcelhus</option>
                   <option value="raekkehus">Rækkehus</option>
                   <option value="ejerlejlighed">Ejerlejlighed</option>
-                  <option value="sommerhus">Sommerhus</option>
+                  <option value="sommerhus">Sommerhus/fritidshus</option>
                 </select>
                 <button type="button" class="knap knap--sekundaer" id="tilfoej-bolig">+ Tilføj</button>
               </div>
@@ -543,6 +544,25 @@
               <div class="niveauvaelger" data-niveauvaelger="aar"></div>
               <div class="forklaring__tekst" id="aar-forklaring-tekst"></div>
             </section>
+
+        <!-- Feature 014a/b: boligerne i deres eget panel med egne diagrammer, foldet ind som "Dine oplysninger"
+             (produktejer 2026-12-02). Vises kun, når der er boliger. -->
+        <section class="panel boliger-panel" id="boliger-panel" aria-labelledby="bolig-panel-knap" hidden>
+          <h2 class="panel__titel">
+            <button type="button" class="panel__knap" id="bolig-panel-knap" aria-expanded="false" aria-controls="bolig-panel-indhold">
+              <span>Dine boliger</span><span class="panel__pil" aria-hidden="true">▸</span>
+            </button>
+          </h2>
+          <div class="panel__indhold" id="bolig-panel-indhold" hidden>
+            <p class="sektion__intro"><span class="kroner-stort">I dagens kroner</span>, din andel. Boligudgiften er boligskatten og ydelsen på dine lån. Den er ikke trukket fra dit faste beløb; rentefradraget er. Friværdien er værdien minus restgæld og indefrosset skat. Den tæller ikke som opsparing.</p>
+            <div class="bolig-grafer">
+              <figure class="graf-ramme graf-ramme--bolig"><canvas id="boligudgift-graf" role="img" aria-label="Diagram over din boligudgift pr. måned pr. alder: boligskat, rente og bidrag og afdrag. Tallene findes også i tabellen ved hver bolig."></canvas></figure>
+              <figure class="graf-ramme graf-ramme--bolig"><canvas id="boligformue-graf" role="img" aria-label="Diagram over friværdi, restgæld og indefrosset skat i dine boliger pr. alder. Tallene findes også i tabellen ved hver bolig."></canvas></figure>
+            </div>
+            <div id="boliger-liste" class="boliger-liste"></div>
+            <div id="bolig-advarsler" class="advarsler"></div>
+          </div>
+        </section>
             <!-- Feature 033/033b: en equalizer pr. bånd på fem år fra stopalderen, 0–150 % -->
             <section class="forbrug" id="forbrug" aria-labelledby="forbrug-titel" hidden>
               <h3 id="forbrug-titel">Din fordeling over tid</h3>
@@ -574,12 +594,6 @@
               <p class="felt__hjaelp"><span class="kroner-stort">I dagens kroner</span> ved årets udgang. Den opsparing, der bruges i din faste udbetaling, er brugt op ved planens slutning. Urørt opsparing vokser med afkastet.</p>
               <div class="tabel-rul" id="formue-tabel"></div>
             </details>
-            <section class="boliger-panel" id="boliger-panel" aria-labelledby="boliger-titel" hidden>
-              <h3 id="boliger-titel">Dine boliger</h3>
-              <p class="felt__hjaelp"><span class="kroner-stort">I dagens kroner</span>. Boligskatten er det, du betaler om måneden, når rabat og indefrysning er trukket fra. Friværdien er din andel af værdien minus din andel af den indefrosne gæld. Den tæller ikke som opsparing.</p>
-              <div id="boliger-liste" class="boliger-liste"></div>
-              <div id="bolig-advarsler" class="advarsler"></div>
-            </section>
           </div>
         </section>
       </div>

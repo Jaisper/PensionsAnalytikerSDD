@@ -44,6 +44,7 @@ def test_boligen_har_sin_egen_side_efter_opsparingen(side):
 
 def test_siden_kan_springes_over(side):
     til_boligtrinnet(side)
+    assert "Trinnet er valgfrit" in side.inner_text('.trin[data-trin="6"]')
     til_resultat_fra_bolig(side)
     assert side.evaluate("tilstand.aktuelleSvar.boliger") == []
     assert side.locator("#hovedtal-bolig").is_hidden() and side.locator("#boliger-panel").is_hidden()
@@ -62,7 +63,7 @@ def test_ejendomsvaerdien_skal_staa(side):
 def test_fjern_flytter_fokus_til_tilfoej(side):
     til_boligtrinnet(side)
     tilfoej_hus(side)
-    side.get_by_role("button", name="Fjern parcelhus 1").click()
+    side.get_by_role("button", name="Fjern villa/parcelhus 1").click()
     assert side.evaluate("tilstand.boliger.length") == 0
     assert side.evaluate("document.activeElement.id") == "ny-bolig-type"
 
@@ -76,17 +77,19 @@ def test_resultatet_viser_boligskatten_uden_at_aendre_hovedtallet(side):
     h = side.evaluate("tilstand.v.hovedtal")
     assert side.locator("#hovedtal-bolig").is_visible()
     tekst = side.inner_text("#hovedtal-bolig")
-    assert "boligskat" in tekst and "Tilbage efter boligskat" in tekst
+    assert "boligskat" in tekst and "Tilbage efter boligudgifter" in tekst
     uden = dict(svar, boliger=[])
     assert h["maaned"] == app.beregn(json.dumps(uden), IDAG)["data"]["hovedtal"]["maaned"]
-    # Panelet under grafen og advarslerne om rabat og indefrysning
+    # Eget panel "Dine boliger", foldet ind som "Dine oplysninger"; det åbnes med knappen
+    assert side.locator("#boliger-panel").is_visible() and side.locator("#bolig-panel-indhold").is_hidden()
+    side.click("#bolig-panel-knap")
     assert side.locator("#boliger-panel .bolig-kort").count() == 1
     assert "Friværdi" in side.inner_text("#boliger-panel")
     assert side.locator("#bolig-advarsler > *").count() == 2
-    # Tidslinjen: én række, kun visning
-    raekke = side.locator(f'.tl-raekke[data-id="bolig-{bid}"]')
-    assert raekke.count() == 1 and "boligskat" in raekke.inner_text()
-    assert raekke.locator('[role="slider"]').count() == 0
+    # Egen sektion med egne diagrammer; pensionens tidslinje har ingen boligrække (produktejer 2026-12-02)
+    assert side.locator('.tl-raekke[data-type="bolig"]').count() == 0
+    assert side.evaluate("tilstand.boligudgiftGraf.data.datasets.length") >= 1
+    assert side.evaluate("tilstand.boligformueGraf.data.datasets[0].label") == "Friværdi"
     assert side.fejl == []
 
 
@@ -147,6 +150,47 @@ def test_gem_og_aabn_med_boliger(side):
 def test_axe_og_360_paa_boligsiden(side):
     til_boligtrinnet(side)
     tilfoej_hus(side)
+    indlaes_axe(side)
+    fejl = side.evaluate("async () => (await axe.run(document, {runOnly: "
+                         "['wcag2a','wcag2aa','wcag21aa','wcag22aa']})).violations.map(v => v.id)")
+    assert fejl == []
+    side.set_viewport_size({"width": 360, "height": 800})
+    side.wait_for_function("() => document.documentElement.scrollWidth <= 360", timeout=5000)
+
+
+def test_laan_i_boligen_og_fuld_opdeling(side):
+    """014b: "Tilføj lån" i boligkortet; resultatet viser ejendomsværdiskat, grundskyld, rente og bidrag og afdrag."""
+    til_boligtrinnet(side)
+    bid = tilfoej_hus(side)
+    side.click(f"#{bid}-tilfoej-laan")
+    lid = side.evaluate("tilstand.boliger[0].laan[0].id")
+    assert side.evaluate("document.activeElement.id") == f"{bid}-{lid}-restgaeld"
+    side.click("#naeste")                       # mangler rente og løbetid: fejl ved feltet
+    side.wait_for_selector(f'[data-felt~="boliger[{bid}].laan[{lid}].restgaeld"] .felt__fejl')
+    side.fill(f"#{bid}-{lid}-restgaeld", "1.500.000")
+    side.fill(f"#{bid}-{lid}-rente_pct", "4")
+    side.fill(f"#{bid}-{lid}-bidrag_pct", "0,6")
+    side.fill(f"#{bid}-{lid}-restloebetid_aar", "25")
+    til_resultat_fra_bolig(side)
+    side.click("#bolig-panel-knap")
+    assert side.evaluate("tilstand.aktuelleSvar.boliger[0].laan[0].rente_pct") == 4
+    kort = side.inner_text("#boliger-panel .bolig-kort")
+    for tekst in ("Ejendomsværdiskat", "Grundskyld", "Rente og bidrag", "Afdrag", "Boligudgift i alt", "Restgæld"):
+        assert tekst in kort
+    assert "boligskat og ydelse på lån" in side.inner_text("#hovedtal-bolig")
+    side.click("#boliger-panel summary")
+    assert side.locator("#boliger-panel tbody tr").count() > 10
+    g = json.dumps(side.evaluate("tilstand.aktuelleSvar"))
+    b = side.evaluate("([g, d]) => kald('beregn', g, d)", [g, IDAG])
+    c = app.beregn(g, IDAG)
+    assert b["data"]["hovedtal"] == c["data"]["hovedtal"]
+    assert side.fejl == []
+
+
+def test_axe_med_laan(side):
+    til_boligtrinnet(side)
+    bid = tilfoej_hus(side)
+    side.click(f"#{bid}-tilfoej-laan")
     indlaes_axe(side)
     fejl = side.evaluate("async () => (await axe.run(document, {runOnly: "
                          "['wcag2a','wcag2aa','wcag21aa','wcag22aa']})).violations.map(v => v.id)")

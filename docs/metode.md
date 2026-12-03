@@ -765,9 +765,22 @@ Alle satser og kommunernes promiller står i registret. **Modelvalg**: Vurdering
 tal, borgeren har, så borgeren taster dem. Er felterne tomme, regnes uden, og det oplyses. Indefrysningen
 følger skatten før pensionistnedslaget, så aftrapningen betales og ikke indefryses.
 
-Boligskatterne ændrer **ikke** hovedtallet. Det er stadig det faste beløb efter skat. Under hovedtallet står
-"heraf til bolig" og "tilbage efter boligudgifter" for det første år med det faste beløb, og panelet "Dine
-boliger" viser skat, værdi, indefrosset gæld og friværdi pr. bolig. Friværdien tæller ikke som likvid
+**Lån (014b)**: Realkreditlån betales i fire terminer om året og banklån i tolv (markedspraksis). Ydelsen er en
+annuitet på restgælden over restløbetiden, og bidraget er en procent af restgælden. Under afdragsfrihed betales
+kun rente og bidrag. Renten står fast, også på lån med variabel rente (forenklingen<!-- teknisk -->
+`laan_fast_rente`<!-- /teknisk -->). Renter og bidrag er negativ kapitalindkomst (personskatteloven § 4;
+løbende bidrag er fradragsberettigede som renter). Den trækkes fra i kommune- og kirkeskatten, men ikke i
+bundskattens grundlag (§ 6), og giver et nedslag på en procentdel op til en grænse (§ 11). For gifte modregnes
+den enes negative kapitalindkomst i den andens positive før bundskatten, og den ubrugte del af grænsen går til
+ægtefællen. Et nedslag, der ikke kan udnyttes, overføres ikke (forenklingen<!-- teknisk -->
+`skattenedslag_ikke_overfoert`<!-- /teknisk -->). Pensionstillægget og pensionistnedslaget bruger kun positiv
+kapitalindkomst, så et lån ændrer dem ikke. Rentefradraget sænker skatten og hæver derfor det faste beløb.
+Ydelsen trækkes ikke fra; den står i boligudgiften.
+
+Boligskatterne og ydelsen ændrer **ikke** hovedtallet. Det er stadig det faste beløb efter skat. Under hovedtallet står
+"heraf til bolig" og "tilbage efter boligudgifter" for det første år med det faste beløb. Boligerne har deres
+egen sektion med to diagrammer (boligudgift pr. måned og friværdi og gæld) og et kort pr. bolig med hele
+opdelingen pr. måned og år for år. Friværdien tæller ikke som likvid
 formue.
 
 ---

@@ -112,6 +112,18 @@ def _boliger(res: Fremskrivning, advarsler: list[dict]) -> dict | None:
             "vaerdi": serie(lambda b: b.vaerdi), "frivaerdi": serie(lambda b: b.frivaerdi),
             "indefrosset_gaeld": serie(lambda b: b.indefrosset_gaeld),
             "indefrosset_maaned": serie(lambda b: b.indefrosset / MAANEDER),
+            "ydelse_maaned": serie(lambda b: b.ydelse / MAANEDER),  # 014b
+            "restgaeld": serie(lambda b: b.restgaeld),
+            # Fuld opdeling pr. måned (produktejer 2026-12-02): skatten før nedslag, nedslagene og rabatten som
+            # minus, grundskyld, det indefrosne som minus, rente og bidrag og afdrag. Summen er boligudgiften.
+            "poster": [{"noegle": n, "titel": t, "maaned": serie(lambda b, f=f: f(b) / MAANEDER)} for n, t, f in (
+                ("ejendomsvaerdiskat", "Ejendomsværdiskat", lambda b: b.ejendomsvaerdiskat + b.nedslag_1998 + b.pensionistnedslag),
+                ("nedslag", "Nedslag (1998 og pensionist)", lambda b: -(b.nedslag_1998 + b.pensionistnedslag)),
+                ("grundskyld", "Grundskyld", lambda b: b.grundskyld),
+                ("skatterabat", "Skatterabat", lambda b: -b.skatterabat),
+                ("indefrosset", "Indefrosset (lånt af staten)", lambda b: -b.indefrosset),
+                ("rente_bidrag", "Rente og bidrag", lambda b: b.rente + b.bidrag),
+                ("afdrag", "Afdrag", lambda b: b.afdrag))],
         })
     return {"aldre": [a.alder for a in res.aar], "liste": liste, "advarsler": advarsler}
 
@@ -122,7 +134,7 @@ def _hovedtal_bolig(hovedtal: dict, res: Fremskrivning) -> None:
     a = next((x for x in res.aar if x.alder == hovedtal["fra_alder"]), None)
     if a is None or not a.boliger:
         return
-    heraf = round(a.boligskat * a.realfaktor / MAANEDER, -2)
+    heraf = round(a.boligudgift * a.realfaktor / MAANEDER, -2)  # 014b: boligskat og ydelse
     hovedtal["bolig"] = {"maaned": heraf, "tilbage": hovedtal["maaned"] - heraf, "alder": a.alder}
 
 
@@ -310,6 +322,7 @@ def byg_visning(res: Fremskrivning) -> dict:
             "aktieindkomst": a.aktieindkomst, "skat_aktieindkomst": a.skat_aktieindkomst,  # 013b
             "skat_aktiesparekonto": a.skat_aktiesparekonto, "indskud_opsparing": a.indskud_opsparing,
             "boligskat": a.boligskat, "boliger": [asdict(b) for b in a.boliger],  # 014a
+            "boligudgift": a.boligudgift, "renteudgifter": a.renteudgifter,  # 014b
             # Til "Dit år" (020)
             "realfaktor": a.realfaktor,
             "kilder": [{"id": k.kilde_id, "type": k.type, "titel": KILDE_TITLER[k.type],

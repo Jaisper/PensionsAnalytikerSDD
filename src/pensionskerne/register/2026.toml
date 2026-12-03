@@ -166,6 +166,20 @@ status = "verificeret"
 reguleres = true
 
 [[post]]
+id = "skat.kapitalindkomst.nedslag.sats"
+vaerdi = 0.08
+enhed = "brok"
+kilde = "Personskatteloven § 11, stk. 1–2 (LBK nr. 1284/2021): nedslag i skatten for negativ nettokapitalindkomst, 8 pct. fra 2019. Skatteministeriets satsoversigt for personskatteloven: 8 pct. i 2026 og 2027 (feature 014b)"
+status = "verificeret"
+
+[[post]]
+id = "skat.kapitalindkomst.nedslag.graense"
+vaerdi = 50000
+enhed = "kr_aar"
+kilde = "Personskatteloven § 11, stk. 1: nedslaget gives for negativ nettokapitalindkomst op til 50.000 kr., ureguleret; for gifte forhøjes grænsen med ægtefællens ubrugte del (stk. 3). Skatteministeriets satsoversigt: 50.000 kr. i 2026 og 2027 (feature 014b)"
+status = "verificeret"
+
+[[post]]
 id = "skat.skatteloft.kapitalindkomst"
 vaerdi = 0.42
 enhed = "brok"

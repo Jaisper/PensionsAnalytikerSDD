@@ -129,7 +129,7 @@ def _niveauer(res: Fremskrivning, vindue: range, efter_bolig: bool) -> list[floa
     if efter_bolig:
         for a, w in zip(res.aar, vaegt):
             if a.boliger and w > 0 and pr_alder.get(a.alder) is not None:
-                pr_alder[a.alder] -= a.boligskat * a.realfaktor / w
+                pr_alder[a.alder] -= a.boligudgift * a.realfaktor / w  # 014b: boligskat og ydelse
     return [x for x in (pr_alder.get(alder, 0.0) for alder in vindue) if x is not None]
 
 
