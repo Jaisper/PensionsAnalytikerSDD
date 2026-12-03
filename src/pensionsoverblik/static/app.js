@@ -448,14 +448,16 @@ function laanFelter(b) {
     const type = el("select", {}, ...Object.entries(LAANETYPER).map(([k, t]) => el("option", { value: k, selected: l.type === k, tekst: t })));
     const fjern = el("button", { type: "button", class: "knap knap--tekst", tekst: "Fjern lån", "aria-label": `Fjern lån ${i + 1} i ${boligtitel(b).toLowerCase()}` });
     fjern.addEventListener("click", () => { b.laan.splice(i, 1); tegnIgen(`#${b.id}-tilfoej-laan`); });
-    return el("fieldset", { class: "opdeling__forloeb laan-kort" }, el("legend", { tekst: `Lån ${i + 1}` }),
-      felt("type", "Type", null, type),
-      felt("restgaeld", "Restgæld i dag (kr.)", "Står i din netbank eller på årsopgørelsen fra realkreditinstituttet. For hele lånet.", tal("restgaeld"), "restgaeld"),
-      felt("rente_pct", "Rente (%)", "Den pålydende rente. Ved variabel rente regner vi med den nuværende hele vejen.", tal("rente_pct", "alder"), "rente"),
-      felt("bidrag_pct", "Bidrag (%)", "Bidragssatsen om året. 0 for banklån.", tal("bidrag_pct", "alder"), "bidragssats"),
-      felt("restloebetid_aar", "Restløbetid (år)", null, tal("restloebetid_aar", "alder")),
-      felt("afdragsfri_til_aar", "Afdragsfri til og med år (valgfrit)", "Fx 2030. Tomt, hvis du betaler afdrag nu.", tal("afdragsfri_til_aar", "alder")),
-      fjern);
+    // Rækker med felter, der hører sammen: type; restgæld og løbetid; rente og bidrag; afdragsfrihed.
+    const raekke = (...f) => el("div", { class: "laan-kort__raekke" }, ...f);
+    return el("fieldset", { class: "laan-kort" }, el("legend", { tekst: `Lån ${i + 1}` }),
+      raekke(felt("type", "Type", null, type)),
+      raekke(felt("restgaeld", "Restgæld i dag (kr.)", "Står i netbanken eller på årsopgørelsen fra långiveren. For hele lånet.", tal("restgaeld"), "restgaeld"),
+        felt("restloebetid_aar", "Restløbetid (år)", "Antal år, til lånet er betalt ud.", tal("restloebetid_aar", "alder"))),
+      raekke(felt("rente_pct", "Rente (%)", "Den pålydende rente. Ved variabel rente regner vi med den nuværende hele vejen.", tal("rente_pct", "alder"), "rente"),
+        felt("bidrag_pct", "Bidrag (%)", "Bidragssatsen om året. 0 for banklån.", tal("bidrag_pct", "alder"), "bidragssats")),
+      raekke(felt("afdragsfri_til_aar", "Afdragsfri til og med år (valgfrit)", "Fx 2030. Tomt, hvis du betaler afdrag nu.", tal("afdragsfri_til_aar", "alder"))),
+      el("div", { class: "laan-kort__fod" }, fjern));
   });
   const tilfoej = el("button", { type: "button", class: "knap knap--sekundaer", id: `${b.id}-tilfoej-laan`, tekst: "+ Tilføj lån" });
   tilfoej.addEventListener("click", () => {
