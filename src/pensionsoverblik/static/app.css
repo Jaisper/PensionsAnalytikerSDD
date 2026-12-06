@@ -499,6 +499,9 @@ thead th { background: var(--graa-50); position: sticky; top: 0; }
 .bolig-prisvalg .felt { margin: 0; }
 .bolig-prisvalg .felt__hjaelp { flex-basis: 100%; max-width: 640px; }
 .bolig-kort { min-width: 0; }
+/* 014c: salgsåret som en trækbar bjælke i kortet */
+.bolig-salg { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--graa-200); }
+.bolig-salg .tl-bjaelke { cursor: default; }
 .bolig-prisgraf { min-width: 0; margin: 12px 0 0; padding-top: 8px; border-top: 1px solid var(--graa-200); }
 .bolig-prisgraf figcaption p { margin: 6px 0 0; }
 .graf-ramme--prisgraf { position: relative; height: 160px; margin: 0; }

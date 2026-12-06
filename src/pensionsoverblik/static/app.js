@@ -411,7 +411,11 @@ function tegnBoliger() {
     const anvendelse = el("select", {}, el("option", { value: "helaar", selected: b.anvendelse === "helaar", tekst: "Helårsbolig, du bor der" }),
       el("option", { value: "fritid", selected: b.anvendelse === "fritid", tekst: "Fritidsbolig" }));
     const afkryds = el("input", { type: "checkbox", checked: !!b.erhvervet_senest_1998 });
-    const felter = udland(b) ? udlandFelter(b, anvendelse, afkryds, tal, pct) : [
+    const koeb = b.koebsaar ? [  // 014c: en bolig, du køber
+      boligFelt(b, "koebsaar", "Købsår", "Det år, du køber boligen. Lånene herunder optages ved købet.", tal("koebsaar")),
+      boligFelt(b, "koebspris", "Købspris (kr., i dagens kroner)", "Prisen betales af din opsparing sammen med tinglysningsafgiften, minus nye lån.", tal("koebspris")),
+    ] : [];
+    const felter = udland(b) ? udlandFelter(b, anvendelse, afkryds, tal, pct) : [...koeb, 
       boligFelt(b, "anvendelse", "Hvordan bruger du boligen?", "Du kan kun have én helårsbolig. Et sommerhus er en fritidsbolig.", anvendelse),
       boligFelt(b, "navn", "Navn (valgfrit)", null, el("input", { value: b.navn ?? "", placeholder: BOLIGTYPER[b.type] })),
       boligFelt(b, "ejendomsvaerdi", "Offentlig ejendomsværdi (kr.)",
@@ -419,7 +423,7 @@ function tegnBoliger() {
       boligFelt(b, "grundvaerdi", "Grundværdi (kr.)", "Står samme sted. Bruges til grundskylden. For hele boligen.", tal("grundvaerdi", "0")),
       boligFelt(b, "kommune", "Kommune", "Skriv kun, hvis boligen ligger i en anden kommune end din egen.",
         el("input", { value: b.kommune ?? "", list: "kommuneliste", placeholder: $("#kommune").value || "Din kommune" })),
-      boligFelt(b, "erhvervet_senest_1998", "Jeg har ejet boligen siden 1. juli 1998 eller før", "Så får du et nedslag i ejendomsværdiskatten.", afkryds),
+      b.koebsaar ? null : boligFelt(b, "erhvervet_senest_1998", "Jeg har ejet boligen siden 1. juli 1998 eller før", "Så får du et nedslag i ejendomsværdiskatten.", afkryds),
       boligFelt(b, "ejerandel_pct", "Din ejerandel (%)", fuldPartner() ? null : "100, hvis du ejer hele boligen.", pct("ejerandel_pct")),
       fuldPartner() ? boligFelt(b, "ejerandel_partner_pct", "Din partners ejerandel (%)", "I to tilsammen højst 100 %.", pct("ejerandel_partner_pct")) : null,
       boligFelt(b, "vaerdi", "Dit skøn over værdien (kr., valgfrit)", "Hvad du tror, boligen kan sælges for. Vi bruger det kun til friværdien.", tal("vaerdi")),
@@ -434,7 +438,7 @@ function tegnBoliger() {
     return el("div", { class: "ordning", style: "--farve: var(--kilde-bolig)" },
       el("div", { class: "ordning__top" }, el("h3", { id: `${b.id}-titel`, tekst: boligtitel(b) }), fjern),
       el("div", { class: "ordning__felter" }, felter),
-      laanFelter(b));
+      laanFelter(b), salgFelter(b));
   }));
 }
 
@@ -468,6 +472,40 @@ function udlandFelter(b, anvendelse, afkryds, tal, pct) {
     boligFelt(b, "dbo_fritaget", "Boligen er fritaget for dansk ejendomsværdiskat efter en dobbeltbeskatningsoverenskomst",
       "Gælder kun i nogle lande, fx Frankrig for boliger købt før 29. november 2007. Står der ingen dansk skat ved boligen på din forskudsopgørelse, er du måske fritaget.", dbo),
   ];
+}
+
+/* 014c: salg i et valgt år og hvad der sker bagefter. Foldet ind, til der er et salgsår. "Bagefter: køb" opretter
+   den nye bolig i listen med købsår året efter og flytter fokus til dens købspris. */
+const EFTER_SALG = { intet: "Ingen af delene", leje: "Jeg lejer en bolig", koeb: "Jeg køber en ny bolig" };
+function salgFelter(b) {
+  const tal = (navn, cls = "beloeb") => el("input", { inputmode: "numeric", class: cls, value: b[navn] ?? "" });
+  const efter = el("select", {}, ...Object.entries(EFTER_SALG).map(([k, t]) => el("option", { value: k, selected: (b.efter ?? "intet") === k, tekst: t })));
+  efter.addEventListener("change", () => {
+    b.efter = efter.value;
+    if (b.efter === "koeb" && !tilstand.boliger.some((x) => x.id === b.koeb_id)) {
+      const aar = (beloeb(b.salgsaar) ?? new Date().getFullYear()) + 1;
+      tilfoejBolig(b.type === "sommerhus" ? "sommerhus" : "ejerlejlighed", "DK");
+      const ny = tilstand.boliger.at(-1);
+      Object.assign(ny, { koebsaar: String(aar), koebspris: "", anvendelse: b.anvendelse, navn: "Ny bolig" });
+      b.koeb_id = ny.id;
+      tegnBoliger();
+      $(`#${ny.id}-koebspris`).focus();
+      return;
+    }
+    tegnBoliger();
+    $(`#${b.id}-efter`)?.focus();
+  });
+  const iPlan = el("input", { type: "checkbox", checked: b.provenu_i_plan !== false });
+  const felter = [
+    boligFelt(b, "salgsaar", "Salgsår", "Vi regner med, at boligen sælges ved udgangen af året.", tal("salgsaar", "alder")),
+    boligFelt(b, "salgspris", `Salgspris (${valutaKort(b)}, valgfri)`, "I dagens kroner. Tomt: boligens værdi det år.", tal("salgspris")),
+    boligFelt(b, "salgsomkostninger", `Salgsomkostninger (${valutaKort(b)}, valgfri)`, "Mægler, annoncer og andet. Tomt: et typisk beløb, ca. 4 % af prisen.", tal("salgsomkostninger")),
+    boligFelt(b, "provenu_i_plan", "Brug pengene fra salget i mit faste beløb", "Ellers står de urørt på din opsparing. De tæller med i din formue i begge tilfælde.", iPlan),
+    boligFelt(b, "efter", "Bagefter", null, efter),
+    b.efter === "leje" ? boligFelt(b, "husleje_maaned", "Husleje pr. måned (kr.)", "I dagens kroner. Den står under det faste beløb som en boligudgift.", tal("husleje_maaned")) : null,
+  ];
+  return el("details", { class: "opdeling", open: !!b.salgsaar || undefined },
+    el("summary", { tekst: "Salg (valgfrit)" }), el("div", { class: "ordning__felter" }, felter));
 }
 
 /* 014b: lånene som underkort i boligkortet, som forløbene i en opdelt ratepension (042). */
@@ -522,6 +560,10 @@ function boligSvar(b) {
     vaerdi: valgfri("vaerdi"), skatterabat: valgfri("skatterabat"), indefrysning_aar: valgfri("indefrysning_aar"),
     indefrosset_gaeld: valgfri("indefrosset_gaeld"), laan: (b.laan ?? []).map(laanSvar),
     // 014g: land og valuta; Danmark sender kun landet
+    // 014c: salg og køb
+    salgsaar: valgfri("salgsaar"), salgspris: valgfri("salgspris"), salgsomkostninger: valgfri("salgsomkostninger"),
+    provenu_i_plan: b.provenu_i_plan !== false, husleje_maaned: b.efter === "leje" ? valgfri("husleje_maaned") : null,
+    koebsaar: valgfri("koebsaar"), koebspris: valgfri("koebspris"),
     land: b.land ?? "DK", ...(udland(b) ? { valuta: b.valuta, taxeringsvaerdi: valgfri("taxeringsvaerdi"),
       lokal_skat_aar: valgfri("lokal_skat_aar"), dbo_fritaget: !!b.dbo_fritaget } : {}) };
 }
@@ -934,7 +976,8 @@ function genberegn(raekkeId = null) {
         synkroniserFormular();
         tegnSkydere();
         tegnTidslinje(tilstand.v);
-        const raekke = raekkeId && $(`.tl-raekke[data-id="${raekkeId}"]`);
+        if (tilstand.v?.boliger) tegnBoligPanel(tilstand.v);  // 014c: salgsåret tilbage
+        const raekke = raekkeId && ($(`.tl-raekke[data-id="${raekkeId}"]`) || $(`.bolig-salg[data-bolig="${raekkeId}"]`));
         const besked = `${fejl.besked}. Vi har sat skyderen tilbage.`;
         if (raekke) raekke.append(el("p", { class: "tl-fejl", role: "alert", tekst: besked }));
         else $("#hovedtal-aendring").textContent = besked;
@@ -1289,6 +1332,7 @@ function tegnBoligPanel(v) {
   // Fuld opdeling (produktejer 2026-12-02) i det første år med det faste beløb, ellers i dag.
   const iNu = Math.max(0, b.aldre.indexOf(v.hovedtal.fra_alder));
   const md = (x) => `${kr(x)} kr.`;
+  const fokus = document.activeElement?.dataset?.salg;
   visBoligprisValg();
   (tilstand.prisgrafer ?? []).forEach((g) => g.destroy());
   tilstand.prisgrafer = [];
@@ -1315,7 +1359,7 @@ function tegnBoligPanel(v) {
             ...(spaend ? [x.frivaerdi_lav[i], x.frivaerdi_hoej[i]] : [])].map((y) => el("td", { tekst: kr(y) }))))))));
     return el("article", { class: "bolig-kort" },
       el("h4", { tekst: `${boligtitel(g)}${x.ejerandel < 1 ? ` · ejerandel ${Math.round(x.ejerandel * 100)} %` : ""}` }),
-      el("p", { class: "felt__hjaelp", tekst: `Pr. måned som ${b.aldre[iNu]}-årig:` }), dl(opdeling), dl(status),
+      el("p", { class: "felt__hjaelp", tekst: `Pr. måned som ${b.aldre[iNu]}-årig:` }), dl(opdeling), dl(status), salgsaarEl(x.id, g, b, slutAlder),
       ...(b.valuta?.pr_bolig?.[x.id] ? [kursEl(b.valuta, b.valuta.pr_bolig[x.id])] : []), tabel,
       ...(x.prisudvikling ? [prisudviklingEl(x.prisudvikling, boligtitel(g))] : []));
   }));
@@ -1323,6 +1367,69 @@ function tegnBoligPanel(v) {
     ? [el("ul", { class: "advarsler", style: "padding:0;list-style:none;margin:0" }, b.advarsler.map((a) => advarselEl(a)))] : []));
   tegnBoliggrafer(b);
   tegnRentestress();
+  if (fokus) $(`[data-salg="${fokus}"]`)?.focus();  // bevar fokus, når panelet tegnes igen efter et nyt salgsår
+}
+
+/* 014c (FR-015): boligens periode som en bjælke fra i dag (eller købsåret) til salget. Enden kan trækkes med mus og
+   finger, flyttes med piletasterne og knapperne. Helt til højre beholdes boligen hele planen. Der regnes forfra. */
+function salgsaarEl(id, g, b, slutAlder) {
+  const s = tilstand.aktuelleSvar.boliger.find((y) => y.id === id);
+  if (!s || !g) return null;
+  const aar0 = +idag().slice(0, 4);
+  const maks = aar0 + slutAlder - b.aldre[0];
+  const min = Math.min(maks, Math.max(aar0, s.koebsaar ?? aar0));
+  const alder = (n) => b.aldre[0] + n - aar0;
+  const titel = boligtitel(g);
+  const k = { navn: "Salgsår", label: `${titel}, salgsår`, min, maks,
+    hent: () => Math.min(maks, s.salgsaar ?? maks),
+    saet: (n) => {
+      s.salgsaar = n >= maks ? null : n;
+      g.salgsaar = s.salgsaar ? String(n) : "";
+      const ny = g.koeb_id && tilstand.aktuelleSvar.boliger.find((y) => y.id === g.koeb_id);  // "Bagefter: køb" flytter med
+      if (ny) {
+        ny.koebsaar = (s.salgsaar ?? maks) + 1;
+        const ng = tilstand.boliger.find((y) => y.id === g.koeb_id);
+        if (ng) ng.koebsaar = String(ny.koebsaar);
+      }
+    },
+    tekst: (n) => (n >= maks ? `beholdes til og med ${slutAlder} år` : `sælges ved udgangen af ${n} (som ${alder(n)}-årig)`) };
+  const n0 = k.hent();
+  const andel = (n) => `${((n - aar0) / (maks - aar0 + 1)) * 100}%`;
+  const bjaelke = el("div", { class: "tl-bjaelke tl-bjaelke--visning", style: `--farve: var(--kilde-bolig)`, "aria-hidden": "true" });
+  const greb = el("div", { class: "tl-greb", style: "--farve: var(--kilde-bolig)", role: "slider", tabindex: "0", "data-salg": id,
+    "aria-label": k.label, "aria-valuemin": k.min, "aria-valuemax": k.maks });
+  const spor = el("div", { class: "tl-spor" }, bjaelke, greb);
+  const vaerdi = el("output", { class: "tl-trin__vaerdi" });
+  const knap = (retning) => el("button", { type: "button", class: "tl-trinknap", "data-salg": `${id}:${retning}`,
+    "aria-label": retning < 0 ? "Sælg 1 år tidligere" : "Sælg 1 år senere", tekst: retning < 0 ? "‹" : "›" });
+  const [ned, op] = [knap(-1), knap(1)];
+  const vis = () => {
+    const n = k.hent();
+    bjaelke.style.left = andel(min);
+    bjaelke.style.width = `calc(${andel(n + 1)} - ${andel(min)})`;
+    greb.style.left = `clamp(0px, calc(${andel(n + 1)} - ${PUNKT_PX / 2}px), calc(100% - ${PUNKT_PX}px))`;
+    greb.setAttribute("aria-valuenow", n);
+    greb.setAttribute("aria-valuetext", k.tekst(n));
+    vaerdi.textContent = k.tekst(n);
+    ned.disabled = n <= k.min;
+    op.disabled = n >= k.maks;
+  };
+  const saet = (ny, regn) => {
+    const n = Math.min(k.maks, Math.max(k.min, Math.round(ny)));
+    if (n === k.hent()) return;
+    k.saet(n);
+    vis();
+    if (regn) genberegn(id);
+  };
+  forbindKontrol(greb, null, k, { saet, prAar: () => spor.getBoundingClientRect().width / (maks - aar0 + 1), klik: () => {}, regn: () => genberegn(id) });
+  ned.addEventListener("click", () => saet(k.hent() - 1, true));
+  op.addEventListener("click", () => saet(k.hent() + 1, true));
+  vis();
+  return el("div", { class: "bolig-salg", "data-bolig": id, "data-salgsaar": n0 },
+    el("div", { class: "tl-hoved" }, el("strong", { tekst: "Salg" }),
+      el("span", { class: "tl-periode", tekst: "Træk enden af bjælken, eller brug knapperne." })),
+    spor,
+    el("div", { class: "tl-trin" }, el("div", { class: "tl-trin__gruppe" }, el("span", { class: "tl-trin__navn", tekst: k.navn }), ned, vaerdi, op)));
 }
 
 /* 014g: kursen for en bolig i udlandet. Alle beløb står i kroner. */
@@ -1725,6 +1832,17 @@ function synkroniserFormular() {
   $("#stop-alder").value = s.person.loen?.stop_alder ?? "";
   if (pp) $("#p-stop-alder").value = pp.loen?.stop_alder ?? "";
   tegnOrdninger();
+  // 014c: salgsåret (og købsåret for en bolig, der købes bagefter) kan ændres i "Dine boliger".
+  let nyeAar = false;
+  for (const g of tilstand.boliger) {
+    const a = s.boliger?.find((x) => x.id === g.id);
+    if (!a) continue;
+    for (const navn of ["salgsaar", "koebsaar"]) {
+      const v = a[navn] == null ? "" : String(a[navn]);
+      if ((g[navn] ?? "") !== v && !(navn === "koebsaar" && !g.koebsaar)) { g[navn] = v; nyeAar = true; }
+    }
+  }
+  if (nyeAar) tegnBoliger();
 }
 
 /* ── Forklaringer i tre niveauer (feature 020) ────────────────────────── */
@@ -2420,7 +2538,10 @@ function vaelgRaekke(id) {
 
 const TASTER = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -5, PageUp: 5 };
 
-function forbindKontrol(kontrol, r, k) {
+// Tastatur og træk for en kontrol (006). Boligens salgsår (014c) bruger samme mønster med sin egen akse.
+function forbindKontrol(kontrol, r, k, {
+  saet = (ny, regn) => saetVaerdi(r, k, ny, regn), prAar = () => tilstand.prAar,
+  klik = () => vaelgRaekke(r.id), regn = () => genberegn(r.id) } = {}) {
   kontrol.addEventListener("keydown", (e) => {
     let ny;
     if (e.key in TASTER) ny = k.hent() + TASTER[e.key];
@@ -2428,7 +2549,7 @@ function forbindKontrol(kontrol, r, k) {
     else if (e.key === "End") ny = k.maks;
     else return;
     e.preventDefault();
-    saetVaerdi(r, k, ny, true);
+    saet(ny, true);
   });
   kontrol.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
@@ -2442,15 +2563,15 @@ function forbindKontrol(kontrol, r, k) {
       if (!traekker && Math.abs(dx) < 4) return;  // under 4 px er et klik
       traekker = true;
       kontrol.classList.add("tl-aktiv");
-      saetVaerdi(r, k, v0 + Math.round(dx / tilstand.prAar), false);
+      saet(v0 + Math.round(dx / prAar()), false);
     };
     const slip = () => {
       kontrol.removeEventListener("pointermove", flyt);
       kontrol.removeEventListener("pointerup", slip);
       kontrol.removeEventListener("pointercancel", slip);
       kontrol.classList.remove("tl-aktiv");
-      if (!traekker) vaelgRaekke(r.id);
-      else if (k.hent() !== v0) genberegn(r.id);
+      if (!traekker) klik();
+      else if (k.hent() !== v0) regn();
     };
     kontrol.addEventListener("pointermove", flyt);
     kontrol.addEventListener("pointerup", slip);
