@@ -13,11 +13,11 @@ Test først (Princip IV). Plan: [plan-014e.md](plan-014e.md).
 
 - [x] T203 `boligpris.py`: kategori, område med fald tilbage, real serie, niveauer og tragt. Test mod
   en uafhængig beregning.
-- [ ] T204 `Antagelser.boligpris` og `boligpris_vindue`; `BoligAar.vaerdi_lav/hoej`; prisudviklingen
+- [x] T204 `Antagelser.boligpris` og `boligpris_vindue`; `BoligAar.vaerdi_lav/hoej`; prisudviklingen
   pr. bolig i resultatet.
-- [ ] T205 `_med_boliger`: værdi og vurderinger med historik; markeringer. Golden cases: inflation
+- [x] T205 `_med_boliger`: værdi og vurderinger med historik; markeringer. Golden cases: inflation
   uændret, historik for Aarhus, hovedtal uændret.
-- [ ] T206 Advarslerne `BOLIGPRIS_HISTORIK` og `BOLIGPRIS_FAA_HANDLER`.
+- [x] T206 Advarslerne `BOLIGPRIS_HISTORIK` og `BOLIGPRIS_FAA_HANDLER`.
 
 ## Trin 2: app, forklaring og brugerflade
 

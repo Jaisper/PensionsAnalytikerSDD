@@ -5,6 +5,7 @@ import math
 from datetime import date
 
 from . import register
+from .boligpris import VINDUER as BOLIGPRIS_VINDUER  # 014e
 from .jaevn import FORBRUG_MAKS, FORBRUG_MIN
 from .laan import LAANETYPER
 from .model import Antagelser, Pensionsprofil, UgyldigtInput, stopalder
@@ -197,6 +198,10 @@ def valider(profil: Pensionsprofil, antagelser: Antagelser, satsaar: int, beregn
     for navn in ("afkast_efter_pal", "inflation", "loenvaekst"):
         if getattr(antagelser, navn) <= -1:
             raise UgyldigtInput(f"antagelser.{navn}", "Satsen skal være større end -100 %")
+    if antagelser.boligpris not in ("inflation", "historisk"):  # 014e
+        raise UgyldigtInput("antagelser.boligpris", "Vælg inflation eller historisk prisudvikling")
+    if antagelser.boligpris_vindue not in BOLIGPRIS_VINDUER:
+        raise UgyldigtInput("antagelser.boligpris_vindue", "Vælg hele perioden, de seneste 20 eller 10 år")
     if not 0 <= antagelser.depot_urealiseret_andel <= 1:
         raise UgyldigtInput("antagelser.depot_urealiseret_andel", "Andelen skal være mellem 0 og 100 %")
     if not set(antagelser.traekraekkefoelge) <= set(AKTIVTYPER) or \
