@@ -50,6 +50,20 @@ class Kommuneregister:
     grundskyld: dict[str, float]  # promille som brøk (feature 014a)
 
 
+@dataclass(frozen=True)
+class Boligpriser:
+    """Boligpriser og geografi fra Danmarks Statistik (feature 014e, `boligpriser.toml`)."""
+    omraader: dict[str, str]                                 # kode → navn
+    kategorier: dict[str, str]                               # EJ56-kategori → navn
+    region: dict[str, str]                                   # landsdel → region
+    landsdel: dict[str, str]                                 # kommunenøgle → landsdel
+    pris8: dict[int, float]                                  # år → forbrugerprisindeks (årsgennemsnit)
+    ej56: dict[str, dict[str, list[tuple[str, float]]]]      # kategori → område → [(kvartal, indeks)]
+    hentet: str
+    status: str
+    kilder: dict[str, str]
+
+
 def normaliser_kommune(navn: str) -> str:
     return (navn.strip().lower()
             .replace("æ", "ae").replace("ø", "o").replace("å", "a")
@@ -112,6 +126,19 @@ def kommuneregister(aar: int) -> Kommuneregister:
     return Kommuneregister(
         satser=dict(data["satser"]), kirkeskat=dict(data["kirkeskat"]), navne=dict(data["navne"]), aliaser=dict(data.get("aliaser", {})),
         kilde=data["kilde"], status=data["status"], grundskyld=dict(data["grundskyld"]),
+    )
+
+
+@lru_cache(maxsize=None)
+def boligpriser() -> Boligpriser:
+    data = _laes("boligpriser.toml")
+    return Boligpriser(
+        omraader=dict(data["omraader"]), kategorier=dict(data["kategorier"]), region=dict(data["region"]),
+        landsdel=dict(data["landsdel"]), pris8={int(a): float(v) for a, v in data["pris8"]},
+        ej56={kat: {omr: [(t, float(v)) for t, v in serie] for omr, serie in pr.items()}
+              for kat, pr in data["ej56"].items()},
+        hentet=data["hentet"], status=data["status"],
+        kilder={"ej56": data["kilde_ej56"], "pris8": data["kilde_pris8"], "geografi": data["kilde_geografi"]},
     )
 
 

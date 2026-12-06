@@ -4,10 +4,10 @@ Test først (Princip IV). Plan: [plan-014e.md](plan-014e.md).
 
 ## Trin 0: data
 
-- [ ] T201 `scripts/hent_boligpriser.py`: hent EJ56 (indeks, alle områder og kategorier), PRIS8 og
+- [x] T201 `scripts/hent_boligpriser.py`: hent EJ56 (indeks, alle områder og kategorier), PRIS8 og
   nomenklaturen fra Danmarks Statistik; skriv `register/boligpriser.toml` og tabellerne `[landsdel]`
-  og `[landsdel_region]` i `kommuner_2026.toml` med kilde, tabel-id og hentedato.
-- [ ] T202 Registret: `boligpriser()` og `landsdel()` med sporing. Test i `tests/register/` (SC-005).
+  og `[region]` i samme fil (ikke i `kommuner_2026.toml`: samme kilde, og så skal den ikke kopieres pr. satsår), med kilde, tabel-id og hentedato.
+- [x] T202 Registret: `boligpriser()` og `landsdel()` med sporing. Test i `tests/register/` (SC-005).
 
 ## Trin 1: kernen
 

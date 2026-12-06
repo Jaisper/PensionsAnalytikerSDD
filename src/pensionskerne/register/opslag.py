@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import Any
 
 from ..model import UverificeretRegel
-from . import kommuneregister, kommune_noegle, post
+from . import Boligpriser, boligpriser, kommuneregister, kommune_noegle, post
 
 
 class Regelopslag:
@@ -78,6 +78,20 @@ class Regelopslag:
         reg, noegle = self._kommune(navn)
         self._registrer(f"grundskyld.{noegle}", reg.status, reg.kilde)
         return reg.grundskyld[noegle]
+
+    def boligpriser(self) -> Boligpriser:
+        """EJ56 og PRIS8 fra Danmarks Statistik (feature 014e)."""
+        b = boligpriser()
+        self._registrer("boligpriser.ej56", b.status, b.kilder["ej56"])
+        self._registrer("boligpriser.pris8", b.status, b.kilder["pris8"])
+        return b
+
+    def landsdel(self, kommune: str) -> str:
+        """Kommunens landsdel efter DST's nomenklatur (feature 014e)."""
+        b = boligpriser()
+        _, noegle = self._kommune(kommune)
+        self._registrer("boligpriser.geografi", b.status, b.kilder["geografi"])
+        return b.landsdel[noegle]
 
     def _kommune(self, navn: str):
         reg = kommuneregister(self.satsaar)
