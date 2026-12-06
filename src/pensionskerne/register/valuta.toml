@@ -1,0 +1,15 @@
+# Danmarks Nationalbanks officielle valutakurser (feature 014g, FR-012). Skrevet af
+# scripts/hent_valutakurser.py; ret ikke i hånden.
+hentet = "2026-12-06"
+dato = "2026-12-04"
+status = "verificeret"
+kilde = "Danmarks Nationalbank, officielle valutakurser (https://www.nationalbanken.dk/api/currencyratesxml?lang=da)"
+
+# kr. pr. 100 enheder
+[pr_100]
+EUR = 747.31  # Euro
+SEK = 66.51  # Svenske kroner
+NOK = 69.53  # Norske kroner
+GBP = 895.92  # Britiske pund
+USD = 691.89  # Amerikanske dollar
+CHF = 810.27  # Schweiziske franc

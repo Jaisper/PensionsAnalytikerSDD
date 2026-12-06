@@ -4,9 +4,9 @@ Test først (Princip IV). Plan: [plan-014g.md](plan-014g.md).
 
 ## Trin 0: data
 
-- [ ] T301 `scripts/hent_valutakurser.py` og `register/valuta.toml` (Nationalbanken, kr. pr. 100,
+- [x] T301 `scripts/hent_valutakurser.py` og `register/valuta.toml` (Nationalbanken, kr. pr. 100,
   dato og hentedato). Opslag `valutakurs()` med sporing. Test i `tests/register/`.
-- [ ] T302 Fastighetsavgiftens sats og takbelopp i `register/2026.toml` med kilde.
+- [x] T302 Fastighetsavgiftens sats og takbelopp i `register/2026.toml` med kilde.
 
 ## Trin 1: kernen
 
