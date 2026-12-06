@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import Any
 
 from ..model import UverificeretRegel
-from . import Boligpriser, boligpriser, kommuneregister, kommune_noegle, post
+from . import Boligpriser, boligpriser, kommuneregister, kommune_noegle, post, valutakurser
 
 
 class Regelopslag:
@@ -85,6 +85,15 @@ class Regelopslag:
         self._registrer("boligpriser.ej56", b.status, b.kilder["ej56"])
         self._registrer("boligpriser.pris8", b.status, b.kilder["pris8"])
         return b
+
+    def valutakurs(self, valuta: str) -> float:
+        """Kroner pr. enhed af valutaen efter Nationalbankens kurs (feature 014g). Kroner er 1."""
+        if valuta == "DKK":
+            return 1.0
+        v = valutakurser()
+        kurs = v.kurser[valuta]
+        self._registrer("valuta.kurser", v.status, f"{v.kilde}, kurs {v.dato}")
+        return kurs
 
     def landsdel(self, kommune: str) -> str:
         """Kommunens landsdel efter DST's nomenklatur (feature 014e)."""

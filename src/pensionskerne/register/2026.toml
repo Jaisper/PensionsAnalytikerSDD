@@ -740,6 +740,20 @@ status = "verificeret"
 reguleres = true
 
 [[post]]
+id = "ejendom.se.fastighetsavgift.sats"
+vaerdi = 0.0075
+enhed = "brok"
+kilde = "Sverige, lag (2007:1398) om kommunal fastighetsavgift: 0,75 % af taxeringsvärdet for småhus, også fritidshus; Skatteverket, \"Fastighetsavgift och fastighetsskatt\" (læst 2026-12-06). Modregnes i dansk ejendomsværdiskat efter ESL § 27 (research-014g R302–R303)"
+status = "verificeret"
+
+[[post]]
+id = "ejendom.se.fastighetsavgift.takbelopp"
+vaerdi = 10425
+enhed = "sek_aar"
+kilde = "Sverige, lag (2007:1398) om kommunal fastighetsavgift: højst 10.425 SEK pr. bostadsbyggnad for inkomståret 2026, reguleret årligt med inkomstbasbeloppet; Skatteverket (læst 2026-12-06). Frem i tiden følger beløbet inflationen (forenkling udland_foelger_inflation)"
+status = "verificeret"
+
+[[post]]
 id = "ejendom.nedslag_1998.sats"
 vaerdi = 0.001
 enhed = "brok"
