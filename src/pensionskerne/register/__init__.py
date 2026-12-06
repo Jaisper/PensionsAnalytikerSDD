@@ -14,7 +14,7 @@ from typing import Any
 from ..model import UgyldigtInput
 
 STATUSSER = ("verificeret", "sekundaer", "uverificeret")
-ENHEDER = ("brok", "kr_aar", "aar", "antal", "dato", "tabel")
+ENHEDER = ("brok", "kr_aar", "sek_aar", "aar", "antal", "dato", "tabel")  # sek_aar: svenske kroner (014g)
 
 
 @dataclass(frozen=True)
@@ -140,6 +140,23 @@ def boligpriser() -> Boligpriser:
         hentet=data["hentet"], status=data["status"],
         kilder={"ej56": data["kilde_ej56"], "pris8": data["kilde_pris8"], "geografi": data["kilde_geografi"]},
     )
+
+
+@dataclass(frozen=True)
+class Valutakurser:
+    """Nationalbankens officielle kurser i kroner pr. enhed (feature 014g, FR-012)."""
+    kurser: dict[str, float]
+    dato: str
+    hentet: str
+    status: str
+    kilde: str
+
+
+@lru_cache(maxsize=None)
+def valutakurser() -> Valutakurser:
+    data = _laes("valuta.toml")
+    return Valutakurser(kurser={v: float(k) / 100 for v, k in data["pr_100"].items()}, dato=data["dato"],
+                        hentet=data["hentet"], status=data["status"], kilde=data["kilde"])
 
 
 def kommuner(aar: int) -> dict[str, float]:

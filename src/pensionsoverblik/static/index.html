@@ -349,7 +349,7 @@
                stadig er trin 5; rækkefølgen står i TRIN_ORDEN i app.js. -->
           <fieldset class="trin" data-trin="6" hidden>
             <legend><h2 tabindex="-1">Dine boliger</h2></legend>
-            <p class="hjaelp">Ejer du din bolig eller et sommerhus, regner vi boligskatten og lånene med: ejendomsværdiskat, grundskyld, rente, bidrag og afdrag. Tallene står på din forskudsopgørelse, på vurderingsportalen.dk og hos dit realkreditinstitut. Andelsbolig og lejebolig kommer senere.</p>
+            <p class="hjaelp">Ejer du din bolig eller et sommerhus, regner vi boligskatten og lånene med: ejendomsværdiskat, grundskyld, rente, bidrag og afdrag. Tallene står på din forskudsopgørelse, på vurderingsportalen.dk og hos dit realkreditinstitut. Har du en bolig i Sverige eller et andet land, så vælg landet ved "Tilføj bolig". Andelsbolig og lejebolig kommer senere.</p>
             <p class="hjaelp"><strong>Trinnet er valgfrit.</strong> Har du ingen ejerbolig, eller vil du regne uden din bolig, så tryk "Næste". Så regner vi din pension uden bolig, og du kan tilføje den senere under "Dine oplysninger".</p>
             <div id="boliger" class="ordninger"></div>
             <div class="tilfoej">
@@ -360,6 +360,12 @@
                   <option value="raekkehus">Rækkehus</option>
                   <option value="ejerlejlighed">Ejerlejlighed</option>
                   <option value="sommerhus">Sommerhus/fritidshus</option>
+                </select>
+                <!-- 014g: landet vælges i samme række som typen -->
+                <select id="ny-bolig-land" aria-label="Land">
+                  <option value="DK">Danmark</option>
+                  <option value="SE">Sverige</option>
+                  <option value="andet">Andet land</option>
                 </select>
                 <button type="button" class="knap knap--sekundaer" id="tilfoej-bolig">+ Tilføj</button>
               </div>
@@ -572,7 +578,7 @@
                   <option value="10">De seneste 10 år</option>
                 </select>
               </div>
-              <p class="felt__hjaelp" id="boligpris-hjaelp">Med prisudviklingen i dit område viser vi et lavt, et forventet og et højt bud på værdien. Boligskatten følger det forventede. Det faste beløb ændrer sig ikke.</p>
+              <p class="felt__hjaelp" id="boligpris-hjaelp">Med prisudviklingen i dit område viser vi et lavt, et forventet og et højt bud på værdien. Boligskatten følger det forventede. Det faste beløb ændrer sig ikke. Boliger i udlandet følger altid inflationen.</p>
             </div>
             <div class="bolig-grafer">
               <figure class="graf-ramme graf-ramme--bolig"><canvas id="boligudgift-graf" role="img" aria-label="Diagram over din boligudgift pr. måned pr. alder: boligskat, rente og bidrag og afdrag. Tallene findes også i tabellen ved hver bolig."></canvas></figure>

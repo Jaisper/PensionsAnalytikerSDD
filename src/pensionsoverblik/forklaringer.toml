@@ -44,6 +44,7 @@ inventar = [
   "Boligskatter: ejendomsværdiskat, grundskyld, nedslag, skatterabat og indefrysning",
   "Lån i boligen: ydelse, rente, bidrag, afdrag og fradrag",
   "Boligens værdi og prisudvikling: inflation eller historisk for området, lav, forventet og høj",
+  "Boliger i udlandet: dansk ejendomsværdiskat, skat i udlandet, modregning og valuta",
 ]
 
 [[emne]]
@@ -668,3 +669,13 @@ advarsler = ["BOLIGPRIS_HISTORIK", "BOLIGPRIS_FAA_HANDLER"]
 niveau1 = "Vi regner som udgangspunkt med, at din bolig stiger lige så meget som priserne i øvrigt. Så er den lige meget værd i dagens kroner. Du kan i stedet vælge, at den følger, hvordan boligpriserne har udviklet sig i dit område. Så viser vi et lavt, et forventet og et højt bud. Værdien ændrer ikke det faste beløb. Men boligskatten følger med."
 niveau2 = "Med historikken bruger vi Danmarks Statistiks prisindeks for din landsdel og boligtype, så langt tilbage det går, trukket for inflation. Vi regner kun med halvdelen af stigningen, fordi priserne steg ekstra meget i de år, hvor renten faldt kraftigt. Det lave og det høje bud bygger på, hvor meget priserne har svinget fra år til år. Jo længere frem, jo mere jævner årene sig ud. Er der for få handler i din landsdel, bruger vi regionen eller hele landet og siger det."
 niveau3 = "Real serie = EJ56-årsgennemsnit over hele år / PRIS8. Forventet real vækst = ½ · ((s_til / s_fra)^(1 / (til − fra)) − 1) i vinduet (hele serien fra 1992, de seneste 20 eller 10 år). Lav og høj t år frem = (1 + forventet ∓ z · σ / √t)^t med z for 10. og 90. percentil i normalfordelingen, hvor σ er standardafvigelsen af de årlige reale ændringer i vinduet: 10. og 90. percentil for et gennemsnit over t uafhængige år (forenkling). Dækker landsdelen ikke vinduet for boligtypen, bruges regionen og ellers hele landet. Vurderingerne til ejendomsværdiskat og grundskyld følger det forventede forløb (modelvalg). Friværdien tæller ikke som likvid formue (lov om social pension § 72 d)."
+
+[[emne]]
+id = "udland"
+titel = "Boliger i udlandet"
+inventar = ["Boliger i udlandet: dansk ejendomsværdiskat, skat i udlandet, modregning og valuta"]
+registerposter = ["ejendom.se.*"]
+advarsler = ["UDLAND_GRUNDLAG", "UDLAND_DBO"]
+niveau1 = "Bor du i Danmark, betaler du dansk skat af din bolig i udlandet. Du betaler også skat til landet, hvor boligen ligger. Den skat trækker vi fra den danske. Så du betaler ikke dobbelt. Der er ingen grundskyld i Danmark af en bolig i udlandet. Alle beløb viser vi i danske kroner."
+niveau2 = "Den danske skat regner vi af det grundlag, der står på din forskudsopgørelse. For en bolig i Sverige regner vi selv den svenske fastighetsavgift ud af taxeringsvärdet, med det loft der gælder i Sverige. For andre lande skriver du selv den årlige skat. Vi trækker den fra den danske skat, men højst så den danske skat bliver nul. Beløb i fremmed valuta regner vi om med Nationalbankens kurs, og kursen står fast. Boligens værdi følger inflationen."
+niveau3 = "Ejendomsskatteloven § 3, stk. 2: ejendomsværdiskat af ejerboliger og fritidsboliger i udlandet for personer med fuld skattepligt. § 14: grundlaget er 80 pct. af en sammenlignelig udenlandsk vurdering, ellers handelsværdien (indekseret købspris, eller 80 pct. af en dokumenteret eller skønnet værdi). Satser og nedslag efter §§ 22–25 som i Danmark. § 27: skat betalt til den fremmede stat og beregnet af ejendommens værdi fradrages i ejendomsværdiskatten for samme ejendom, højst skatten; grundskatter og afgifter ved overdragelse og belåning er ikke omfattet. Sverige: kommunal fastighetsavgift efter lag (2007:1398), en fast procent af taxeringsvärdet med et loft pr. bostadsbyggnad. Kursen er Danmarks Nationalbanks officielle kurs på hentedatoen (forenkling)."

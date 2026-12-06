@@ -153,6 +153,19 @@ hentedato og tabel-id (Princip II). Ingen kald med borgerens data under kørsel 
 - Q: Standardvindue, når borgeren vælger "Som historisk for dit område"? → A: **Hele serien fra
   1992.** 20 og 10 år kan vælges. (produktejer 2026-12-06, som foreslået)
 
+### Session 2026-12-06 (014g)
+
+- Q: Hvordan findes grundlaget for dansk ejendomsværdiskat af en udenlandsk bolig? → A: **Borgeren
+  taster beregningsgrundlaget fra forskudsopgørelsen i kroner** (ESL § 14; research-014g R301).
+- Q: Svensk fastighetsavgift? → A: **Kernen regner den: 0,75 % af taxeringsvärdet, højst
+  takbeloppet, i SEK omregnet med registrets kurs.**
+- Q: Prisudvikling uden for Danmark? → A: **Inflation for alle lande.** SCB for Sverige kan komme
+  senere.
+- Q: Fritagelse efter en dobbeltbeskatningsoverenskomst (fx Frankrig før 29.11.2007)? → A: **Et
+  afkrydsningsfelt.**
+- Afgrænsning: Bostadsrätt venter til 014h. Skov og landbrug og ubebygget grund er ikke med i 014g.
+  (produktejer 2026-12-06, alle som foreslået)
+
 ## Boligværdi og prisudvikling (014e)
 
 Metoden skal være deterministisk, forklarlig og må ikke love, at historien gentager sig.
