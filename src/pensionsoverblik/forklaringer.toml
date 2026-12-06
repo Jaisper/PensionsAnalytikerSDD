@@ -47,6 +47,7 @@ inventar = [
   "Boliger i udlandet: dansk ejendomsværdiskat, skat i udlandet, modregning og valuta",
   "Salg og flytning: provenu, købsomkostninger, leje og ældrecheck",
   "Lejebolig og boligydelse: husleje, areal, husstandsindkomst og formuetillæg",
+  "Lån i friværdien: tillægslån, nedsparingslån, belåningsgrænser og arven",
 ]
 
 [[emne]]
@@ -702,3 +703,13 @@ advarsler = ["BOLIGYDELSE_FORBEHOLD"]
 niveau1 = "Lejer du din bolig, kan du som folkepensionist få boligydelse. Det er et tilskud til huslejen. Du betaler ikke skat af den. Jo mere I tjener, og jo større formue I har, jo mindre får I."
 niveau2 = "Vi regner boligydelsen hvert år ud fra huslejen, boligens størrelse, jeres samlede indkomst og jeres formue. Er boligen større end nødvendigt, tæller kun en del af huslejen med. Ydelsen er tre fjerdedele af huslejen plus et tillæg, minus en del af indkomsten over en grænse. I skal altid selv betale en del af huslejen, og der er et loft over ydelsen. Ydelsen er med i dit faste beløb. Derfor ser vi også på den, når vi finder den bedste plan."
 niveau3 = "Lov om individuel boligstøtte (LBK nr. 995 af 01/07/2025): boligydelse til folkepensionister, der lejer (§§ 1, 2 og 4), som tilskud (§ 30). Boligudgiften medregnes for 65 m² for én og 20 m² for hver ekstra person (§ 12, stk. 2) og højst op til loftet (§ 14). Ydelse = tre fjerdedele af boligudgiften + tillæg − en procentdel af husstandsindkomsten over indkomstgrænsen (§ 21, stk. 1), dog højst boligudgiften minus en egenbetaling, som er en procentdel af indkomsten og mindst et fast beløb (stk. 2), højst loftet (§ 23), deleligt med 12 (§ 24), og under minimum udbetales intet (§ 33). Husstandsindkomsten er personlig indkomst, positiv kapitalindkomst og aktieindkomst for jer begge, uden ældrecheck og mediecheck (§ 8, stk. 1), plus et formuetillæg af formuen over to grænser (§ 8 a). Ydelsen er skattefri (ligningsloven § 7 F). Huslejen er uden varme, vand og el, og formuen er jeres likvide formue (forenklinger). Boligsikring før folkepensionen og boligydelse som lån til ejere (§ 31) er ikke regnet med."
+
+[[emne]]
+id = "frivaerdi"
+titel = "Lån i friværdien"
+inventar = ["Lån i friværdien: tillægslån, nedsparingslån, belåningsgrænser og arven"]
+registerposter = ["bolig.belaaning.*"]
+advarsler = ["FRIVAERDI_FORBEHOLD"]
+niveau1 = "Du kan låne i dit hus og bruge pengene som pension. Med et tillægslån får du pengene på én gang. Så betaler du af. Med et nedsparingslån får du et beløb hvert år. Du betaler ikke af. Renten lægges oven i gælden. Gælden betales, når huset sælges. Så er der mindre til arven."
+niveau2 = "Pengene fra lånet sætter vi ind på din opsparing i de år, du får dem. Du vælger, om de skal bruges i dit faste beløb eller stå urørt. Vi trækker tinglysningsafgiften fra. Renterne giver fradrag i skatten, også på et nedsparingslån, hvor de lægges til gælden. Gælden må ikke blive for stor i forhold til boligens værdi. Grænsen er lavere for et nedsparingslån, fordi gælden vokser med renterne."
+niveau3 = "Tillægslån: et realkreditlån eller banklån optaget i et valgt år, regnet som lånene i 014b; al gæld i boligen højst realkreditgrænsen for helårs- og fritidsboliger (lov om realkreditlån og realkreditobligationer § 5 og bekendtgørelsen om lånegrænser). Nedsparingslån: et fast beløb primo året i et antal år; renter og bidrag af gælden tilskrives årligt; gælden højst institutternes grænse for nedsparing, også med renterne, til planens slutning eller salget. Tilskrevne renter giver fradrag i tilskrivningsåret (ligningslovens § 5, stk. 1; Skatterådet). Pantafgift efter tinglysningsafgiftslovens § 5. Pengene er likvid formue på opsparingen. Ved salg indfries gælden (014c). Gebyrer og kursskæring er ikke med (forenkling)."
