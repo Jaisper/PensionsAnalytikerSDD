@@ -230,13 +230,21 @@ def _laan(liste: list, bolig_felt: str) -> tuple[Laan, ...]:
     for i, l in enumerate(liste):
         id = str(l.get("id") or f"laan{i + 1}")
         felt = f"{bolig_felt}.laan[{id}]"
+        type_ = str(l.get("type") or "fast")
+        ned = type_ == "nedsparing"  # 014d: uden gæld og løbetid; beløb pr. år og antal år
         laan.append(Laan(
-            id=id, type=str(l.get("type") or "fast"),
-            restgaeld=_tal(_kraev(l, "restgaeld", f"{felt}.restgaeld"), f"{felt}.restgaeld"),
+            id=id, type=type_,
+            restgaeld=0.0 if ned else _tal(_kraev(l, "restgaeld", f"{felt}.restgaeld"), f"{felt}.restgaeld"),
             rente=_tal(_kraev(l, "rente_pct", f"{felt}.rente"), f"{felt}.rente") / 100,
             bidragssats=_tal(l.get("bidrag_pct"), f"{felt}.bidragssats") / 100,
-            restloebetid_aar=_heltal(_kraev(l, "restloebetid_aar", f"{felt}.restloebetid_aar"), f"{felt}.restloebetid_aar"),
+            restloebetid_aar=1 if ned else
+            _heltal(_kraev(l, "restloebetid_aar", f"{felt}.restloebetid_aar"), f"{felt}.restloebetid_aar"),
             afdragsfri_til_aar=_heltal(l.get("afdragsfri_til_aar"), f"{felt}.afdragsfri_til_aar"),
+            # 014d: lån i friværdien
+            optaget_aar=_heltal(l.get("optaget_aar"), f"{felt}.optaget_aar"),
+            provenu_i_plan=bool(l.get("provenu_i_plan", True)),
+            udbetaling_aar=_tal(l.get("udbetaling_aar"), f"{felt}.udbetaling_aar", None),
+            udbetaling_antal_aar=_heltal(l.get("udbetaling_antal_aar"), f"{felt}.udbetaling_antal_aar"),
         ))
     return tuple(laan)
 

@@ -28,7 +28,8 @@ const BOLIGLANDE = { DK: "Danmark", SE: "Sverige", andet: "Andet land" };  // 01
 const UDLANDSVALUTAER = { EUR: "Euro (EUR)", NOK: "Norske kroner (NOK)", GBP: "Britiske pund (GBP)", USD: "Amerikanske dollar (USD)",
   CHF: "Schweiziske franc (CHF)", SEK: "Svenske kroner (SEK)" };
 /* Feature 014b: lån i boligen. Realkreditlån betales i fire terminer, banklån i tolv (kernens laan.py). */
-const LAANETYPER = { fast: "Realkreditlån, fast rente", variabel: "Realkreditlån, variabel rente", bank: "Banklån" };
+const LAANETYPER = { fast: "Realkreditlån, fast rente", variabel: "Realkreditlån, variabel rente", bank: "Banklån",
+  tillaeg: "Tillægslån (nyt lån i friværdien)", nedsparing: "Nedsparingslån" };  // 014d
 
 const OPRETTET = {
   ved_ikke: { tekst: "Ved ikke", dato: "" },
@@ -267,9 +268,14 @@ function validerTrin(n) {
         continue;
       }
       if (beloeb(b.ejendomsvaerdi) === null) { visFejl(`boliger[${b.id}].ejendomsvaerdi`, "Skriv ejendomsværdien."); return false; }
-      for (const l of b.laan ?? []) {  // 014b
-        for (const [navn, kerne, tekst] of [["restgaeld", "restgaeld", "Skriv restgælden."], ["rente_pct", "rente", "Skriv renten."],
-          ["restloebetid_aar", "restloebetid_aar", "Skriv restløbetiden."]]) {
+      for (const l of b.laan ?? []) {  // 014b; 014d: tillægs- og nedsparingslån har deres egne felter
+        const krav = l.type === "nedsparing"
+          ? [["optaget_aar", "optaget_aar", "Skriv året for den første udbetaling."], ["udbetaling_aar", "udbetaling_aar", "Skriv beløbet om året."],
+            ["udbetaling_antal_aar", "udbetaling_antal_aar", "Skriv antal år."], ["rente_pct", "rente", "Skriv renten."]]
+          : [["restgaeld", "restgaeld", l.type === "tillaeg" ? "Skriv beløbet, du vil låne." : "Skriv restgælden."],
+            ...(l.type === "tillaeg" ? [["optaget_aar", "optaget_aar", "Skriv året, du låner."]] : []),
+            ["rente_pct", "rente", "Skriv renten."], ["restloebetid_aar", "restloebetid_aar", l.type === "tillaeg" ? "Skriv løbetiden." : "Skriv restløbetiden."]];
+        for (const [navn, kerne, tekst] of krav) {
           if (beloeb(l[navn]) === null) { visFejl(`boliger[${b.id}].laan[${l.id}].${kerne}`, tekst); return false; }
         }
       }
@@ -546,16 +552,46 @@ function laanFelter(b) {
     };
     const tal = (navn, cls = "beloeb") => el("input", { inputmode: "numeric", class: cls, value: l[navn] ?? "" });
     const type = el("select", {}, ...Object.entries(LAANETYPER).map(([k, t]) => el("option", { value: k, selected: l.type === k, tekst: t })));
+    type.addEventListener("change", () => { l.type = type.value; tegnIgen(`#${b.id}-${l.id}-type`); });  // 014d: felterne afhænger af typen
+    const iPlan = el("input", { type: "checkbox", checked: l.provenu_i_plan !== false });
+    iPlan.addEventListener("change", () => { l.provenu_i_plan = iPlan.checked; });
+    const planFelt = () => {
+      const id = `${b.id}-${l.id}-provenu_i_plan`;
+      iPlan.id = id;
+      iPlan.setAttribute("aria-describedby", `${id}-hjaelp`);
+      return el("div", { class: "felt felt--afkrydsning", "data-felt": `boliger[${b.id}].laan[${l.id}].provenu_i_plan` },
+        el("label", { class: "valg" }, iPlan, " Brug pengene i mit faste beløb"),
+        el("p", { class: "felt__hjaelp", id: `${id}-hjaelp`, tekst: "Ellers står de urørt på din opsparing. Tinglysningsafgiften er trukket fra." }));
+    };
     const fjern = el("button", { type: "button", class: "knap knap--tekst", tekst: "Fjern lån", "aria-label": `Fjern lån ${i + 1} i ${boligtitel(b).toLowerCase()}` });
     fjern.addEventListener("click", () => { b.laan.splice(i, 1); tegnIgen(`#${b.id}-tilfoej-laan`); });
     // Rækker med felter, der hører sammen: type; restgæld og løbetid; rente og bidrag; afdragsfrihed.
     const raekke = (...f) => el("div", { class: "laan-kort__raekke" }, ...f);
-    return el("fieldset", { class: "laan-kort" }, el("legend", { tekst: `Lån ${i + 1}` }),
+    const renteRaekke = raekke(felt("rente_pct", "Rente (%)", "Den pålydende rente. Ved variabel rente regner vi med den nuværende hele vejen.", tal("rente_pct", "alder"), "rente"),
+      felt("bidrag_pct", "Bidrag (%)", "Bidragssatsen om året. 0 for banklån.", tal("bidrag_pct", "alder"), "bidragssats"));
+    const legend = el("legend", { tekst: `Lån ${i + 1}` });
+    if (l.type === "nedsparing") {  // 014d: udbetalinger om året; renterne lægges til gælden
+      return el("fieldset", { class: "laan-kort" }, legend,
+        raekke(felt("type", "Type", "Banken udbetaler et beløb om året. Du betaler intet undervejs. Renterne lægges til gælden, som betales ved salg.", type)),
+        raekke(felt("udbetaling_aar", "Udbetaling om året (kr.)", "I dagens kroner. Gælden med renter må højst blive 60 % af boligens værdi.", tal("udbetaling_aar")),
+          felt("udbetaling_antal_aar", "Antal år", "Så mange år får du udbetalinger.", tal("udbetaling_antal_aar", "alder"))),
+        raekke(felt("optaget_aar", "Første udbetaling i år", "Fx 2030.", tal("optaget_aar", "alder"))),
+        renteRaekke, planFelt(), el("div", { class: "laan-kort__fod" }, fjern));
+    }
+    if (l.type === "tillaeg") {  // 014d: et nyt lån i friværdien fra et år
+      return el("fieldset", { class: "laan-kort" }, legend,
+        raekke(felt("type", "Type", "Et nyt lån med pant i boligen. Al gæld må højst være 80 % af værdien (75 % for et sommerhus).", type)),
+        raekke(felt("restgaeld", "Beløb, du låner (kr.)", "I dagens kroner.", tal("restgaeld"), "restgaeld"),
+          felt("optaget_aar", "Lånes i år", "Fx 2030.", tal("optaget_aar", "alder"))),
+        raekke(felt("restloebetid_aar", "Løbetid (år)", "Antal år, til lånet er betalt ud.", tal("restloebetid_aar", "alder")),
+          felt("afdragsfri_til_aar", "Afdragsfri til og med år (valgfrit)", "Tomt, hvis du betaler afdrag fra start.", tal("afdragsfri_til_aar", "alder"))),
+        renteRaekke, planFelt(), el("div", { class: "laan-kort__fod" }, fjern));
+    }
+    return el("fieldset", { class: "laan-kort" }, legend,
       raekke(felt("type", "Type", null, type)),
       raekke(felt("restgaeld", `Restgæld i dag (${valutaKort(b)})`, "Står i netbanken eller på årsopgørelsen fra långiveren. For hele lånet.", tal("restgaeld"), "restgaeld"),
         felt("restloebetid_aar", "Restløbetid (år)", "Antal år, til lånet er betalt ud.", tal("restloebetid_aar", "alder"))),
-      raekke(felt("rente_pct", "Rente (%)", "Den pålydende rente. Ved variabel rente regner vi med den nuværende hele vejen.", tal("rente_pct", "alder"), "rente"),
-        felt("bidrag_pct", "Bidrag (%)", "Bidragssatsen om året. 0 for banklån.", tal("bidrag_pct", "alder"), "bidragssats")),
+      renteRaekke,
       raekke(felt("afdragsfri_til_aar", "Afdragsfri til og med år (valgfrit)", "Fx 2030. Tomt, hvis du betaler afdrag nu.", tal("afdragsfri_til_aar", "alder"))),
       el("div", { class: "laan-kort__fod" }, fjern));
   });
@@ -569,8 +605,13 @@ function laanFelter(b) {
 }
 
 function laanSvar(l) {
-  return { id: l.id, type: l.type, restgaeld: beloeb(l.restgaeld), rente_pct: beloeb(l.rente_pct), bidrag_pct: beloeb(l.bidrag_pct) ?? 0,
-    restloebetid_aar: beloeb(l.restloebetid_aar), afdragsfri_til_aar: beloeb(l.afdragsfri_til_aar) };
+  const ned = l.type === "nedsparing";  // 014d: et tillægslån er et fastforrentet lån med et optagelsesår
+  const ny = ned || l.type === "tillaeg";
+  return { id: l.id, type: l.type === "tillaeg" ? "fast" : l.type, restgaeld: ned ? 0 : beloeb(l.restgaeld),
+    rente_pct: beloeb(l.rente_pct), bidrag_pct: beloeb(l.bidrag_pct) ?? 0,
+    restloebetid_aar: ned ? null : beloeb(l.restloebetid_aar), afdragsfri_til_aar: ned ? null : beloeb(l.afdragsfri_til_aar),
+    ...(ny ? { optaget_aar: beloeb(l.optaget_aar), provenu_i_plan: l.provenu_i_plan !== false } : {}),
+    ...(ned ? { udbetaling_aar: beloeb(l.udbetaling_aar), udbetaling_antal_aar: beloeb(l.udbetaling_antal_aar) } : {}) };
 }
 
 function boligSvar(b) {
@@ -1378,6 +1419,7 @@ function tegnBoligPanel(v) {
       ...(x.restgaeld[iNu] > 0 ? [[`Restgæld som ${b.aldre[iNu]}-årig`, md(x.restgaeld[iNu])], [`Restgæld som ${slutAlder}-årig`, md(x.restgaeld[iSlut])]] : []),
       ...(x.indefrosset_gaeld[iSlut] > 0 ? [[`Indefrosset skat som ${slutAlder}-årig`, md(x.indefrosset_gaeld[iSlut])]] : []),
       ...boligydelse,
+      ...laanepengeLinje(x.laanepenge ?? [], b.aldre),
     ];
     const dl = (linjer) => el("dl", {}, linjer.flatMap(([dt, dd]) => [el("dt", { tekst: dt }), el("dd", { tekst: dd })]));
     const tabel = el("details", { class: "tabel-alternativ" }, el("summary", { tekst: "Se år for år" }),
@@ -1399,6 +1441,15 @@ function tegnBoligPanel(v) {
   tegnBoliggrafer(b);
   tegnRentestress();
   if (fokus) $(`[data-salg="${fokus}"]`)?.focus();  // bevar fokus, når panelet tegnes igen efter et nyt salgsår
+}
+
+/* 014d: penge fra lån i friværdien, i dagens kroner. Et år, eller et beløb om året i en periode. */
+function laanepengeLinje(penge, aldre) {
+  const aar = penge.map((y, i) => (y >= 0.5 ? i : -1)).filter((i) => i >= 0);
+  if (!aar.length) return [];
+  const [i0, i1] = [aar[0], aar.at(-1)];
+  return [i0 === i1 ? [`Penge fra lån som ${aldre[i0]}-årig`, `${kr(penge[i0])} kr.`]
+    : [`Penge fra lån fra ${aldre[i0]} til ${aldre[i1]} år`, `${kr(penge[i0])} kr. om året`]];
 }
 
 /* 014c (FR-015): boligens periode som en bjælke fra i dag (eller købsåret) til salget. Enden kan trækkes med mus og

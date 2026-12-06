@@ -16,6 +16,6 @@ Test først (Princip IV). Plan: [plan-014d.md](plan-014d.md).
 
 ## Trin 2: app, forklaring og brugerflade
 
-- [ ] T606 `oversaet.py` og `visning.py`.
-- [ ] T607 Forklaring, forenkling og metodesiden.
-- [ ] T608 Guiden: lånetyperne i "Tilføj lån". Browsertest, axe, 360 px, Pyodide = CPython.
+- [x] T606 `oversaet.py` og `visning.py`.
+- [x] T607 Forklaring, forenkling og metodesiden.
+- [x] T608 Guiden: lånetyperne i "Tilføj lån". Browsertest, axe, 360 px, Pyodide = CPython.
