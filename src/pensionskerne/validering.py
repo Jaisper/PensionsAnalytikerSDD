@@ -17,7 +17,7 @@ from .register.opslag import Regelopslag
 ORDNINGSTYPER = ("ratepension", "livsvarig", "aldersopsparing", "kapitalpension")
 UDBETALINGSFORMER = ("engangs", "portioner", "ratepension", "livsvarig")
 AKTIVTYPER = ("bank", "depot", "ask")  # feature 013 og 013b
-BOLIGTYPER = ("parcelhus", "raekkehus", "ejerlejlighed", "sommerhus")  # feature 014a
+BOLIGTYPER = ("parcelhus", "raekkehus", "ejerlejlighed", "sommerhus", "leje")  # feature 014a; leje 014f
 # 014b: rimelige spænd for lån (ikke lov): satser højst 20 % og løbetid 1–40 år.
 LAAN_SATS_MAKS, LAAN_AAR_MAKS = 0.20, 40
 # Planens slutning (040): borgerens eget valg inden for et rimeligt spænd (ikke en lovregel).
@@ -159,6 +159,7 @@ def valider(profil: Pensionsprofil, antagelser: Antagelser, satsaar: int, beregn
         if bolig.type not in BOLIGTYPER:
             raise UgyldigtInput(f"{felt}.type", f"Ukendt boligtype: {bolig.type}")
         _bolig_land(bolig, felt)
+        _bolig_leje(bolig, felt)
         _bolig_salg(bolig, felt, beregningsdato.year)
         if bolig.anvendelse not in ("helaar", "fritid"):
             raise UgyldigtInput(f"{felt}.anvendelse", f"Ukendt anvendelse: {bolig.anvendelse}")
@@ -244,6 +245,23 @@ def _bolig_land(bolig, felt: str) -> None:
         _ikke_negativ(f"{felt}.{navn}", getattr(bolig, navn))
 
 
+def _bolig_leje(bolig, felt: str) -> None:
+    """Lejebolig (feature 014f): husleje og areal; en helårsbolig uden ejendomsværdi, lån og salg."""
+    _ikke_negativ(f"{felt}.areal_m2", bolig.areal_m2)
+    if bolig.type != "leje":
+        return
+    if not bolig.husleje_maaned:
+        raise UgyldigtInput(f"{felt}.husleje_maaned", "Skriv huslejen pr. måned")
+    if not bolig.areal_m2:
+        raise UgyldigtInput(f"{felt}.areal_m2", "Skriv boligens areal i m²")
+    if bolig.ejendomsvaerdi or bolig.laan or bolig.land != "DK":
+        raise UgyldigtInput(f"{felt}.ejendomsvaerdi", "En lejebolig har ingen ejendomsværdi, lån eller land")
+    if bolig.anvendelse != "helaar":
+        raise UgyldigtInput(f"{felt}.anvendelse", "En lejebolig er din helårsbolig")
+    if bolig.salgsaar is not None or bolig.koebsaar is not None:
+        raise UgyldigtInput(f"{felt}.salgsaar", "En lejebolig kan ikke sælges eller købes")
+
+
 def _bolig_salg(bolig, felt: str, i_aar: int) -> None:
     """Salg og køb (feature 014c): år fra i år, salget efter købet, husleje kun efter et salg, og en købt bolig
     har ikke 1998-nedslaget (ESL § 23, stk. 2: det bortfalder ved ejerskifte)."""
@@ -260,5 +278,5 @@ def _bolig_salg(bolig, felt: str, i_aar: int) -> None:
     if bolig.salgsaar is not None:
         if bolig.salgsaar < max(i_aar, bolig.koebsaar or i_aar):
             raise UgyldigtInput(f"{felt}.salgsaar", "Salgsåret skal være i år eller senere og ikke før købsåret")
-    elif bolig.husleje_maaned:
+    elif bolig.husleje_maaned and bolig.type != "leje":
         raise UgyldigtInput(f"{felt}.husleje_maaned", "Husleje efter salget kræver et salgsår")

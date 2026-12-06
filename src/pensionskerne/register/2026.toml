@@ -883,3 +883,117 @@ vaerdi = 0.0125
 enhed = "brok"
 kilde = "Tinglysningsafgiftsloven § 5: 1,25 % af pantets beløb fra 1.1.2026 (før 1,45 %); skat.dk, nyhedsbrev \"Tinglysningsafgift – ny afgiftssats pr. 1. januar 2026\""
 status = "verificeret"
+
+# ── 014f: boligydelse til folkepensionister, der lejer (lov om individuel boligstøtte) ──────────────
+[[post]]
+id = "boligydelse.andel_boligudgift"
+vaerdi = 0.75
+enhed = "brok"
+kilde = "Lov om individuel boligstøtte (LBK nr. 995 af 01/07/2025) § 21, stk. 1: 75 pct. af den årlige boligudgift"
+status = "verificeret"
+
+[[post]]
+id = "boligydelse.tillaeg"
+vaerdi = 8500
+enhed = "kr_aar"
+kilde = "LBK nr. 995 af 01/07/2025 § 21, stk. 1, og § 72, stk. 1, nr. 8 (4.700 kr. i 2003-niveau); Beskæftigelsesministeriet, satser for 2026, boligstøtte (bm.dk): 8.500 kr."
+status = "verificeret"
+reguleres = true
+
+[[post]]
+id = "boligydelse.aftrapning"
+vaerdi = 0.225
+enhed = "brok"
+kilde = "LBK nr. 995 af 01/07/2025 § 21, stk. 1: 22,5 pct. af husstandsindkomsten over indkomstgrænsen"
+status = "verificeret"
+
+[[post]]
+id = "boligydelse.indkomstgraense"
+vaerdi = 201400
+enhed = "kr_aar"
+kilde = "LBK nr. 995 af 01/07/2025 § 21, stk. 1, og § 72, stk. 1, nr. 9 (111.600 kr. i 2003-niveau); bm.dk, satser for 2026: 201.400 kr."
+status = "verificeret"
+reguleres = true
+
+[[post]]
+id = "boligydelse.egenbetaling_andel"
+vaerdi = 0.11
+enhed = "brok"
+kilde = "LBK nr. 995 af 01/07/2025 § 21, stk. 2: mindst 11 pct. af husstandsindkomsten"
+status = "verificeret"
+
+[[post]]
+id = "boligydelse.egenbetaling_min"
+vaerdi = 21300
+enhed = "kr_aar"
+kilde = "LBK nr. 995 af 01/07/2025 § 21, stk. 2, og § 72, stk. 1, nr. 11 (11.800 kr. i 2003-niveau); bm.dk, satser for 2026: 21.300 kr."
+status = "verificeret"
+reguleres = true
+
+[[post]]
+id = "boligydelse.maks_boligudgift"
+vaerdi = 113000
+enhed = "kr_aar"
+kilde = "LBK nr. 995 af 01/07/2025 § 14, stk. 1, og § 72, stk. 1, nr. 6 (62.600 kr. i 2003-niveau); bm.dk, satser for 2026: 113.000 kr. (uden børn)"
+status = "verificeret"
+reguleres = true
+
+[[post]]
+id = "boligydelse.maks"
+vaerdi = 59628
+enhed = "kr_aar"
+kilde = "LBK nr. 995 af 01/07/2025 § 23, stk. 1, og § 72, stk. 1, nr. 15 (33.036 kr. i 2003-niveau); bm.dk, satser for 2026: 59.628 kr."
+status = "verificeret"
+reguleres = true
+
+[[post]]
+id = "boligydelse.minimum"
+vaerdi = 4380
+enhed = "kr_aar"
+kilde = "LBK nr. 995 af 01/07/2025 § 33, stk. 1, og § 72, stk. 1, nr. 18 (2.424 kr. i 2003-niveau); bm.dk, satser for 2026: 4.380 kr."
+status = "verificeret"
+reguleres = true
+
+[[post]]
+id = "boligydelse.areal_en"
+vaerdi = 65
+enhed = "antal"
+kilde = "LBK nr. 995 af 01/07/2025 § 12, stk. 2: boligudgiften pr. m² medregnes for 65 m² for én person"
+status = "verificeret"
+
+[[post]]
+id = "boligydelse.areal_pr_person"
+vaerdi = 20
+enhed = "antal"
+kilde = "LBK nr. 995 af 01/07/2025 § 12, stk. 2: 20 m² for hver af de øvrige personer i husstanden"
+status = "verificeret"
+
+[[post]]
+id = "boligydelse.formue.graense_1"
+vaerdi = 1060300
+enhed = "kr_aar"
+kilde = "LBK nr. 995 af 01/07/2025 § 8 a, stk. 1, nr. 1, og § 72, stk. 1, nr. 1 (587.500 kr. i 2003-niveau); bm.dk, satser for 2026: 1.060.300 kr."
+status = "verificeret"
+reguleres = true
+
+[[post]]
+id = "boligydelse.formue.graense_2"
+vaerdi = 2120800
+enhed = "kr_aar"
+kilde = "LBK nr. 995 af 01/07/2025 § 8 a, stk. 1, nr. 2, og § 72, stk. 1, nr. 1 (1.175.100 kr. i 2003-niveau); bm.dk, satser for 2026: 2.120.800 kr."
+status = "verificeret"
+reguleres = true
+
+[[post]]
+id = "boligydelse.formue.sats_1"
+vaerdi = 0.10
+enhed = "brok"
+kilde = "LBK nr. 995 af 01/07/2025 § 8 a, stk. 1, nr. 2: 10 pct. af formuen mellem grænserne"
+status = "verificeret"
+
+[[post]]
+id = "boligydelse.formue.sats_2"
+vaerdi = 0.20
+enhed = "brok"
+kilde = "LBK nr. 995 af 01/07/2025 § 8 a, stk. 1, nr. 3: 20 pct. af formuen herudover"
+status = "verificeret"
