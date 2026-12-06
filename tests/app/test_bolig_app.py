@@ -256,3 +256,28 @@ def test_leje_er_en_post_og_en_boligudgift():
     for i in range(len(v["boliger"]["aldre"])):
         assert sum(p["maaned"][i] for p in x["poster"]) == pytest.approx(
             x["skat_maaned"][i] + x["ydelse_maaned"][i] + x["husleje_maaned"][i], abs=0.01)
+
+
+LEJEBOLIG = {"id": "leje", "type": "leje", "anvendelse": "helaar", "navn": "Lejligheden", "husleje_maaned": 6000,
+             "areal_m2": 60, "ejerandel_pct": 100}
+
+
+def test_lejebolig_oversaettes_uden_ejendomsvaerdi():
+    """014f T506: en lejebolig har husleje og areal; ejendomsværdien er 0."""
+    profil, _ = til_kerne(med(GUIDE, LEJEBOLIG))
+    b, = profil.boliger
+    assert (b.type, b.husleje_maaned, b.areal_m2, b.ejendomsvaerdi) == ("leje", 6000, 60, 0)
+
+
+def test_boligydelse_er_et_kort_og_vises_ved_boligen():
+    """014f T506: kortet "Boligydelse" i grafen og sammensætningen; boligpanelet har ydelsen pr. måned."""
+    svar = med(GUIDE, LEJEBOLIG)
+    v = app.beregn(json.dumps(svar), IDAG)["data"]
+    b = v["boliger"]
+    x, = b["liste"]
+    assert max(next(p for p in x["poster"] if p["noegle"] == "husleje")["maaned"]) == pytest.approx(6000, rel=0.01)
+    assert len(b["boligydelse_maaned"]) == len(b["aldre"])
+    assert max(b["boligydelse_maaned"]) > 0
+    assert "BOLIGYDELSE_FORBEHOLD" in {a["kode"] for a in b["advarsler"]}
+    kort = {k["noegle"] for k in v["kort"]}
+    assert "boligydelse" in kort
