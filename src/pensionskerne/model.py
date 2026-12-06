@@ -229,6 +229,8 @@ class Antagelser:
     # Beregningsgrundlag (035): "egne" = ét afkast og én inflation som ovenfor; "branchestandard" = F&P's
     # henstilling om pensionsprognoser med Rådet for Afkastforventningers forudsætninger og tre forløb.
     beregningsgrundlag: Literal["egne", "branchestandard"] = "egne"
+    # 014b T112: variabelt forrentede lån får dette tillæg til renten fra næste år (scenarie, ikke hovedtallet).
+    rentestigning_variabel: float = 0.0
 
     def afkast_i_aar(self, kalenderaar: int) -> float:
         return self.afkast_forloeb.get(kalenderaar, self.afkast_efter_pal)

@@ -197,3 +197,24 @@ def test_axe_med_laan(side):
     assert fejl == []
     side.set_viewport_size({"width": 360, "height": 800})
     side.wait_for_function("() => document.documentElement.scrollWidth <= 360", timeout=5000)
+
+
+def test_variabel_rente_viser_rentestigningen_i_boligpanelet(side):
+    """014b T112: +2 procentpoint på variabel rente fra næste år står i "Dine boliger"; hovedtallet er uændret."""
+    til_boligtrinnet(side)
+    bid = tilfoej_hus(side)
+    side.click(f"#{bid}-tilfoej-laan")
+    lid = side.evaluate("tilstand.boliger[0].laan[0].id")
+    side.select_option(f"#{bid}-{lid}-type", "variabel")
+    side.fill(f"#{bid}-{lid}-restgaeld", "1.500.000")
+    side.fill(f"#{bid}-{lid}-rente_pct", "3")
+    side.fill(f"#{bid}-{lid}-restloebetid_aar", "25")
+    til_resultat_fra_bolig(side)
+    side.click("#bolig-panel-knap")
+    side.wait_for_selector("#bolig-rentestress:not([hidden])", timeout=60000)
+    tekst = side.inner_text("#bolig-rentestress")
+    assert "stiger 2 procentpoint fra næste år" in tekst and "tilbage efter boligudgifter" in tekst
+    d = side.evaluate("tilstand.rentestress.dig")
+    assert d["efter"]["maaned"] > d["foer"]["maaned"]
+    assert side.evaluate("tilstand.v.hovedtal.bolig") == d["foer"]
+    assert side.fejl == []

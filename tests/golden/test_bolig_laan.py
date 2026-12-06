@@ -138,3 +138,20 @@ def test_par_kun_den_ene_har_laan_faar_aegtefaellens_graense():
     assert -x.skat_kapitalindkomst == pytest.approx(renter * 0.2452 + renter * 0.08)
     # Ægtefællen ser din negative kapitalindkomst (til § 6, stk. 3, og § 11, stk. 3).
     assert h.b.aar[0].kapitalindkomst == 0
+
+
+# ── 014b T112: variabel rente 2 procentpoint højere fra næste år ──────────────
+
+def test_rentestigning_rammer_kun_variabel_rente_fra_naeste_aar():
+    variabel = replace(LAAN, id="l2", type="variabel")
+    hus = replace(HUS, laan=(LAAN, variabel))
+    normal = beregn(pensionist(hus), NUL, 2026, BEREGNINGSDATO)
+    stress = beregn(pensionist(hus), replace(NUL, rentestigning_variabel=0.02), 2026, BEREGNINGSDATO)
+    plan_fast = laaneplan(1_000_000, 0.03, 0.005, 20, 0, "fast", 3)
+    plan_var = laaneplan(1_000_000, 0.03, 0.005, 20, 0, "variabel", 3, rentetillaeg=0.02, tillaeg_fra_aar=2)
+    for a, f, v in zip(stress.aar, plan_fast, plan_var):
+        assert a.boliger[0].rente == pytest.approx(f.rente + v.rente)
+    assert stress.aar[0].boligudgift == pytest.approx(normal.aar[0].boligudgift)
+    assert stress.aar[1].boligudgift > normal.aar[1].boligudgift
+    assert "forenkling:laan_rentestigning_fra_naeste_aar" in stress.aar[0].flag
+    assert "forenkling:laan_rentestigning_fra_naeste_aar" not in normal.aar[0].flag

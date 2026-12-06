@@ -533,6 +533,43 @@ def scenarie(guide_json: str, idag: str, afkast: float, inflation: float, plan_s
     return _ok(svar)
 
 
+# 014b T112: scenariet for variabelt forrentede lån (produktejer 2026-12-01). Et scenarie, ikke en sats.
+RENTESTIGNING = 0.02
+
+
+def rentestress(guide_json: str, idag: str) -> dict:
+    """Boligudgiften, hvis renten på variabelt forrentede lån stiger 2 procentpoint fra næste år (014b T112).
+    Pr. person: "Heraf til bolig" og "Tilbage efter boligudgifter" i hovedtallets første år, før og efter
+    (kr./md., dagens kroner). Hovedtallet er uændret i den almindelige beregning. Uden variabel rente: `None`."""
+    data = json.loads(guide_json)
+    if not any(l.get("type") == "variabel" for b in data.get("boliger") or [] for l in b.get("laan") or []):
+        return _ok(None)
+
+    def boligtal(v: dict) -> dict | None:
+        return v["hovedtal"].get("bolig")
+
+    def tal(d: dict) -> dict | None:
+        r = beregn(json.dumps(d), idag, med_pris=False)
+        if not r["ok"]:
+            return r
+        h = r["data"].get("husstand")
+        return {"dig": boligtal(r["data"]), "partner": boligtal(h["partner"]) if h else None}
+
+    foer = tal(data)
+    data["antagelser"] = {**(data.get("antagelser") or {}), "rentestigning_variabel": RENTESTIGNING}
+    p = (data.get("person") or {}).get("partner") or {}
+    if p.get("profil"):
+        p["antagelser"] = {**(p.get("antagelser") or {}), "rentestigning_variabel": RENTESTIGNING}
+    efter = tal(data)
+    for x in (foer, efter):
+        if "ok" in x:
+            return x
+    svar = {"stigning": RENTESTIGNING}
+    for hvem in ("dig", "partner"):
+        svar[hvem] = None if foer[hvem] is None else {"foer": foer[hvem], "efter": efter[hvem]}
+    return _ok(svar)
+
+
 def optimer(guide_json: str, idag: str, fremdrift=None, hvem: str = "dig") -> dict:
     """Find bedste plan (feature 007). Beløb er det faste beløb hele perioden (kr./md., dagens
     kroner), afrundet som hovedtallet. `plan` er forslaget — eller den nuværende plan, hvis

@@ -15,6 +15,9 @@ from dataclasses import dataclass
 
 TERMINER = {"fast": 4, "variabel": 4, "bank": 12}
 LAANETYPER = tuple(TERMINER)
+# T112: rentestigningen i scenariet sker fra år nummer 2, altså næste år (forenklingen
+# `laan_rentestigning_fra_naeste_aar`).
+RENTESTIGNING_FRA_AAR = 2
 
 
 @dataclass(frozen=True)
@@ -36,8 +39,11 @@ def _annuitet(restgaeld: float, r: float, n: int) -> float:
 
 
 def laaneplan(restgaeld: float, rente: float, bidragssats: float, restloebetid_aar: int, afdragsfri_aar: int,
-              type_: str, antal_aar: int) -> list[LaanAar]:
-    """`antal_aar` år fra i dag. `afdragsfri_aar` er antallet af år fra i dag med kun rente og bidrag."""
+              type_: str, antal_aar: int, rentetillaeg: float = 0.0, tillaeg_fra_aar: int = 1) -> list[LaanAar]:
+    """`antal_aar` år fra i dag. `afdragsfri_aar` er antallet af år fra i dag med kun rente og bidrag.
+
+    `rentetillaeg` lægges til renten fra år nummer `tillaeg_fra_aar` (1 = første år), som ved en
+    rentetilpasning: ydelsen regnes om som en ny annuitet over de resterende terminer (014b T112)."""
     t = TERMINER[type_]
     r, b = rente / t, bidragssats / t
     n_i_alt = max(0, restloebetid_aar) * t
@@ -46,7 +52,9 @@ def laaneplan(restgaeld: float, rente: float, bidragssats: float, restloebetid_a
     ydelse = None
     plan = []
     termin = 0
-    for _ in range(antal_aar):
+    for nr in range(1, antal_aar + 1):
+        if rentetillaeg and nr == tillaeg_fra_aar:
+            r, ydelse = (rente + rentetillaeg) / t, None  # ny annuitet fra næste termin med afdrag
         aarets = [0.0, 0.0, 0.0]
         for _ in range(t):
             if gaeld <= 0 or termin >= n_i_alt:

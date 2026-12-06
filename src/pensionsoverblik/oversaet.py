@@ -99,6 +99,8 @@ def til_kerne(data: dict) -> tuple[Pensionsprofil, Antagelser]:
         forbrugsprofil=Forbrugsprofil(tuple(_tal(x, "antagelser.forbrugsprofil")
                                             for x in (a.get("forbrugsprofil") or []))),
         beregningsgrundlag=grundlag,
+        # 014b T112: kun scenariet med højere variabel rente sætter den (app.rentestress).
+        rentestigning_variabel=_tal(a.get("rentestigning_variabel"), "antagelser.rentestigning_variabel", 0.0),
     )
     return profil, antagelser
 
