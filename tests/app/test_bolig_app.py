@@ -140,3 +140,26 @@ def test_boligkortet_har_fuld_opdeling_pr_maaned():
     i_alt = sum(p["maaned"][i] for p in poster)
     assert i_alt == pytest.approx(b["skat_maaned"][i] + b["ydelse_maaned"][i])
     assert next(p for p in poster if p["noegle"] == "nedslag")["maaned"][i] < 0
+
+
+# ── 014b T112: variabel rente 2 procentpoint højere ─────────────────────────────
+
+def test_rentestress_uden_variabel_rente_er_tom():
+    r = app.rentestress(json.dumps(med(GUIDE, {**HUS, "laan": [LAAN]})), IDAG)
+    assert r["ok"] and r["data"] is None
+
+
+def test_rentestress_viser_boligudgiften_foer_og_efter():
+    guide = med(GUIDE, {**HUS, "laan": [{**LAAN, "type": "variabel"}]})
+    normal = app.beregn(json.dumps(guide), IDAG)["data"]
+    r = app.rentestress(json.dumps(guide), IDAG)
+    assert r["ok"]
+    d = r["data"]
+    assert d["stigning"] == 0.02
+    dig = d["dig"]
+    assert dig["foer"] == normal["hovedtal"]["bolig"]
+    assert dig["efter"]["maaned"] > dig["foer"]["maaned"]
+    assert dig["efter"]["tilbage"] < dig["foer"]["tilbage"]
+    assert d["partner"] is None
+    # Hovedtallet i beregningen er uændret: stigningen er et scenarie (T112).
+    assert app.beregn(json.dumps(guide), IDAG)["data"]["hovedtal"] == normal["hovedtal"]

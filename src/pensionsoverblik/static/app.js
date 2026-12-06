@@ -1268,6 +1268,36 @@ function tegnBoligPanel(v) {
   }));
   $("#bolig-advarsler").replaceChildren(...b.advarsler.map((a) => advarselEl(a)));
   tegnBoliggrafer(b);
+  tegnRentestress();
+}
+
+/* 014b T112: hvis renten på variabelt forrentede lån stiger 2 procentpoint fra næste år. Regnes i
+   baggrunden efter resultatet, som usikkerheden; en ny beregning afbryder den. */
+let rentestressNr = 0;
+
+async function regnRentestress() {
+  const nr = ++rentestressNr;
+  tilstand.rentestress = null;
+  tegnRentestress();
+  if (!tilstand.aktuelleSvar?.boliger?.some((b) => b.laan?.some((l) => l.type === "variabel"))) return;
+  try {
+    const r = await kald("rentestress", JSON.stringify(tilstand.aktuelleSvar), idag());
+    if (nr !== rentestressNr || !r.ok) return;
+    tilstand.rentestress = r.data;
+    tegnRentestress();
+  } catch { /* en ekstra oplysning; boligpanelet står stadig */ }
+}
+
+function tegnRentestress() {
+  const p = $("#bolig-rentestress");
+  const d = tilstand.rentestress;
+  const x = d && tilstand.hvem !== "samlet" ? d[tilstand.hvem] : null;
+  p.hidden = !x?.foer || !x?.efter;
+  if (p.hidden) return;
+  p.textContent = `Hvis renten på dit variabelt forrentede lån stiger ${String(+(d.stigning * 100).toFixed(2)).replace(".", ",")} procentpoint fra næste år: `
+    + `Som ${x.efter.alder}-årig går ca. ${kr(x.efter.maaned)} kr. om måneden til boligen i stedet for ${kr(x.foer.maaned)} kr., `
+    + `og der er ca. ${kr(x.efter.tilbage)} kr. tilbage efter boligudgifter i stedet for ${kr(x.foer.tilbage)} kr. `
+    + "Rentefradraget er regnet med. I dagens kroner.";
 }
 
 /* Boligernes egne diagrammer (produktejer 2026-12-02): boligudgiften pr. måned stablet og friværdien over tid,
@@ -2414,6 +2444,7 @@ function visResultat(v, foersteGang = true) {
   $("#person-faner").hidden = !tilstand.husstand;
   visHvem(foersteGang);
   regnUsikkerhed();
+  regnRentestress();
   if (foersteGang) findBedstePlanAutomatisk(); else tegnPlanLinje();
 }
 
@@ -2511,6 +2542,7 @@ function afbrydSoegning() {
   planKlar();
   tegnPlanLinje();
   regnUsikkerhed();  // scenarierne blev afbrudt med workeren
+  regnRentestress();
   $("#optimer-knap").focus();
 }
 

@@ -212,3 +212,12 @@ begrundelse = "Det sker sjældent og kræver, at begge personers skat regnes sam
 betydning = "I de sjældne tilfælde er jeres samlede skat lidt for høj, og jeres faste beløb lidt for lavt."
 kilde = "Personskatteloven § 11, stk. 4; feature 014b"
 
+
+[[forenkling]]
+id = "laan_rentestigning_fra_naeste_aar"
+omfang = "markeret"
+titel = "Rentestigningen sker fra næste år"
+beskrivelse = "I scenariet med højere rente stiger renten på dine variabelt forrentede lån med 2 procentpoint fra næste år, uanset hvornår din rente tilpasses næste gang."
+begrundelse = "Vi kender ikke datoen for din næste rentetilpasning. Fra næste år er det forsigtige bud."
+betydning = "Tilpasses din rente først senere, kommer den højere ydelse også senere."
+kilde = "Feature 014b, T112 (produktejer 2026-12-01: +2 procentpoint fra næste rentetilpasning)"
