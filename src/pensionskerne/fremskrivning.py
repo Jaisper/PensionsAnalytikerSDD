@@ -23,6 +23,7 @@ from . import boligpris
 from .register.opslag import Regelopslag
 from .regler.aktier import aktieindkomst_skat, ask_skat
 from .regler.ejendomsskat import boligskat, indefrosset_gaeld, indefrysning
+from .regler.udland import DANMARK, lokal_skat
 from .regler.loen import ligningsmaessige_fradrag, pension_af_loen
 from .regler.folkepension import (
     folkepensionsalder, foerste_aar_andel, indtaegtsgrundlag, pensionstillaeg, tillaegsregel,
@@ -361,7 +362,7 @@ def beregn(
 
     aarets_opslag: dict[int, Regelopslag] = {}  # genbruges på tværs af bufferens iterationer
     # 014b: lånene år for år (hele boligen) og renter og bidrag med ejerandelen (negativ kapitalindkomst).
-    laaneplaner = _laaneplaner(profil, alder_nu, tabel_slut, antagelser.rentestigning_variabel)
+    laaneplaner = _laaneplaner(profil, alder_nu, tabel_slut, samlet, antagelser.rentestigning_variabel)
     renteudgifter: dict[int, float] = {}
     for bolig in profil.boliger:
         for alder, la in laaneplaner.get(bolig.id, {}).items():
@@ -783,12 +784,30 @@ def beregn(
                 "kraftigt efter 1993, blandt andet fordi renten faldt. Det kan ikke gentages på samme måde.",
                 registerposter=("boligpriser.ej56", "boligpriser.pris8")))
             for bolig in profil.boliger:
-                p = prisudvikling[bolig.id]
-                if p.aarsag:
+                p = prisudvikling.get(bolig.id)   # 014g: boliger i udlandet følger inflationen
+                if p and p.aarsag:
                     advarsler.append(Advarsel(
                         "BOLIGPRIS_FAA_HANDLER",
                         f"Der er for få handler i din landsdel til {bolig.navn or bolig.id}. Vi bruger i stedet "
                         f"priserne for {p.omraade_navn}. Usikkerheden er stor."))
+        # 014g: boliger i udlandet. Grundlaget er borgerens tal fra forskudsopgørelsen; DBO-fritagelsen er et
+        # aktivt valg, som borgeren skal kunne stå inde for.
+        for bolig in profil.boliger:
+            if bolig.land == DANMARK:
+                continue
+            navn = bolig.navn or bolig.id
+            advarsler.append(Advarsel(
+                "UDLAND_GRUNDLAG",
+                f"Den danske ejendomsværdiskat af {navn} regner vi af det grundlag, du har skrevet. Det er "
+                "handelsværdien på et fast tidspunkt og står på din forskudsopgørelse. Skattestyrelsen flytter "
+                "tidspunktet hvert andet år. Vi lader grundlaget følge inflationen.",
+                registerposter=("ejendom.evs.sats",)))
+            if bolig.dbo_fritaget:
+                advarsler.append(Advarsel(
+                    "UDLAND_DBO",
+                    f"Du har skrevet, at {navn} er fritaget for dansk ejendomsværdiskat efter en "
+                    "dobbeltbeskatningsoverenskomst. Det gælder kun i bestemte lande og på bestemte betingelser, "
+                    "fx i Frankrig for boliger købt før 29. november 2007. Tjek det på skat.dk."))
         # 014b: afdragsfrihed, der slutter efter, at det faste beløb begynder, med ydelsen før og efter.
         for bolig in profil.boliger:
             for laan in bolig.laan:
@@ -981,13 +1000,15 @@ def beregn(
         jaevn_til_alder=min(jaevn_til, aar[-1].alder) if aar else None,
         forbrug_baand=forbrug_baand,
         prisudvikling=prisudvikling if profil.boliger else {},
+        boligvaluta={b.id: b.valuta for b in profil.boliger if b.valuta != "DKK"},
     )
 
 
-def _laaneplaner(profil: Pensionsprofil, alder_nu: int, tabel_slut: int,
+def _laaneplaner(profil: Pensionsprofil, alder_nu: int, tabel_slut: int, o: Regelopslag,
                  rentestigning: float = 0.0) -> dict[str, dict[int, LaanAar]]:
     """Lånene år for år fra i dag (014b), for hele boligen: pr. lån (`<bolig>#<lån>`) og samlet pr. bolig.
-    Med `rentestigning` stiger renten på variabelt forrentede lån fra næste år (T112)."""
+    Med `rentestigning` stiger renten på variabelt forrentede lån fra næste år (T112). Lån i fremmed
+    valuta omregnes til kroner med registrets kurs, som står fast (014g)."""
     foedselsaar = profil.foedselsdato.year
     aar = range(alder_nu, tabel_slut + 1)
     planer: dict[str, dict[int, LaanAar]] = {}
@@ -996,7 +1017,7 @@ def _laaneplaner(profil: Pensionsprofil, alder_nu: int, tabel_slut: int,
         for laan in bolig.laan:
             fri = laan.afdragsfri_til_aar - (foedselsaar + alder_nu) + 1 if laan.afdragsfri_til_aar else 0
             tillaeg = rentestigning if laan.type == "variabel" else 0.0
-            plan = dict(zip(aar, laaneplan(laan.restgaeld, laan.rente, laan.bidragssats, laan.restloebetid_aar, fri,
+            plan = dict(zip(aar, laaneplan(laan.restgaeld * o.valutakurs(bolig.valuta), laan.rente, laan.bidragssats, laan.restloebetid_aar, fri,
                                            laan.type, len(aar), rentetillaeg=tillaeg,
                                            tillaeg_fra_aar=RENTESTIGNING_FRA_AAR)))
             planer[f"{bolig.id}#{laan.id}"] = plan
@@ -1037,7 +1058,10 @@ def _med_boliger(profil: Pensionsprofil, aar: list[Aarsresultat], alder_nu: int,
     pr_bolig: dict[int, list[BoligAar]] = {}
     for bolig in profil.boliger:
         kommune = bolig.kommune or profil.kommune
-        p = boligpris.prisudvikling(kommune, bolig.type, antagelser.boligpris_vindue, samlet) if historisk else None
+        udland = bolig.land != DANMARK   # 014g: grundlaget direkte, kurs og inflation
+        kurs = samlet.valutakurs(bolig.valuta)
+        p = (boligpris.prisudvikling(kommune, bolig.type, antagelser.boligpris_vindue, samlet)
+             if historisk and not udland else None)
         if p:
             prisudvikling[bolig.id] = p
         real = (lambda t, niveau: boligpris.vaekstfaktor(p, t, niveau)) if p else (lambda t, niveau: 1.0)
@@ -1057,7 +1081,8 @@ def _med_boliger(profil: Pensionsprofil, aar: list[Aarsresultat], alder_nu: int,
             indkomst = egen + max(0.0, ki) + partner_indkomst
             s = boligskat(bolig.ejendomsvaerdi * vaekst, bolig.grundvaerdi * vaekst, kommune, bolig.type,
                           bolig.anvendelse, bolig.erhvervet_senest_1998, alder >= fp_alder or partner_pensionist,
-                          indkomst, partner is not None, bolig.skatterabat, o)
+                          indkomst, partner is not None, bolig.skatterabat, o, grundlag_direkte=udland,
+                          udenlandsk_skat=lokal_skat(bolig, vaekst, o), dbo_fritaget=bolig.dbo_fritaget)
             if grundlag_nu is None:
                 grundlag_nu = s.foer_pensionistnedslag
             frosset = 0.0
@@ -1067,7 +1092,7 @@ def _med_boliger(profil: Pensionsprofil, aar: list[Aarsresultat], alder_nu: int,
             if gaeld or frosset:
                 gaeld = indefrosset_gaeld(gaeld, frosset, o)
             la = (laaneplaner or {}).get(bolig.id, {}).get(alder, LaanAar(0.0, 0.0, 0.0, 0.0))
-            grund = (bolig.vaerdi if bolig.vaerdi is not None else bolig.ejendomsvaerdi) * (1 + inflation) ** t
+            grund = (bolig.vaerdi * kurs if bolig.vaerdi is not None else bolig.ejendomsvaerdi) * (1 + inflation) ** t
             vaerdi, vaerdi_lav, vaerdi_hoej = (grund * real(t, n) for n in ("forventet", "lav", "hoej"))
             fri = lambda v: (v - gaeld - la.restgaeld) * andel  # noqa: E731
             pr_bolig.setdefault(alder, []).append(BoligAar(
@@ -1080,6 +1105,7 @@ def _med_boliger(profil: Pensionsprofil, aar: list[Aarsresultat], alder_nu: int,
                 frivaerdi_lav=fri(vaerdi_lav), frivaerdi_hoej=fri(vaerdi_hoej),
                 rente=la.rente * andel, bidrag=la.bidrag * andel, afdrag=la.afdrag * andel,
                 restgaeld=la.restgaeld * andel,
+                udenlandsk_skat=s.udenlandsk_skat * andel, modregnet=s.modregnet * andel,
             ))
     ud = []
     for i, a in enumerate(aar):
@@ -1089,6 +1115,9 @@ def _med_boliger(profil: Pensionsprofil, aar: list[Aarsresultat], alder_nu: int,
             o.marker("forenkling:boligpris_uafhaengige_aar")
         elif i == 0:
             o.marker("forenkling:bolig_vurdering_foelger_inflation")
+        if i == 0 and any(b.land != DANMARK for b in profil.boliger):
+            o.marker("forenkling:udland_kurs_fast")
+            o.marker("forenkling:udland_foelger_inflation")
         ud.append(replace(a, boliger=tuple(pr_bolig.get(a.alder, ())), sporing=tuple(o.brugt), flag=tuple(o.flag)))
     for o in aarets_opslag.values():
         samlet.overtag(o)

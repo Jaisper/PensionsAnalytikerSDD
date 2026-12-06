@@ -12,6 +12,9 @@ ejerandelen. Satserne læses fra registret (`ejendom.*` og kommunens grundskylds
   Ejendomsværdiskatten bliver aldrig negativ.
 - Grundskyld: en andel af grundværdien gange kommunens promille (§ 17, stk. 2, og § 28).
 - Skatterabat (§§ 36–43): fast i kroner og oplyst af borgeren; trækkes fra den samlede skat, højst til nul.
+- Udlandet (§§ 3, stk. 2, 14 og 27; feature 014g): grundlaget er beløbet fra forskudsopgørelsen (handelsværdien,
+  hvor 80 %-reglen allerede er anvendt), ingen grundskyld, og den udenlandske ejendomsskat trækkes fra efter
+  nedslagene, højst ejendomsværdiskatten. Fritaget efter en dobbeltbeskatningsoverenskomst: ingen dansk skat.
 - Indefrysning (§§ 46–51): forskelsbeløbet lånes, medmindre det er højst bagatelgrænsen (§ 51, stk. 3).
   Renten tilskrives ved årets udgang (§ 61, stk. 3).
 """
@@ -25,31 +28,33 @@ from ..register.opslag import Regelopslag
 @dataclass(frozen=True)
 class Boligskat:
     """Årets skatter for én bolig før indefrysning (hele boligen, nominelt)."""
-    ejendomsvaerdiskat: float      # efter 1998- og pensionistnedslag, ikke negativ
+    ejendomsvaerdiskat: float      # efter 1998- og pensionistnedslag og § 27, ikke negativ
     nedslag_1998: float
     pensionistnedslag: float       # det brugte nedslag (højst skatten)
     grundskyld: float
     skatterabat: float             # den brugte rabat (højst skatten)
     foer_pensionistnedslag: float  # ejendomsværdiskat efter 1998-nedslag + grundskyld (indefrysningens grundlag)
+    udenlandsk_skat: float = 0.0   # 014g: den lokale ejendomsskat i udlandet, betalt dér
+    modregnet: float = 0.0         # 014g: den del, der er trukket fra den danske ejendomsværdiskat (§ 27)
 
     @property
     def skat(self) -> float:
-        return self.ejendomsvaerdiskat + self.grundskyld - self.skatterabat
+        return self.ejendomsvaerdiskat + self.grundskyld + self.udenlandsk_skat - self.skatterabat
 
 
-def _grundlag(vaerdi: float, o: Regelopslag) -> float:
-    return max(0.0, vaerdi) * o.v("ejendom.beskatningsgrundlag")
+def _grundlag(vaerdi: float, o: Regelopslag, direkte: bool = False) -> float:
+    return max(0.0, vaerdi) * (1.0 if direkte else o.v("ejendom.beskatningsgrundlag"))
 
 
-def ejendomsvaerdiskat(ejendomsvaerdi: float, o: Regelopslag) -> float:
-    grundlag = _grundlag(ejendomsvaerdi, o)
+def ejendomsvaerdiskat(ejendomsvaerdi: float, o: Regelopslag, direkte: bool = False) -> float:
+    grundlag = _grundlag(ejendomsvaerdi, o, direkte)
     graense = o.v("ejendom.evs.progressionsgraense")
     return (min(grundlag, graense) * o.v("ejendom.evs.sats")
             + max(0.0, grundlag - graense) * o.v("ejendom.evs.sats_over_graensen"))
 
 
-def nedslag_1998(ejendomsvaerdi: float, type_: str, o: Regelopslag) -> float:
-    grundlag = _grundlag(ejendomsvaerdi, o)
+def nedslag_1998(ejendomsvaerdi: float, type_: str, o: Regelopslag, direkte: bool = False) -> float:
+    grundlag = _grundlag(ejendomsvaerdi, o, direkte)
     nedslag = grundlag * o.v("ejendom.nedslag_1998.sats")
     if type_ != "ejerlejlighed":
         nedslag += min(grundlag * o.v("ejendom.nedslag_1998_ekstra.sats"), o.v("ejendom.nedslag_1998_ekstra.loft"))
@@ -70,14 +75,22 @@ def grundskyld(grundvaerdi: float, promille: float, o: Regelopslag) -> float:
 
 def boligskat(ejendomsvaerdi: float, grundvaerdi: float, kommune: str | None, type_: str, anvendelse: str,
               erhvervet_senest_1998: bool, pensionist: bool, nedslagsindkomst: float, gift: bool,
-              skatterabat: float | None, o: Regelopslag) -> Boligskat:
-    evs = ejendomsvaerdiskat(ejendomsvaerdi, o)
-    n1998 = min(evs, nedslag_1998(ejendomsvaerdi, type_, o)) if erhvervet_senest_1998 else 0.0
+              skatterabat: float | None, o: Regelopslag, *, grundlag_direkte: bool = False,
+              udenlandsk_skat: float = 0.0, dbo_fritaget: bool = False) -> Boligskat:
+    """Årets skatter for hele boligen. For en bolig i udlandet (014g) er `grundlag_direkte` sand: grundlaget er
+    `ejendomsvaerdi` selv, der er ingen grundskyld, og `udenlandsk_skat` trækkes fra efter nedslagene (§ 27)."""
+    udenlandsk_skat = max(0.0, udenlandsk_skat)
+    if dbo_fritaget:
+        return Boligskat(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, udenlandsk_skat, 0.0)
+    evs = ejendomsvaerdiskat(ejendomsvaerdi, o, grundlag_direkte)
+    n1998 = min(evs, nedslag_1998(ejendomsvaerdi, type_, o, grundlag_direkte)) if erhvervet_senest_1998 else 0.0
     evs -= n1998
     pn = min(evs, pensionistnedslag(anvendelse, nedslagsindkomst, gift, o)) if pensionist else 0.0
-    gs = grundskyld(grundvaerdi, o.grundskyld(kommune), o) if grundvaerdi > 0 and kommune else 0.0
-    rabat = min(max(0.0, skatterabat or 0.0), evs - pn + gs)
-    return Boligskat(evs - pn, n1998, pn, gs, rabat, evs + gs)
+    modregnet = min(evs - pn, udenlandsk_skat)
+    gs = (grundskyld(grundvaerdi, o.grundskyld(kommune), o)
+          if grundvaerdi > 0 and kommune and not grundlag_direkte else 0.0)
+    rabat = min(max(0.0, skatterabat or 0.0), evs - pn - modregnet + gs)
+    return Boligskat(evs - pn - modregnet, n1998, pn, gs, rabat, evs + gs, udenlandsk_skat, modregnet)
 
 
 def indefrysning(forskelsbeloeb: float, o: Regelopslag) -> float:

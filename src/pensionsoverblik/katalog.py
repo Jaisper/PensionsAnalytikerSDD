@@ -93,6 +93,8 @@ ADVARSLER: dict[str, dict[str, str]] = {
     "AFDRAGSFRIHED_UDLOEBER": {"placering": "bolig", "ikon": "!", "titel": "Afdragsfriheden slutter"},  # 014b
     "BOLIGPRIS_HISTORIK": {"placering": "bolig", "ikon": "≈", "titel": "Historisk prisudvikling"},  # 014e
     "BOLIGPRIS_FAA_HANDLER": {"placering": "bolig", "ikon": "≈", "titel": "Få handler i dit område"},  # 014e
+    "UDLAND_GRUNDLAG": {"placering": "bolig", "ikon": "≈", "titel": "Grundlaget for en bolig i udlandet"},  # 014g
+    "UDLAND_DBO": {"placering": "bolig", "ikon": "!", "titel": "Fritaget efter en dobbeltbeskatningsoverenskomst"},  # 014g
     "OMLAEGNING_KRAEVER_OVERFOERSEL": {"placering": "generel", "ikon": "≈", "titel": "Omlægning af kapitalpension"},
 }
 

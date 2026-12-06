@@ -201,8 +201,20 @@ def _boliger(liste: list, hvem: str) -> tuple[Bolig, ...]:
             skatterabat=valgfri("skatterabat"), indefrysning_aar=valgfri("indefrysning_aar"),
             indefrosset_gaeld=valgfri("indefrosset_gaeld"), vaerdi=valgfri("vaerdi"),
             laan=_laan(b.get("laan") or [], felt),
+            # 014g: land og valuta; Sverige er altid i SEK, Danmark i kroner, andet land i den valgte valuta
+            valuta=_valuta(b), taxeringsvaerdi=valgfri("taxeringsvaerdi"), lokal_skat_aar=valgfri("lokal_skat_aar"),
+            dbo_fritaget=bool(b.get("dbo_fritaget", False)),
         ))
     return tuple(boliger)
+
+
+def _valuta(b: dict) -> str:
+    land = str(b.get("land") or "DK")
+    if land == "DK":
+        return "DKK"
+    if land == "SE":
+        return "SEK"
+    return str(b.get("valuta") or "DKK")
 
 
 def _laan(liste: list, bolig_felt: str) -> tuple[Laan, ...]:

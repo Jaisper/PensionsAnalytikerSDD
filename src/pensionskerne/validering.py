@@ -11,6 +11,7 @@ from .laan import LAANETYPER
 from .model import Antagelser, Pensionsprofil, UgyldigtInput, stopalder
 from .regler.folkepension import folkepensionsalder
 from .regler.udbetalingsalder import tidligste_udbetalingsalder
+from .regler.udland import ANDET, DANMARK, LANDE, SVERIGE  # 014g
 from .register.opslag import Regelopslag
 
 ORDNINGSTYPER = ("ratepension", "livsvarig", "aldersopsparing", "kapitalpension")
@@ -155,10 +156,9 @@ def valider(profil: Pensionsprofil, antagelser: Antagelser, satsaar: int, beregn
         if bolig.id in bolig_ids:
             raise UgyldigtInput(felt, "Boligens id skal være unikt")
         bolig_ids.add(bolig.id)
-        if bolig.land != "DK":
-            raise UgyldigtInput(f"{felt}.land", "Vi kan endnu kun regne på boliger i Danmark")
         if bolig.type not in BOLIGTYPER:
             raise UgyldigtInput(f"{felt}.type", f"Ukendt boligtype: {bolig.type}")
+        _bolig_land(bolig, felt)
         if bolig.anvendelse not in ("helaar", "fritid"):
             raise UgyldigtInput(f"{felt}.anvendelse", f"Ukendt anvendelse: {bolig.anvendelse}")
         if bolig.anvendelse == "helaar":
@@ -219,3 +219,22 @@ def valider(profil: Pensionsprofil, antagelser: Antagelser, satsaar: int, beregn
     if antagelser.livsvarig_min_aar < 1:
         raise UgyldigtInput("antagelser.livsvarig_min_aar", "Skal være mindst 1 år")
 
+
+def _bolig_land(bolig, felt: str) -> None:
+    """Land og valuta (feature 014g): Danmark i kroner, Sverige i SEK med taxeringsvärde, andet land i en valuta
+    fra registret. Ejerlejligheder i Sverige er bostadsrätter og venter til andelsboligen (014h)."""
+    if bolig.land not in LANDE:
+        raise UgyldigtInput(f"{felt}.land", "Vælg Danmark, Sverige eller andet land")
+    if bolig.land == DANMARK and bolig.valuta != "DKK":
+        raise UgyldigtInput(f"{felt}.valuta", "En bolig i Danmark er i kroner")
+    if bolig.land == SVERIGE:
+        if bolig.valuta != "SEK":
+            raise UgyldigtInput(f"{felt}.valuta", "En bolig i Sverige er i svenske kroner")
+        if bolig.type == "ejerlejlighed":
+            raise UgyldigtInput(f"{felt}.type", "En bostadsrätt kan vi endnu ikke regne på. Vælg hus eller fritidshus")
+        if bolig.taxeringsvaerdi is None:
+            raise UgyldigtInput(f"{felt}.taxeringsvaerdi", "Skriv taxeringsvärdet fra den svenske fastighetstaxering")
+    if bolig.land == ANDET and bolig.valuta != "DKK" and bolig.valuta not in register.valutakurser().kurser:
+        raise UgyldigtInput(f"{felt}.valuta", f"Ukendt valuta: {bolig.valuta}")
+    for navn in ("taxeringsvaerdi", "lokal_skat_aar"):
+        _ikke_negativ(f"{felt}.{navn}", getattr(bolig, navn))

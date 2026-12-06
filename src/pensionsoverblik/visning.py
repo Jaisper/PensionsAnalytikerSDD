@@ -121,15 +121,28 @@ def _boliger(res: Fremskrivning, advarsler: list[dict]) -> dict | None:
             # Fuld opdeling pr. måned (produktejer 2026-12-02): skatten før nedslag, nedslagene og rabatten som
             # minus, grundskyld, det indefrosne som minus, rente og bidrag og afdrag. Summen er boligudgiften.
             "poster": [{"noegle": n, "titel": t, "maaned": serie(lambda b, f=f: f(b) / MAANEDER)} for n, t, f in (
-                ("ejendomsvaerdiskat", "Ejendomsværdiskat", lambda b: b.ejendomsvaerdiskat + b.nedslag_1998 + b.pensionistnedslag),
+                ("ejendomsvaerdiskat", "Ejendomsværdiskat",
+                 lambda b: b.ejendomsvaerdiskat + b.nedslag_1998 + b.pensionistnedslag + b.modregnet),
                 ("nedslag", "Nedslag (1998 og pensionist)", lambda b: -(b.nedslag_1998 + b.pensionistnedslag)),
+                ("modregnet", "Fradrag for skat i udlandet", lambda b: -b.modregnet),       # 014g, ESL § 27
+                ("udenlandsk_skat", "Skat i udlandet", lambda b: b.udenlandsk_skat),
                 ("grundskyld", "Grundskyld", lambda b: b.grundskyld),
                 ("skatterabat", "Skatterabat", lambda b: -b.skatterabat),
                 ("indefrosset", "Indefrosset (lånt af staten)", lambda b: -b.indefrosset),
                 ("rente_bidrag", "Rente og bidrag", lambda b: b.rente + b.bidrag),
                 ("afdrag", "Afdrag", lambda b: b.afdrag))],
         })
-    return {"aldre": [a.alder for a in res.aar], "liste": liste, "advarsler": advarsler}
+    return {"aldre": [a.alder for a in res.aar], "liste": liste, "advarsler": advarsler, "valuta": _valuta(res)}
+
+
+def _valuta(res: Fremskrivning) -> dict | None:
+    """Kurserne for boligernes valutaer (014g), når der er brugt nogen: kroner pr. enhed, kursdato og kilde."""
+    if "valuta.kurser" not in res.sporing_samlet:
+        return None
+    v = register.valutakurser()
+    brugt = set(res.boligvaluta.values())
+    return {"kurser": {k: x for k, x in v.kurser.items() if k in brugt}, "dato": v.dato, "kilde": v.kilde,
+            "pr_bolig": dict(res.boligvaluta)}
 
 
 def _prisudvikling(p) -> dict | None:
@@ -177,6 +190,10 @@ def _satser(res: Fremskrivning) -> list[dict]:
             b = register.boligpriser()
             satser.append({"id": id, "vaerdi": None, "enhed": "tabel", "kilde": b.kilder[id.split(".", 1)[1]],
                            "status": b.status})
+        elif id == "valuta.kurser":  # 014g: Nationalbankens kurser
+            v = register.valutakurser()
+            satser.append({"id": id, "vaerdi": None, "enhed": "tabel", "kilde": f"{v.kilde}, kurs {v.dato}",
+                           "status": v.status})
         elif not id.startswith("antagelse."):
             p = register.post(res.satsaar, id)
             satser.append({"id": p.id, "vaerdi": p.vaerdi if p.enhed != "tabel" else None, "enhed": p.enhed,
