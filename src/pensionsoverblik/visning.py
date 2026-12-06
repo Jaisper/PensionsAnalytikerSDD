@@ -157,6 +157,10 @@ def _satser(res: Fremskrivning) -> list[dict]:
                      "grundskyld": kommuner.grundskyld}[id.split(".", 1)[0]]
             satser.append({"id": id, "vaerdi": tabel[noegle], "enhed": "brok",
                            "kilde": kommuner.kilde, "status": kommuner.status})
+        elif id.startswith("boligpriser."):  # 014e: tabeller fra Danmarks Statistik
+            b = register.boligpriser()
+            satser.append({"id": id, "vaerdi": None, "enhed": "tabel", "kilde": b.kilder[id.split(".", 1)[1]],
+                           "status": b.status})
         elif not id.startswith("antagelse."):
             p = register.post(res.satsaar, id)
             satser.append({"id": p.id, "vaerdi": p.vaerdi if p.enhed != "tabel" else None, "enhed": p.enhed,
