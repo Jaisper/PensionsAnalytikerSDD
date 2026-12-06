@@ -95,6 +95,10 @@ ADVARSLER: dict[str, dict[str, str]] = {
     "BOLIGPRIS_FAA_HANDLER": {"placering": "bolig", "ikon": "≈", "titel": "Få handler i dit område"},  # 014e
     "UDLAND_GRUNDLAG": {"placering": "bolig", "ikon": "≈", "titel": "Grundlaget for en bolig i udlandet"},  # 014g
     "UDLAND_DBO": {"placering": "bolig", "ikon": "!", "titel": "Fritaget efter en dobbeltbeskatningsoverenskomst"},  # 014g
+    "SALG_FRITIDSBOLIG_SKAT": {"placering": "bolig", "ikon": "≈", "titel": "Skat af gevinst ved salg"},  # 014c
+    "SALG_GAELD_STOERRE": {"placering": "bolig", "ikon": "!", "titel": "Gælden er større end salgsprisen"},  # 014c
+    "SALG_AELDRECHECK": {"placering": "bolig", "ikon": "!", "titel": "Ældrechecken efter salget"},  # 014c
+    "SALG_1998_MISTES": {"placering": "bolig", "ikon": "≈", "titel": "1998-nedslaget følger ikke med"},  # 014c
     "OMLAEGNING_KRAEVER_OVERFOERSEL": {"placering": "generel", "ikon": "≈", "titel": "Omlægning af kapitalpension"},
 }
 

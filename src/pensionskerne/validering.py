@@ -150,7 +150,7 @@ def valider(profil: Pensionsprofil, antagelser: Antagelser, satsaar: int, beregn
                 raise UgyldigtInput(f"{felt}.aarligt_indskud", "Løbende indskud kræver, at du har en løn")
 
     bolig_ids: set[str] = set()
-    helaar = 0
+    helaar_perioder: list[tuple[float, float]] = []
     for bolig in profil.boliger:  # 014a
         felt = f"boliger[{bolig.id}]"
         if bolig.id in bolig_ids:
@@ -159,12 +159,16 @@ def valider(profil: Pensionsprofil, antagelser: Antagelser, satsaar: int, beregn
         if bolig.type not in BOLIGTYPER:
             raise UgyldigtInput(f"{felt}.type", f"Ukendt boligtype: {bolig.type}")
         _bolig_land(bolig, felt)
+        _bolig_salg(bolig, felt, beregningsdato.year)
         if bolig.anvendelse not in ("helaar", "fritid"):
             raise UgyldigtInput(f"{felt}.anvendelse", f"Ukendt anvendelse: {bolig.anvendelse}")
         if bolig.anvendelse == "helaar":
-            helaar += 1
-            if helaar > 1:
-                raise UgyldigtInput(f"{felt}.anvendelse", "Du kan kun have én helårsbolig. Vælg fritidsbolig")
+            # 014c: højst én helårsbolig ad gangen; en bolig ejes fra købsåret til og med salgsåret
+            periode = (bolig.koebsaar or -math.inf, bolig.salgsaar or math.inf)
+            if any(periode[0] <= slut and start <= periode[1] for start, slut in helaar_perioder):
+                raise UgyldigtInput(f"{felt}.anvendelse", "Du kan kun have én helårsbolig ad gangen. Vælg fritidsbolig, "
+                                    "eller lad købet ligge året efter salget")
+            helaar_perioder.append(periode)
         if not 0 < bolig.ejerandel <= 1:
             raise UgyldigtInput(f"{felt}.ejerandel", "Ejerandelen skal være over 0 og højst 100 %")
         for navn in ("ejendomsvaerdi", "grundvaerdi", "skatterabat", "indefrysning_aar", "indefrosset_gaeld", "vaerdi"):
@@ -238,3 +242,23 @@ def _bolig_land(bolig, felt: str) -> None:
         raise UgyldigtInput(f"{felt}.valuta", f"Ukendt valuta: {bolig.valuta}")
     for navn in ("taxeringsvaerdi", "lokal_skat_aar"):
         _ikke_negativ(f"{felt}.{navn}", getattr(bolig, navn))
+
+
+def _bolig_salg(bolig, felt: str, i_aar: int) -> None:
+    """Salg og køb (feature 014c): år fra i år, salget efter købet, husleje kun efter et salg, og en købt bolig
+    har ikke 1998-nedslaget (ESL § 23, stk. 2: det bortfalder ved ejerskifte)."""
+    for navn in ("salgspris", "salgsomkostninger", "husleje_maaned", "koebspris"):
+        _ikke_negativ(f"{felt}.{navn}", getattr(bolig, navn))
+    if bolig.koebsaar is not None:
+        if bolig.koebsaar < i_aar:
+            raise UgyldigtInput(f"{felt}.koebsaar", "Købsåret skal være i år eller senere. Har du allerede købt "
+                                "boligen, så lad feltet stå tomt")
+        if bolig.koebspris is None:
+            raise UgyldigtInput(f"{felt}.koebspris", "Skriv, hvad boligen koster")
+        if bolig.erhvervet_senest_1998:
+            raise UgyldigtInput(f"{felt}.erhvervet_senest_1998", "En bolig, du køber, giver ikke 1998-nedslaget")
+    if bolig.salgsaar is not None:
+        if bolig.salgsaar < max(i_aar, bolig.koebsaar or i_aar):
+            raise UgyldigtInput(f"{felt}.salgsaar", "Salgsåret skal være i år eller senere og ikke før købsåret")
+    elif bolig.husleje_maaned:
+        raise UgyldigtInput(f"{felt}.husleje_maaned", "Husleje efter salget kræver et salgsår")
