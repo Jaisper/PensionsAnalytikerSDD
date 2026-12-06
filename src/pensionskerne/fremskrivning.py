@@ -23,6 +23,7 @@ from . import boligpris
 from .register.opslag import Regelopslag
 from .regler.aktier import aktieindkomst_skat, ask_skat
 from .regler.ejendomsskat import boligskat, indefrosset_gaeld, indefrysning
+from .regler.boligsalg import koebsomkostninger, provenu, salgsomkostninger
 from .regler.udland import DANMARK, lokal_skat
 from .regler.loen import ligningsmaessige_fradrag, pension_af_loen
 from .regler.folkepension import (
@@ -362,7 +363,10 @@ def beregn(
 
     aarets_opslag: dict[int, Regelopslag] = {}  # genbruges på tværs af bufferens iterationer
     # 014b: lånene år for år (hele boligen) og renter og bidrag med ejerandelen (negativ kapitalindkomst).
-    laaneplaner = _laaneplaner(profil, alder_nu, tabel_slut, samlet, antagelser.rentestigning_variabel)
+    laaneplaner = _laaneplaner(profil, alder_nu, tabel_slut, samlet, antagelser.rentestigning_variabel,
+                               antagelser.inflation)
+    # 014c: salg og køb: provenuet og købet som ind- og udbetalinger i opsparingen.
+    salg = _boligsalg(profil, alder_nu, tabel_slut, laaneplaner, antagelser, aarets_opslag, opslag, samlet)
     renteudgifter: dict[int, float] = {}
     for bolig in profil.boliger:
         for alder, la in laaneplaner.get(bolig.id, {}).items():
@@ -437,6 +441,8 @@ def beregn(
                     maal.indsaet(a.type, beloeb)
                 indskud_i_alt[alder] = indskud_i_alt.get(alder, 0.0) + beloeb
             samlet.overtag(o)
+    for alder, beloeb in salg.uroert.items():  # 014c: provenu, der står urørt
+        indskud_uroert.setdefault(alder, _Lag()).indsaet("bank", beloeb)
     har_depot = any(a.type == "depot" for a in profil.opsparing) or ask_over_loft is not None
     bank_foer_udbetaling = tabel_start > alder_nu and any(a.type == "bank" and a.saldo > 0 for a in profil.opsparing)
 
@@ -445,6 +451,8 @@ def beregn(
     i_plan_start = plan_lag.total
     plan_foer_ultimo: dict[int, float] = {}
     for alder in range(alder_nu, tabel_start):
+        if salg.plan.get(alder):  # 014c: provenu og køb før første udbetalingsår
+            plan_lag.indsaet("bank", salg.plan[alder])
         plan_lag.vaekst(*vaekst_foer(alder))
         plan_foer_ultimo[alder] = plan_lag.total
     i_plan_indskud = plan_lag.total
@@ -691,6 +699,9 @@ def beregn(
         if p_.i_buffer:
             for alder, beloeb in p_.engangs.items():
                 engangs_bank[alder] = engangs_bank.get(alder, 0.0) + beloeb
+    for alder, beloeb in salg.plan.items():  # 014c: provenu og køb fra første udbetalingsår
+        if alder >= tabel_start:
+            engangs_bank[alder] = engangs_bank.get(alder, 0.0) + beloeb
     engangs_i_buffer = dict(engangs_bank)
     for alder, lag in indskud_plan.items():
         engangs_i_buffer[alder] = engangs_i_buffer.get(alder, 0.0) + lag.total
@@ -775,7 +786,7 @@ def beregn(
     if profil.boliger:
         aar, prisudvikling = _med_boliger(profil, aar, alder_nu, tabel_slut, fp_alder,
                                           partner_fp_alder if aegtefaelle else None, antagelser, aarets_opslag,
-                                          opslag, samlet, laaneplaner)
+                                          opslag, samlet, laaneplaner, salg)
         # 014e: historisk prisudvikling er et aktivt valg med advarsel; et område med få handler også.
         if prisudvikling:
             advarsler.append(Advarsel(
@@ -790,6 +801,42 @@ def beregn(
                         "BOLIGPRIS_FAA_HANDLER",
                         f"Der er for få handler i din landsdel til {bolig.navn or bolig.id}. Vi bruger i stedet "
                         f"priserne for {p.omraade_navn}. Usikkerheden er stor."))
+        # 014c: salg og køb. Konsekvenserne vises som advarsler ved boligen (US4, FR-008).
+        def aeldrecheck_i(alder: int) -> float:
+            a = next((x for x in aar if x.alder == alder), None)
+            return sum(k.brutto for k in a.kilder if k.type == "aeldrecheck") if a else 0.0
+
+        koeber = any(b.koebsaar for b in profil.boliger)
+        for bolig in profil.boliger:
+            if bolig.id not in salg.provenu:
+                continue
+            navn = bolig.navn or bolig.id
+            salgsalder = bolig.salgsaar - foedselsaar
+            if bolig.anvendelse == "fritid":
+                advarsler.append(Advarsel(
+                    "SALG_FRITIDSBOLIG_SKAT",
+                    f"Sælger du {navn} med gevinst, skal du som udgangspunkt betale skat af gevinsten, fordi det er en "
+                    "fritidsbolig. Den skat har vi ikke regnet med. Det gælder ikke din helårsbolig, hvor gevinsten "
+                    "er skattefri."))
+            if salg.provenu[bolig.id] < 0:
+                advarsler.append(Advarsel(
+                    "SALG_GAELD_STOERRE",
+                    f"Når du sælger {navn}, er gælden større end det, du får for boligen. Forskellen skal betales af "
+                    "din opsparing."))
+            # Provenuet indgår året efter salget og tæller i formuen pr. 1. januar året efter igen (§ 72 d).
+            provenu_alder = salgsalder + 1
+            formue_alder = provenu_alder + 1
+            if aeldrecheck_i(salgsalder) > 0 and any(aeldrecheck_i(x) == 0 for x in (provenu_alder, formue_alder)
+                                                     if any(a.alder == x for a in aar)):
+                advarsler.append(Advarsel(
+                    "SALG_AELDRECHECK",
+                    f"Efter salget af {navn} har du mere i formue. Så mister du ældrechecken, fordi formuen er over "
+                    "grænsen.", registerposter=("yd.aeldrecheck.formuegraense",)))
+            if bolig.erhvervet_senest_1998 and koeber:
+                advarsler.append(Advarsel(
+                    "SALG_1998_MISTES",
+                    f"{navn} giver et nedslag i ejendomsværdiskatten, fordi du har ejet den siden 1998. Nedslaget følger "
+                    "ikke med til den bolig, du køber."))
         # 014g: boliger i udlandet. Grundlaget er borgerens tal fra forskudsopgørelsen; DBO-fritagelsen er et
         # aktivt valg, som borgeren skal kunne stå inde for.
         for bolig in profil.boliger:
@@ -1004,21 +1051,119 @@ def beregn(
     )
 
 
+def _boligperiode(bolig, foedselsaar: int, alder_nu: int, tabel_slut: int) -> tuple[int, int]:
+    """Første og sidste alder, boligen ejes (014c): fra købsåret (ellers i dag) til og med salgsåret."""
+    start = max(alder_nu, bolig.koebsaar - foedselsaar) if bolig.koebsaar else alder_nu
+    slut = min(tabel_slut, bolig.salgsaar - foedselsaar) if bolig.salgsaar else tabel_slut
+    return start, slut
+
+
+def _prisforloeb(bolig, profil: Pensionsprofil, antagelser: Antagelser, samlet: Regelopslag):
+    """Områdets prisudvikling (014e; kun danske boliger, 014g) og hele boligens værdi t år fra i dag pr. niveau.
+    Udgangspunktet er borgerens skøn, ellers købsprisen for en købt bolig (014c), ellers ejendomsværdien."""
+    p = (boligpris.prisudvikling(bolig.kommune or profil.kommune, bolig.type, antagelser.boligpris_vindue, samlet)
+         if antagelser.boligpris == "historisk" and bolig.land == DANMARK else None)
+    real = (lambda t, niveau: boligpris.vaekstfaktor(p, t, niveau)) if p else (lambda t, niveau: 1.0)
+    kurs = samlet.valutakurs(bolig.valuta)
+    grund = (bolig.vaerdi * kurs if bolig.vaerdi is not None
+             else bolig.koebspris * kurs if bolig.koebspris is not None else bolig.ejendomsvaerdi)
+    return p, real, lambda t, niveau: grund * (1 + antagelser.inflation) ** t * real(t, niveau)
+
+
+@dataclass
+class _Salg:
+    """Salg og køb (014c): hele boligens provenu i salgsåret og det, købet koster af opsparingen i købsåret,
+    og pr. alder ind- og udbetalinger med ejerandelen i opsparingen i planen og den urørte."""
+    provenu: dict[str, float] = field(default_factory=dict)
+    koeb: dict[str, float] = field(default_factory=dict)
+    plan: dict[int, float] = field(default_factory=dict)
+    uroert: dict[int, float] = field(default_factory=dict)
+    forud: bool = False      # den indefrosne gæld ved salget er fra forudberegningen (forenkling)
+
+
+def _boligsalg(profil: Pensionsprofil, alder_nu: int, tabel_slut: int, laaneplaner: dict[str, dict[int, LaanAar]],
+               antagelser: Antagelser, aarets_opslag: dict[int, Regelopslag], opslag: Callable[[int], Regelopslag],
+               samlet: Regelopslag) -> _Salg:
+    """Provenu og køb (014c, research-014c R402–R403). Salget sker ved salgsårets udgang, og provenuet indgår
+    året efter. Købet betales i købsåret af opsparingen i planen; nye lån optages ved købet. Beløb for
+    fremtiden er i dagens kroner og fremskrives med inflationen."""
+    foedselsaar = profil.foedselsdato.year
+    inflation = antagelser.inflation
+    salg = _Salg()
+
+    def aarets(alder: int) -> Regelopslag:
+        return aarets_opslag.get(alder) or aarets_opslag.setdefault(alder, opslag(alder))
+
+    for bolig in profil.boliger:
+        start, slut = _boligperiode(bolig, foedselsaar, alder_nu, tabel_slut)
+        kurs = samlet.valutakurs(bolig.valuta)
+        if bolig.koebsaar and start == bolig.koebsaar - foedselsaar <= tabel_slut:
+            o, f = aarets(start), (1 + inflation) ** (start - alder_nu)
+            pris = bolig.koebspris * kurs * f
+            laan = [l.restgaeld * kurs * f for l in bolig.laan]
+            afgift = koebsomkostninger(pris, laan, o) if bolig.land == DANMARK else 0.0
+            salg.koeb[bolig.id] = pris + afgift - sum(laan)
+            salg.plan[start] = salg.plan.get(start, 0.0) - salg.koeb[bolig.id] * bolig.ejerandel
+        if bolig.salgsaar and bolig.salgsaar - foedselsaar <= tabel_slut:
+            o, t = aarets(slut), slut - alder_nu
+            _, real, vaerdi = _prisforloeb(bolig, profil, antagelser, samlet)
+            f = (1 + inflation) ** t
+            pris = bolig.salgspris * kurs * f if bolig.salgspris is not None else vaerdi(t, "forventet")
+            omk = salgsomkostninger(pris, bolig.salgsomkostninger * kurs * f if bolig.salgsomkostninger is not None
+                                    else None, o)
+            rest = laaneplaner.get(bolig.id, {}).get(slut, LaanAar(0.0, 0.0, 0.0, 0.0)).restgaeld
+            frosset = _indefrosset_ved_salg(bolig, bolig.kommune or profil.kommune, start, slut, alder_nu, inflation,
+                                            real, aarets)
+            salg.forud = salg.forud or bolig.indefrysning_aar is not None
+            salg.provenu[bolig.id] = provenu(pris, omk, rest, frosset)
+            maal = salg.plan if bolig.provenu_i_plan else salg.uroert
+            maal[slut + 1] = maal.get(slut + 1, 0.0) + salg.provenu[bolig.id] * bolig.ejerandel
+    return salg
+
+
+def _indefrosset_ved_salg(bolig, kommune: str | None, start: int, slut: int, alder_nu: int, inflation: float, real,
+                          aarets: Callable[[int], Regelopslag]) -> float:
+    """Den indefrosne gæld ved salgsårets udgang (ESL § 59). Forudberegning uden pensionistnedslagets loft på
+    årets indefrysning, fordi nedslaget afhænger af indkomsten og dermed af provenuet (forenkling
+    `salg_indefrosset_forud`)."""
+    gaeld = bolig.indefrosset_gaeld or 0.0
+    grundlag_nu: float | None = None
+    for alder in range(start, slut + 1):
+        o = aarets(alder)
+        t = alder - alder_nu
+        frosset = 0.0
+        if bolig.indefrysning_aar is not None:
+            vaekst = (1 + inflation) ** t * real(t, "forventet")
+            s = boligskat(bolig.ejendomsvaerdi * vaekst, bolig.grundvaerdi * vaekst, kommune, bolig.type,
+                          bolig.anvendelse, bolig.erhvervet_senest_1998, False, 0.0, False, bolig.skatterabat, o,
+                          grundlag_direkte=bolig.land != DANMARK)
+            grundlag_nu = s.foer_pensionistnedslag if grundlag_nu is None else grundlag_nu
+            frosset = indefrysning(max(0.0, bolig.indefrysning_aar + s.foer_pensionistnedslag - grundlag_nu), o)
+        if gaeld or frosset:
+            gaeld = indefrosset_gaeld(gaeld, frosset, o)
+    return gaeld
+
+
 def _laaneplaner(profil: Pensionsprofil, alder_nu: int, tabel_slut: int, o: Regelopslag,
-                 rentestigning: float = 0.0) -> dict[str, dict[int, LaanAar]]:
+                 rentestigning: float = 0.0, inflation: float = 0.0) -> dict[str, dict[int, LaanAar]]:
     """Lånene år for år fra i dag (014b), for hele boligen: pr. lån (`<bolig>#<lån>`) og samlet pr. bolig.
     Med `rentestigning` stiger renten på variabelt forrentede lån fra næste år (T112). Lån i fremmed
-    valuta omregnes til kroner med registrets kurs, som står fast (014g)."""
+    valuta omregnes til kroner med registrets kurs, som står fast (014g). Lånene løber i boligens periode
+    (014c): et lån i en købt bolig optages i købsåret (beløbet i dagens kroner), og lånene indfries ved salget."""
     foedselsaar = profil.foedselsdato.year
     aar = range(alder_nu, tabel_slut + 1)
     planer: dict[str, dict[int, LaanAar]] = {}
     for bolig in profil.boliger:
         samlet = {alder: LaanAar(0.0, 0.0, 0.0, 0.0) for alder in aar}
+        start, slut = _boligperiode(bolig, foedselsaar, alder_nu, tabel_slut)
+        periode = range(start, slut + 1)
+        skala = o.valutakurs(bolig.valuta) * (1 + inflation) ** (start - alder_nu)
         for laan in bolig.laan:
-            fri = laan.afdragsfri_til_aar - (foedselsaar + alder_nu) + 1 if laan.afdragsfri_til_aar else 0
+            fri = laan.afdragsfri_til_aar - (foedselsaar + start) + 1 if laan.afdragsfri_til_aar else 0
             tillaeg = rentestigning if laan.type == "variabel" else 0.0
-            plan = dict(zip(aar, laaneplan(laan.restgaeld * o.valutakurs(bolig.valuta), laan.rente, laan.bidragssats, laan.restloebetid_aar, fri,
-                                           laan.type, len(aar), rentetillaeg=tillaeg,
+            plan = {alder: LaanAar(0.0, 0.0, 0.0, 0.0) for alder in aar}
+            plan |= dict(zip(periode, laaneplan(laan.restgaeld * skala, laan.rente, laan.bidragssats, laan.restloebetid_aar, fri,
+                                           laan.type, len(periode), rentetillaeg=tillaeg,
                                            tillaeg_fra_aar=RENTESTIGNING_FRA_AAR)))
             planer[f"{bolig.id}#{laan.id}"] = plan
             samlet = {alder: LaanAar(*(getattr(samlet[alder], f) + getattr(plan[alder], f)
@@ -1031,7 +1176,7 @@ def _laaneplaner(profil: Pensionsprofil, alder_nu: int, tabel_slut: int, o: Rege
 def _med_boliger(profil: Pensionsprofil, aar: list[Aarsresultat], alder_nu: int, tabel_slut: int, fp_alder: int,
                  partner_fp_alder: int | None, antagelser: Antagelser, aarets_opslag: dict[int, Regelopslag],
                  opslag: Callable[[int], Regelopslag], samlet: Regelopslag,
-                 laaneplaner: dict[str, dict[int, LaanAar]] | None = None
+                 laaneplaner: dict[str, dict[int, LaanAar]] | None = None, salg: "_Salg | None" = None
                  ) -> tuple[list[Aarsresultat], dict[str, Prisudvikling]]:
     """Årene med boligskatterne pr. bolig (014a). Pensionistnedslaget (ESL §§ 25–26) gives, når personen eller
     ægtefællen har nået folkepensionsalderen i året, og aftrappes med årets indkomst (for ægtefæller samlet).
@@ -1059,16 +1204,15 @@ def _med_boliger(profil: Pensionsprofil, aar: list[Aarsresultat], alder_nu: int,
     for bolig in profil.boliger:
         kommune = bolig.kommune or profil.kommune
         udland = bolig.land != DANMARK   # 014g: grundlaget direkte, kurs og inflation
-        kurs = samlet.valutakurs(bolig.valuta)
-        p = (boligpris.prisudvikling(kommune, bolig.type, antagelser.boligpris_vindue, samlet)
-             if historisk and not udland else None)
+        p, real, vaerdi_t = _prisforloeb(bolig, profil, antagelser, samlet)
         if p:
             prisudvikling[bolig.id] = p
-        real = (lambda t, niveau: boligpris.vaekstfaktor(p, t, niveau)) if p else (lambda t, niveau: 1.0)
         gaeld = bolig.indefrosset_gaeld or 0.0
         grundlag_nu: float | None = None
         andel = bolig.ejerandel
-        for alder in range(alder_nu, tabel_slut + 1):
+        start, slut = _boligperiode(bolig, foedselsaar, alder_nu, tabel_slut)  # 014c
+        salgsalder = bolig.salgsaar - foedselsaar if bolig.salgsaar else None
+        for alder in range(start, slut + 1):
             kalenderaar = foedselsaar + alder
             o = aarets_opslag.get(alder) or aarets_opslag.setdefault(alder, opslag(alder))
             t = alder - alder_nu
@@ -1092,8 +1236,7 @@ def _med_boliger(profil: Pensionsprofil, aar: list[Aarsresultat], alder_nu: int,
             if gaeld or frosset:
                 gaeld = indefrosset_gaeld(gaeld, frosset, o)
             la = (laaneplaner or {}).get(bolig.id, {}).get(alder, LaanAar(0.0, 0.0, 0.0, 0.0))
-            grund = (bolig.vaerdi * kurs if bolig.vaerdi is not None else bolig.ejendomsvaerdi) * (1 + inflation) ** t
-            vaerdi, vaerdi_lav, vaerdi_hoej = (grund * real(t, n) for n in ("forventet", "lav", "hoej"))
+            vaerdi, vaerdi_lav, vaerdi_hoej = (vaerdi_t(t, n) for n in ("forventet", "lav", "hoej"))
             fri = lambda v: (v - gaeld - la.restgaeld) * andel  # noqa: E731
             pr_bolig.setdefault(alder, []).append(BoligAar(
                 bolig_id=bolig.id, ejendomsvaerdi=bolig.ejendomsvaerdi * vaekst,
@@ -1106,7 +1249,17 @@ def _med_boliger(profil: Pensionsprofil, aar: list[Aarsresultat], alder_nu: int,
                 rente=la.rente * andel, bidrag=la.bidrag * andel, afdrag=la.afdrag * andel,
                 restgaeld=la.restgaeld * andel,
                 udenlandsk_skat=s.udenlandsk_skat * andel, modregnet=s.modregnet * andel,
+                provenu=(salg.provenu.get(bolig.id, 0.0) if salg and alder == salgsalder else 0.0) * andel,
+                koebt=(salg.koeb.get(bolig.id, 0.0) if salg and alder == start and bolig.koebsaar else 0.0) * andel,
             ))
+        # 014c: husleje efter salget er en boligudgift (FR-007); den følger inflationen.
+        if salgsalder is not None and bolig.husleje_maaned:
+            for alder in range(slut + 1, tabel_slut + 1):
+                pr_bolig.setdefault(alder, []).append(BoligAar(
+                    bolig_id=bolig.id, ejendomsvaerdi=0.0, ejendomsvaerdiskat=0.0, nedslag_1998=0.0,
+                    pensionistnedslag=0.0, grundskyld=0.0, skatterabat=0.0, indefrosset=0.0, indefrosset_gaeld=0.0,
+                    betalt=0.0, ejerandel=andel,
+                    husleje=bolig.husleje_maaned * 12 * (1 + inflation) ** (alder - alder_nu) * andel))
     ud = []
     for i, a in enumerate(aar):
         o = aarets_opslag[a.alder]
@@ -1115,6 +1268,8 @@ def _med_boliger(profil: Pensionsprofil, aar: list[Aarsresultat], alder_nu: int,
             o.marker("forenkling:boligpris_uafhaengige_aar")
         elif i == 0:
             o.marker("forenkling:bolig_vurdering_foelger_inflation")
+        if i == 0 and salg and salg.forud:
+            o.marker("forenkling:salg_indefrosset_forud")
         if i == 0 and any(b.land != DANMARK for b in profil.boliger):
             o.marker("forenkling:udland_kurs_fast")
             o.marker("forenkling:udland_foelger_inflation")

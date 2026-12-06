@@ -257,3 +257,12 @@ beskrivelse = "Værdien af en bolig i udlandet, grundlaget for den danske skat o
 begrundelse = "Vi har ikke prisindeks for boliger i andre lande. Inflationen er et neutralt skøn."
 betydning = "Stiger boligpriserne eller skatten i landet mere end inflationen, bliver værdien og skatten højere end vist, og omvendt."
 kilde = "Feature 014g, beslutning 3 (produktejer 2026-12-06)"
+
+[[forenkling]]
+id = "salg_indefrosset_forud"
+omfang = "markeret"
+titel = "Den indefrosne gæld ved salget er regnet på forhånd"
+beskrivelse = "Når du sælger en bolig med indefrosset skat, regner vi gælden ved salget, før vi kender din indkomst i årene op til. Pensionistnedslaget, som kan gøre årets indefrysning mindre, er ikke regnet med i gælden."
+begrundelse = "Gælden afhænger af din indkomst, og din indkomst afhænger af pengene fra salget. Ved at regne gælden først undgår vi, at det går i ring."
+betydning = "Den indefrosne gæld kan være lidt for høj, og det, du får ud af salget, lidt for lavt."
+kilde = "Feature 014c, research-014c R402"

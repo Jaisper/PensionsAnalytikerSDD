@@ -846,3 +846,40 @@ vaerdi = 0.0216
 enhed = "brok"
 kilde = "ESL § 61, stk. 3: rentesatsen er den statslige udlånsrente nedsat med 25 pct.; 2,88 pct. i 2026 giver 2,16 pct. Renten tilskrives ved årets udgang og kan ikke fradrages (Vurderingsportalen, indefrysningslån). Frem i tiden holdes renten fast (modelvalg)"
 status = "verificeret"
+
+# ── Feature 014c: salg og køb af bolig ───────────────────────────────────────
+
+[[post]]
+id = "bolig.salg.omkostninger_andel"
+vaerdi = 0.04
+enhed = "brok"
+kilde = "Bolius, \"Så meget koster det at sælge sit hus\": typisk over 100.000 kr. i samlede salgsomkostninger for et hus solgt til 2,5 mio. kr. (ca. 4 %). Standard, når borgeren ikke skriver sit eget beløb (research-014c R402)"
+status = "sekundaer"
+
+[[post]]
+id = "tinglysning.skoede.fast"
+vaerdi = 1850
+enhed = "kr_aar"
+kilde = "Tinglysningsafgiftsloven § 4: fast afgift 1.850 kr. ved tinglysning af skøde (2026); Skatteministeriet, faktaark om tinglysning (FFL26), og Den juridiske vejledning E.B.3.1.2.1 (research-014c R403)"
+status = "verificeret"
+
+[[post]]
+id = "tinglysning.skoede.sats"
+vaerdi = 0.006
+enhed = "brok"
+kilde = "Tinglysningsafgiftsloven § 4: 0,6 % af ejerskiftesummen (2026); Den juridiske vejledning E.B.3.1.2.1"
+status = "verificeret"
+
+[[post]]
+id = "tinglysning.pant.fast"
+vaerdi = 1825
+enhed = "kr_aar"
+kilde = "Tinglysningsafgiftsloven § 5: fast afgift 1.825 kr. ved tinglysning af pant (2026); skat.dk, nyhedsbrev \"Tinglysningsafgift – ny afgiftssats pr. 1. januar 2026\""
+status = "verificeret"
+
+[[post]]
+id = "tinglysning.pant.sats"
+vaerdi = 0.0125
+enhed = "brok"
+kilde = "Tinglysningsafgiftsloven § 5: 1,25 % af pantets beløb fra 1.1.2026 (før 1,45 %); skat.dk, nyhedsbrev \"Tinglysningsafgift – ny afgiftssats pr. 1. januar 2026\""
+status = "verificeret"
