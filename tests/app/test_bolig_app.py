@@ -136,7 +136,8 @@ def test_boligkortet_har_fuld_opdeling_pr_maaned():
     i = 0
     poster = b["poster"]
     navne = [p["noegle"] for p in poster]
-    assert navne == ["ejendomsvaerdiskat", "nedslag", "grundskyld", "skatterabat", "indefrosset", "rente_bidrag", "afdrag"]
+    assert navne == ["ejendomsvaerdiskat", "nedslag", "modregnet", "udenlandsk_skat", "grundskyld", "skatterabat",
+                     "indefrosset", "rente_bidrag", "afdrag"]   # 014g: modregnet og udenlandsk_skat er 0 i Danmark
     i_alt = sum(p["maaned"][i] for p in poster)
     assert i_alt == pytest.approx(b["skat_maaned"][i] + b["ydelse_maaned"][i])
     assert next(p for p in poster if p["noegle"] == "nedslag")["maaned"][i] < 0
@@ -188,3 +189,42 @@ def test_uden_valg_ingen_prisudvikling():
     v = app.beregn(json.dumps(med(GUIDE, HUS)), IDAG)["data"]
     x = v["boliger"]["liste"][0]
     assert x["prisudvikling"] is None and x["vaerdi_lav"] == x["vaerdi"]
+
+
+# ── 014g T307: boliger i udlandet gennem app og visning ───────────────────────
+
+SVENSK = {"id": "se", "type": "sommerhus", "anvendelse": "fritid", "navn": "Sommerhus Sverige", "land": "SE",
+          "ejendomsvaerdi": 1500000, "taxeringsvaerdi": 1000000, "vaerdi": 2500000, "dbo_fritaget": False,
+          "laan": [{"id": "l1", "type": "fast", "restgaeld": 500000, "rente_pct": 3, "bidragssats_pct": 0,
+                    "restloebetid_aar": 20}]}
+SPANSK = {"id": "es", "type": "sommerhus", "anvendelse": "fritid", "land": "andet", "valuta": "EUR",
+          "ejendomsvaerdi": 1000000, "lokal_skat_aar": 1000, "vaerdi": 200000, "dbo_fritaget": True}
+
+
+def test_udland_oversaettes():
+    profil, _ = til_kerne(med(GUIDE, HUS, SVENSK, SPANSK))
+    _, se, es = profil.boliger
+    assert (se.land, se.valuta, se.taxeringsvaerdi, se.lokal_skat_aar) == ("SE", "SEK", 1000000, None)
+    assert (es.land, es.valuta, es.lokal_skat_aar, es.dbo_fritaget) == ("andet", "EUR", 1000, True)
+    assert profil.boliger[0].valuta == "DKK"
+
+
+def test_udland_vises_med_poster_og_kurs():
+    v = app.beregn(json.dumps(med(GUIDE, HUS, SVENSK, SPANSK)), IDAG)["data"]
+    b = {x["id"]: x for x in v["boliger"]["liste"]}
+    noegler = [p["noegle"] for p in b["se"]["poster"]]
+    assert {"udenlandsk_skat", "modregnet"} <= set(noegler)
+    for x in b.values():          # posterne summerer til boligskat plus ydelse
+        for i in range(len(v["boliger"]["aldre"])):
+            assert sum(p["maaned"][i] for p in x["poster"]) == pytest.approx(
+                x["skat_maaned"][i] + x["ydelse_maaned"][i], abs=0.01)
+    k = v["boliger"]["valuta"]
+    assert set(k["kurser"]) == {"SEK", "EUR"} and k["dato"] and "Nationalbank" in k["kilde"]
+    koder = [a["kode"] for a in v["boliger"]["advarsler"]]
+    assert koder.count("UDLAND_GRUNDLAG") == 2 and "UDLAND_DBO" in koder
+    assert any(s["id"] == "valuta.kurser" for s in v["satser"])
+
+
+def test_danske_boliger_har_ingen_valutadel():
+    v = app.beregn(json.dumps(med(GUIDE, HUS)), IDAG)["data"]
+    assert v["boliger"]["valuta"] is None

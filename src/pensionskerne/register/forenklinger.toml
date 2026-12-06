@@ -239,3 +239,21 @@ beskrivelse = "Det lave og høje forløb for boligens værdi regner hvert år fo
 begrundelse = "Det giver et enkelt og gennemskueligt spænd ud fra, hvor meget priserne har svinget fra år til år."
 betydning = "Boligpriser har lange op- og nedture. Det virkelige spænd kan derfor være bredere end vist."
 kilde = "Feature 014e, research-014e R205"
+
+[[forenkling]]
+id = "udland_kurs_fast"
+omfang = "markeret"
+titel = "Valutakursen står fast"
+beskrivelse = "Beløb i fremmed valuta, fx din boligs værdi, lån og skat i udlandet, regner vi om til kroner med den samme kurs hvert år."
+begrundelse = "Ingen kan forudsige kursen. Den seneste officielle kurs fra Nationalbanken er det mest neutrale bud."
+betydning = "Stiger kronen i forhold til valutaen, bliver værdi, lån og skat i udlandet mindre i kroner end vist, og omvendt. Euroen svinger kun lidt over for kronen."
+kilde = "Feature 014g, research-014g R304"
+
+[[forenkling]]
+id = "udland_foelger_inflation"
+omfang = "markeret"
+titel = "Boliger i udlandet følger den danske inflation"
+beskrivelse = "Værdien af en bolig i udlandet, grundlaget for den danske skat og skatten i landet stiger med den inflation, du har valgt."
+begrundelse = "Vi har ikke prisindeks for boliger i andre lande. Inflationen er et neutralt skøn."
+betydning = "Stiger boligpriserne eller skatten i landet mere end inflationen, bliver værdien og skatten højere end vist, og omvendt."
+kilde = "Feature 014g, beslutning 3 (produktejer 2026-12-06)"
