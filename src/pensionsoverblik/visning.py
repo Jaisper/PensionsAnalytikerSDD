@@ -114,6 +114,10 @@ def _boliger(res: Fremskrivning, advarsler: list[dict]) -> dict | None:
             "indefrosset_maaned": serie(lambda b: b.indefrosset / MAANEDER),
             "ydelse_maaned": serie(lambda b: b.ydelse / MAANEDER),  # 014b
             "restgaeld": serie(lambda b: b.restgaeld),
+            # 014e: værdi og friværdi ved lav og høj prisudvikling, og områdets reale prisindeks (første år = 100)
+            "vaerdi_lav": serie(lambda b: b.vaerdi_lav), "vaerdi_hoej": serie(lambda b: b.vaerdi_hoej),
+            "frivaerdi_lav": serie(lambda b: b.frivaerdi_lav), "frivaerdi_hoej": serie(lambda b: b.frivaerdi_hoej),
+            "prisudvikling": _prisudvikling(res.prisudvikling.get(id)),
             # Fuld opdeling pr. måned (produktejer 2026-12-02): skatten før nedslag, nedslagene og rabatten som
             # minus, grundskyld, det indefrosne som minus, rente og bidrag og afdrag. Summen er boligudgiften.
             "poster": [{"noegle": n, "titel": t, "maaned": serie(lambda b, f=f: f(b) / MAANEDER)} for n, t, f in (
@@ -126,6 +130,16 @@ def _boliger(res: Fremskrivning, advarsler: list[dict]) -> dict | None:
                 ("afdrag", "Afdrag", lambda b: b.afdrag))],
         })
     return {"aldre": [a.alder for a in res.aar], "liste": liste, "advarsler": advarsler}
+
+
+def _prisudvikling(p) -> dict | None:
+    """Områdets prisudvikling (014e) til visning: realt indeks med første år = 100."""
+    if p is None:
+        return None
+    foerste = p.serie[min(p.serie)]
+    return {"omraade_navn": p.omraade_navn, "aarsag": p.aarsag, "fra": p.fra, "til": p.til,
+            "forventet": p.forventet, "sigma": p.sigma,
+            "serie": [[aar, round(v / foerste * 100, 1)] for aar, v in sorted(p.serie.items())]}
 
 
 def _hovedtal_bolig(hovedtal: dict, res: Fremskrivning) -> None:

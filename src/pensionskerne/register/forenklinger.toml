@@ -190,9 +190,9 @@ id = "bolig_vurdering_foelger_inflation"
 omfang = "markeret"
 titel = "Boligens vurdering følger inflationen"
 beskrivelse = "Vi regner med, at ejendomsværdien og grundværdien stiger med inflationen hvert år. Så er skatten på din bolig den samme i dagens kroner, bortset fra nedslag og rabat, som står fast i kroner."
-begrundelse = "Boligpriserne kan gå både op og ned, og vi kender ikke de fremtidige vurderinger. Inflationen er et neutralt skøn. Prisudviklingen kommer i en senere udgave."
+begrundelse = "Boligpriserne kan gå både op og ned, og vi kender ikke de fremtidige vurderinger. Inflationen er et neutralt skøn. Du kan i stedet vælge områdets historiske prisudvikling."
 betydning = "Stiger boligpriserne mere end inflationen, bliver din boligskat højere end vist, og omvendt."
-kilde = "Feature 014a, research R001 og R005; 014e erstatter skønnet"
+kilde = "Feature 014a, research R001 og R005; feature 014e (standard, når prisudviklingen ikke er valgt)"
 
 [[forenkling]]
 id = "laan_fast_rente"
