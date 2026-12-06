@@ -17,28 +17,16 @@ Krympning, Z og vinduer er modelvalg i koden (spec FR-005), som udjævningens ko
 from __future__ import annotations
 
 import statistics
-from dataclasses import dataclass
 
+from .model import Prisudvikling
 from .register.opslag import Regelopslag
 
 KRYMPNING = 0.5
 Z_10_90 = 1.28
 HELE_LANDET = "000"
 KVARTALER = 4
+VINDUER = (None, 20, 10)   # hele serien, de seneste 20 eller 10 år
 KATEGORI = {"parcelhus": "0111", "raekkehus": "0111", "ejerlejlighed": "2103", "sommerhus": "0801"}
-
-
-@dataclass(frozen=True)
-class Prisudvikling:
-    omraade: str                 # EJ56-områdekode
-    omraade_navn: str
-    kategori: str
-    aarsag: str | None           # None, "ingen_data" eller "faa_aar", hvis der er faldet tilbage
-    fra: int
-    til: int
-    forventet: float             # real vækst pr. år
-    sigma: float                 # standardafvigelse af årlige reale ændringer
-    serie: dict[int, float]      # realt årsindeks (EJ56 / PRIS8), hele serien
 
 
 def _real_serie(omraade: str, kategori: str, o: Regelopslag) -> dict[int, float]:
