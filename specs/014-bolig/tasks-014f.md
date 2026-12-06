@@ -16,7 +16,7 @@ Test først (Princip IV). Plan: [plan-014f.md](plan-014f.md).
 
 ## Trin 2: app, forklaring og brugerflade
 
-- [ ] T506 `oversaet.py` og `visning.py`: lejeboligen ind; kortet "Boligydelse" og boligkortets poster ud.
-- [ ] T507 Forklaring, forenklinger og metodesiden.
-- [ ] T508 Guiden: "Lejebolig" i "Tilføj bolig"; areal ved leje efter salg. Browsertest, axe, 360 px,
+- [x] T506 `oversaet.py` og `visning.py`: lejeboligen ind; kortet "Boligydelse" og boligkortets poster ud.
+- [x] T507 Forklaring, forenklinger og metodesiden.
+- [x] T508 Guiden: "Lejebolig" i "Tilføj bolig"; areal ved leje efter salg. Browsertest, axe, 360 px,
   Pyodide = CPython.
