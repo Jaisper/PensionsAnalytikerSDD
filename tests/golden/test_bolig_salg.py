@@ -148,6 +148,7 @@ def test_leje_efter_salget_er_en_boligudgift():
     b = bolig(med, 2031)
     assert b.husleje == pytest.approx(96_000) and b.vaerdi == 0 and b.betalt == 0
     assert bolig(med, 2030).husleje == 0
+    assert aar(med, 2031).boligudgift == pytest.approx(96_000)
 
 
 def test_fritidsbolig_salg_giver_forbehold():

@@ -204,6 +204,11 @@ def _boliger(liste: list, hvem: str) -> tuple[Bolig, ...]:
             # 014g: land og valuta; Sverige er altid i SEK, Danmark i kroner, andet land i den valgte valuta
             valuta=_valuta(b), taxeringsvaerdi=valgfri("taxeringsvaerdi"), lokal_skat_aar=valgfri("lokal_skat_aar"),
             dbo_fritaget=bool(b.get("dbo_fritaget", False)),
+            # 014c: salg og køb
+            salgsaar=_heltal(b.get("salgsaar"), f"{felt}.salgsaar"), salgspris=valgfri("salgspris"),
+            salgsomkostninger=valgfri("salgsomkostninger"), provenu_i_plan=bool(b.get("provenu_i_plan", True)),
+            husleje_maaned=valgfri("husleje_maaned"), koebsaar=_heltal(b.get("koebsaar"), f"{felt}.koebsaar"),
+            koebspris=valgfri("koebspris"),
         ))
     return tuple(boliger)
 

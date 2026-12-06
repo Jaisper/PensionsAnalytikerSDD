@@ -17,8 +17,8 @@ Test først (Princip IV). Plan: [plan-014c.md](plan-014c.md).
 
 ## Trin 2: app, forklaring og brugerflade
 
-- [ ] T406 `oversaet.py` og `visning.py`: felterne ind; provenu, køb og husleje ud.
-- [ ] T407 Forklaringer, forenklinger og metodesiden.
+- [x] T406 `oversaet.py` og `visning.py`: felterne ind; provenu, køb og husleje ud.
+- [x] T407 Forklaringer, forenklinger og metodesiden.
 - [ ] T408 Guiden: afsnittet "Salg (valgfrit)" i boligkortet; "Bagefter: køb" opretter den nye bolig.
 - [ ] T409 Tidslinjen: en række pr. bolig; enden kan trækkes (mus, finger, tastatur) til salgsåret.
   Browsertest, axe, 360 px, Pyodide = CPython.
