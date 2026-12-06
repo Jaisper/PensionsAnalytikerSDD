@@ -194,7 +194,9 @@ def _boliger(liste: list, hvem: str) -> tuple[Bolig, ...]:
         boliger.append(Bolig(
             id=id, type=_kraev(b, "type", f"{felt}.type"), anvendelse=str(b.get("anvendelse") or "helaar"),
             navn=str(b.get("navn") or ""), land=str(b.get("land") or "DK"),
-            ejendomsvaerdi=_tal(_kraev(b, "ejendomsvaerdi", f"{felt}.ejendomsvaerdi"), f"{felt}.ejendomsvaerdi"),
+            # 014f: en lejebolig har ingen ejendomsværdi
+            ejendomsvaerdi=0.0 if b.get("type") == "leje" else
+            _tal(_kraev(b, "ejendomsvaerdi", f"{felt}.ejendomsvaerdi"), f"{felt}.ejendomsvaerdi"),
             grundvaerdi=_tal(b.get("grundvaerdi"), f"{felt}.grundvaerdi"),
             kommune=str(b.get("kommune") or "").strip() or None,
             erhvervet_senest_1998=bool(b.get("erhvervet_senest_1998", False)), ejerandel=andel,
@@ -208,7 +210,7 @@ def _boliger(liste: list, hvem: str) -> tuple[Bolig, ...]:
             salgsaar=_heltal(b.get("salgsaar"), f"{felt}.salgsaar"), salgspris=valgfri("salgspris"),
             salgsomkostninger=valgfri("salgsomkostninger"), provenu_i_plan=bool(b.get("provenu_i_plan", True)),
             husleje_maaned=valgfri("husleje_maaned"), koebsaar=_heltal(b.get("koebsaar"), f"{felt}.koebsaar"),
-            koebspris=valgfri("koebspris"),
+            koebspris=valgfri("koebspris"), areal_m2=valgfri("areal_m2"),  # 014f
         ))
     return tuple(boliger)
 

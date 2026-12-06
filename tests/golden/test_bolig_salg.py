@@ -144,7 +144,9 @@ def test_1998_nedslaget_mistes_ved_koeb():
 
 def test_leje_efter_salget_er_en_boligudgift():
     uden, med = regn(SALG), regn(replace(SALG, husleje_maaned=8_000))
-    assert [a.disponibel for a in med.aar] == [a.disponibel for a in uden.aar]   # hovedtallet uændret (FR-007)
+    # Hovedtallet ændres kun af boligydelsen (014f; skattefri indtægt), ikke af huslejen (FR-007)
+    ydelse = lambda a: sum(k.brutto for k in a.kilder if k.type == "boligydelse")  # noqa: E731
+    assert [a.disponibel - ydelse(a) for a in med.aar] == pytest.approx([a.disponibel for a in uden.aar])
     b = bolig(med, 2031)
     assert b.husleje == pytest.approx(96_000) and b.vaerdi == 0 and b.betalt == 0
     assert bolig(med, 2030).husleje == 0

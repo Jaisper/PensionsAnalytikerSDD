@@ -831,13 +831,32 @@ regnet med og vises som forbehold.
 Bagefter kan borgeren:
 - **købe en ny bolig**: den står i listen med købsår, og købsprisen plus tinglysningsafgift af skøde og
   pant minus nye lån trækkes fra opsparingen i købsåret. Den nye bolig har ikke 1998-nedslaget.
-- **leje**: huslejen er en boligudgift.
+- **leje**: huslejen er en boligudgift, og der kan være boligydelse (014f, herunder).
 - **ingen af delene.**
 
 Den indefrosne gæld ved salget regnes på forhånd uden pensionistnedslagets loft på årets indefrysning
 (forenklingen<!-- teknisk --> `salg_indefrosset_forud`<!-- /teknisk -->).
 
-Boligskatterne, ydelsen og huslejen ændrer **ikke** hovedtallet. Det er stadig det faste beløb efter skat. Et salg kan ændre det, når provenuet bruges i udbetalingen. Under hovedtallet står
+**Lejebolig og boligydelse (014f<!-- teknisk -->, `regler/boligydelse.py`<!-- /teknisk -->)**: En lejer angiver
+huslejen pr. måned uden varme, vand og el og boligens areal, eller lejer efter et salg. Fra det år, husstanden
+får folkepension, regnes boligydelse efter lov om individuel boligstøtte (LBK nr. 995 af 1. juli 2025):
+- Boligudgiften er huslejen, for højst 65 m² for én og 20 m² mere for hver ekstra person (§ 12, stk. 2), og
+  højst registrets loft (§ 14).
+- Ydelsen er 75 % af boligudgiften plus et tillæg minus 22,5 % af husstandsindkomsten over en grænse
+  (§ 21, stk. 1). Borgeren betaler selv mindst 11 % af indkomsten og mindst et fast beløb (stk. 2). Der er et
+  loft (§ 23), beløbet er deleligt med 12 (§ 24), og under et minimum udbetales intet (§ 33).
+- Husstandsindkomsten er personlig indkomst, positiv kapitalindkomst og aktieindkomst for husstanden uden
+  ældrecheck og mediecheck (§ 8, stk. 1) plus et formuetillæg på 10 % og 20 % af den likvide formue over
+  to grænser (§ 8 a).
+- Ydelsen er skattefri (ligningsloven § 7 F) og en indtægt i det faste beløb (kortet "Boligydelse"). Derfor
+  ser "Find bedste plan" også på den. Et par deler den efter andelen af huslejen.
+
+Satserne står i registret (`boligydelse.*`). Boligsikring før folkepensionen og boligydelse som lån til
+ejere (§ 31) er ikke regnet med og vises som forudsætning. Forenklinger<!-- teknisk -->
+`boligydelse_husleje_uden_forbrug` og `boligydelse_formue_likvid`<!-- /teknisk -->: huslejen uden tillæg
+for vand og vedligeholdelse, og formuen er den likvide formue.
+
+Boligskatterne, ydelsen på lånene og huslejen ændrer **ikke** hovedtallet. Det er stadig det faste beløb efter skat. Et salg kan ændre det, når provenuet bruges i udbetalingen, og boligydelsen hæver det. Under hovedtallet står
 "heraf til bolig" og "tilbage efter boligudgifter" for det første år med det faste beløb. Boligerne har deres
 egen sektion med to diagrammer (boligudgift pr. måned og friværdi og gæld) og et kort pr. bolig med hele
 opdelingen pr. måned og år for år. Friværdien tæller ikke som likvid
@@ -1044,7 +1063,7 @@ build af siden, alle browsertests og først derefter udgivelse. Fejler en test, 
 
 ### 13.1 Forenklinger
 
-Forenklingsregistret<!-- teknisk --> ([`forenklinger.toml`](../src/pensionskerne/register/forenklinger.toml))<!-- /teknisk --> har 29
+Forenklingsregistret<!-- teknisk --> ([`forenklinger.toml`](../src/pensionskerne/register/forenklinger.toml))<!-- /teknisk --> har 31
 forenklinger med begrundelse og betydning for resultatet. Seks gælder altid, de øvrige kun i de år,
 kernen markerer dem, og de vises ved resultatet. Blandt de vigtigste:
 

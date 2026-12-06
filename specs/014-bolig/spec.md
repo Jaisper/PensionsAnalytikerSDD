@@ -67,8 +67,9 @@ fordi den kun påvirker værdien, ikke cashflowet, før 014c.
 | Gevinst ved salg af egen helårsbolig er skattefri (parcelhusreglen) | Ejendomsavancebeskatningsloven § 8 | uverificeret |
 | Tinglysningsafgift ved skøde og pant: fast afgift plus en procent af købesum/pantsum | Tinglysningsafgiftsloven | uverificeret (satser i registret) |
 | Nedsparingslån: belåning op til 60 % af værdien; gældsfaktorkravet gælder ikke ved tilstrækkelig sikkerhed | Finanstilsynet (2022); [Bolius](https://www.bolius.dk/pensionist-saadan-faar-du-et-laan-i-din-frivaerdi-99227) | sekundær |
-| Boligstøtte for folkepensionister (lejere): afhænger af husstandens indkomst, husleje og areal | Lov om individuel boligstøtte | uverificeret |
-| Boligydelse for pensionister i ejerbolig ydes helt eller delvist som lån | Lov om individuel boligstøtte | uverificeret |
+| Boligydelse for folkepensionister (lejere): 75 % af boligudgiften + tillæg − 22,5 % af husstandsindkomsten over en grænse; egenbetaling mindst 11 % af indkomsten; loft over boligudgift og ydelse; areal 65 m² + 20 m² pr. ekstra person; formuetillæg 10/20 % | Lov om individuel boligstøtte §§ 2, 4, 8, 8 a, 12, 14, 21, 23, 24, 33 (LBK nr. 995 af 01/07/2025, læst); [bm.dk, satser 2026](https://bm.dk/satser/satser-for-2026/boligstoette) | verificeret |
+| Boligydelse for pensionister i ejer- og andelsbolig ydes som lån | Lov om individuel boligstøtte § 31 (LBK nr. 995 af 01/07/2025, læst) | verificeret |
+| Boligstøtte er skattefri | Ligningsloven § 7 F; Den juridiske vejledning C.A.2.5.2.7 | sekundær |
 | Renter på lån efter lov om individuel boligstøtte kan ikke fradrages | Den juridiske vejledning C.A.11.2 | sekundær |
 | **Udenlandsk ejendom (014g)**: Personer med fuld skattepligt til Danmark betaler dansk ejendomsværdiskat af udenlandske ejerboliger og fritidsboliger med samme satser | Ejendomsskatteloven; [BDO](https://www.bdo.dk/da-dk/faglig-info/depechen/depechen-artikler-2025/vigtig-info-til-ejere-af-ferieboliger-i-udlandet) | sekundær |
 | Grundlaget for udenlandske ejendomme er fra 2024 en beregnet markedsværdi pr. 1.1.2022, som borgeren selv indberetter, reguleret med Skattestyrelsens indekstal | Ejendomsskatteloven; [skat.dk, indekstal](https://skat.dk/borger/bolig-og-ejendomme/ejendom-i-udlandet/indekstal) | sekundær |
@@ -176,6 +177,18 @@ hentedato og tabel-id (Princip II). Ingen kald med borgerens data under kørsel 
   (produktejer 2026-12-06, alle som foreslået)
 - Placering: Boligerne står siden gennemsynet 2026-12-02 i deres eget panel "Dine boliger" og ikke i
   pensionens tidslinje. Den trækbare bjælke for salgsåret står derfor i boligens kort i panelet (FR-015).
+
+### Session 2026-12-06 (014f)
+
+- Q: Hvor står boligydelsen? → A: **I det faste beløb**, som en skattefri indtægt og en egen kilde
+  (som pensionstillægget). Optimeringen ser den. Boligkortet viser huslejen og boligydelsen.
+- Q: Hvordan angiver en lejer sin bolig? → A: **Ny type "Lejebolig"** med husleje pr. måned og areal.
+  Leje efter et salg (014c) får også areal.
+- Q: Forbrug? → A: **Husleje uden varme, vand og el.** Forenkling.
+- Q: Afgrænsning? → A: **Kun boligydelse til lejere fra folkepensionen.** Ikke boligsikring før
+  folkepensionen og ikke boligydelse som lån til ejere og andelshavere (forudsætning). Par: husstandens
+  indkomst og formue, fordelt efter andelen af huslejen (standard 50/50).
+  (produktejer 2026-12-06, alle som foreslået)
 
 ## Boligværdi og prisudvikling (014e)
 
