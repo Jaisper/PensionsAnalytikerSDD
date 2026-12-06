@@ -555,6 +555,25 @@
           </h2>
           <div class="panel__indhold" id="bolig-panel-indhold" hidden>
             <p class="sektion__intro"><span class="kroner-stort">I dagens kroner</span>, din andel. Boligudgiften er boligskatten og ydelsen på dine lån. Den er ikke trukket fra dit faste beløb; rentefradraget er. Friværdien er værdien minus restgæld og indefrosset skat. Den tæller ikke som opsparing.</p>
+            <!-- 014e: boligens værdi følger inflationen (standard) eller områdets historiske prisudvikling -->
+            <div class="bolig-prisvalg">
+              <div class="felt">
+                <label for="boligpris">Boligens værdi følger</label>
+                <select id="boligpris" aria-describedby="boligpris-hjaelp">
+                  <option value="inflation">Inflationen (standard)</option>
+                  <option value="historisk">Prisudviklingen i dit område</option>
+                </select>
+              </div>
+              <div class="felt" id="boligpris-vindue-felt" hidden>
+                <label for="boligpris-vindue">Ud fra perioden</label>
+                <select id="boligpris-vindue">
+                  <option value="">Hele perioden med tal</option>
+                  <option value="20">De seneste 20 år</option>
+                  <option value="10">De seneste 10 år</option>
+                </select>
+              </div>
+              <p class="felt__hjaelp" id="boligpris-hjaelp">Med prisudviklingen i dit område viser vi et lavt, et forventet og et højt bud på værdien. Boligskatten følger det forventede. Det faste beløb ændrer sig ikke.</p>
+            </div>
             <div class="bolig-grafer">
               <figure class="graf-ramme graf-ramme--bolig"><canvas id="boligudgift-graf" role="img" aria-label="Diagram over din boligudgift pr. måned pr. alder: boligskat, rente og bidrag og afdrag. Tallene findes også i tabellen ved hver bolig."></canvas></figure>
               <figure class="graf-ramme graf-ramme--bolig"><canvas id="boligformue-graf" role="img" aria-label="Diagram over friværdi, restgæld og indefrosset skat i dine boliger pr. alder. Tallene findes også i tabellen ved hver bolig."></canvas></figure>
