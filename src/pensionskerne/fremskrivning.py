@@ -31,7 +31,7 @@ from .regler.ordninger import engangs_netto, indbetalingsloft, livsvarig_ydelse,
 from .regler.skat import beregn_skat, fordel
 from .regler.udbetalingsalder import tidligste_udbetalingsalder
 from .regler.ydelser import aeldrecheck, mediecheck, tillaegsprocent
-from .laan import LaanAar, laaneplan
+from .laan import RENTESTIGNING_FRA_AAR, LaanAar, laaneplan
 from .jaevn import BUFFER_MAKS_ITERATIONER, BUFFER_TOLERANCE_KR, baand, beregn_jaevn, vaegte
 from .prognose import beregn_branchestandard
 from .validering import valider
@@ -360,7 +360,7 @@ def beregn(
 
     aarets_opslag: dict[int, Regelopslag] = {}  # genbruges på tværs af bufferens iterationer
     # 014b: lånene år for år (hele boligen) og renter og bidrag med ejerandelen (negativ kapitalindkomst).
-    laaneplaner = _laaneplaner(profil, alder_nu, tabel_slut)
+    laaneplaner = _laaneplaner(profil, alder_nu, tabel_slut, antagelser.rentestigning_variabel)
     renteudgifter: dict[int, float] = {}
     for bolig in profil.boliger:
         for alder, la in laaneplaner.get(bolig.id, {}).items():
@@ -582,6 +582,8 @@ def beregn(
             if renter and alder == tabel_start:
                 if any(l.type == "variabel" for b in profil.boliger for l in b.laan):
                     o.marker("forenkling:laan_fast_rente")
+                    if antagelser.rentestigning_variabel:
+                        o.marker("forenkling:laan_rentestigning_fra_naeste_aar")
                 if aegtefaelle:
                     o.marker("forenkling:skattenedslag_ikke_overfoert")
             aktieindkomst = bufferen.aktieindkomst.get(alder, 0.0)
@@ -965,8 +967,10 @@ def beregn(
     )
 
 
-def _laaneplaner(profil: Pensionsprofil, alder_nu: int, tabel_slut: int) -> dict[str, dict[int, LaanAar]]:
-    """Lånene år for år fra i dag (014b), for hele boligen: pr. lån (`<bolig>#<lån>`) og samlet pr. bolig."""
+def _laaneplaner(profil: Pensionsprofil, alder_nu: int, tabel_slut: int,
+                 rentestigning: float = 0.0) -> dict[str, dict[int, LaanAar]]:
+    """Lånene år for år fra i dag (014b), for hele boligen: pr. lån (`<bolig>#<lån>`) og samlet pr. bolig.
+    Med `rentestigning` stiger renten på variabelt forrentede lån fra næste år (T112)."""
     foedselsaar = profil.foedselsdato.year
     aar = range(alder_nu, tabel_slut + 1)
     planer: dict[str, dict[int, LaanAar]] = {}
@@ -974,8 +978,10 @@ def _laaneplaner(profil: Pensionsprofil, alder_nu: int, tabel_slut: int) -> dict
         samlet = {alder: LaanAar(0.0, 0.0, 0.0, 0.0) for alder in aar}
         for laan in bolig.laan:
             fri = laan.afdragsfri_til_aar - (foedselsaar + alder_nu) + 1 if laan.afdragsfri_til_aar else 0
+            tillaeg = rentestigning if laan.type == "variabel" else 0.0
             plan = dict(zip(aar, laaneplan(laan.restgaeld, laan.rente, laan.bidragssats, laan.restloebetid_aar, fri,
-                                           laan.type, len(aar))))
+                                           laan.type, len(aar), rentetillaeg=tillaeg,
+                                           tillaeg_fra_aar=RENTESTIGNING_FRA_AAR)))
             planer[f"{bolig.id}#{laan.id}"] = plan
             samlet = {alder: LaanAar(*(getattr(samlet[alder], f) + getattr(plan[alder], f)
                                        for f in ("rente", "bidrag", "afdrag", "restgaeld"))) for alder in aar}

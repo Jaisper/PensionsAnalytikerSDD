@@ -31,7 +31,9 @@ Test først (Princip IV).
   Metodesiden og forenklingen for § 11, stk. 4.
 - [x] T111 Brugerflade: "Tilføj lån" i boligkortet med underkort, fokus og fejl ved feltet. Gem og
   åbn. Browsertest, axe, 360 px, Pyodide = CPython.
-- [ ] T112 Usikkerheden: scenariet med +2 procentpoint på variabel rente fra næste rentetilpasning.
+- [x] T112 Scenariet med +2 procentpoint på variabel rente. Vises i "Dine boliger" (ikke i usikkerhedstabellen,
+  der handler om det faste beløb, som en højere rente næsten ikke ændrer). Fra næste år, fordi lånet ikke kender
+  sin rentetilpasning (forenklingen `laan_rentestigning_fra_naeste_aar`). Ydelsen regnes om som ny annuitet.
 
 ## Ændringer efter produktejerens gennemsyn (2026-12-02)
 
