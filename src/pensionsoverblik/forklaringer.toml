@@ -43,6 +43,7 @@ inventar = [
   "Forbehold: information, ikke rådgivning",
   "Boligskatter: ejendomsværdiskat, grundskyld, nedslag, skatterabat og indefrysning",
   "Lån i boligen: ydelse, rente, bidrag, afdrag og fradrag",
+  "Boligens værdi og prisudvikling: inflation eller historisk for området, lav, forventet og høj",
 ]
 
 [[emne]]
@@ -657,3 +658,13 @@ advarsler = ["AFDRAGSFRIHED_UDLOEBER"]
 niveau1 = "Har du lån i din bolig, betaler du rente, bidrag og afdrag. Det kaldes ydelsen. Du får fradrag for renten og bidraget. Det sænker din skat. Ydelsen trækker vi ikke fra det faste beløb. Den står under det som en del af din boligudgift."
 niveau2 = "Et realkreditlån betales fire gange om året. Ydelsen er den samme hver gang, indtil lånet er betalt. I starten er det mest rente, til sidst mest afdrag. Bidraget er en procent af det, du skylder. Er lånet afdragsfrit, betaler du kun rente og bidrag. Bagefter stiger ydelsen. Renten står fast, også på et lån med variabel rente. Rente og bidrag trækkes fra i din kapitalindkomst. Det giver lavere kommuneskat og et nedslag i skatten. Pensionstillægget ændres ikke af fradraget."
 niveau3 = "Ydelsen er en annuitet med terminsrenten (renten delt med antallet af terminer) over restløbetiden; bidraget er bidragssatsen delt med antallet af terminer gange restgælden ved hver termin. Fire terminer for realkreditlån og tolv for banklån (markedspraksis, modelvalg). Renter er kapitalindkomst efter personskattelovens § 4, og løbende bidrag er fradragsberettigede som renter (Den juridiske vejledning om renter på lån i fast ejendom; ligningslovens § 5, stk. 1). Negativ nettokapitalindkomst trækkes fra i den skattepligtige indkomst, men ikke i bundskattens grundlag (§ 6), og giver et nedslag efter § 11. Pensionstillæggets indtægtsgrundlag har kun positiv kapitalindkomst (lov om social pension § 29). Lånet er nominelt og følger ikke inflationen."
+
+[[emne]]
+id = "boligpris"
+titel = "Boligens værdi frem i tiden"
+inventar = ["Boligens værdi og prisudvikling: inflation eller historisk for området, lav, forventet og høj"]
+registerposter = []
+advarsler = ["BOLIGPRIS_HISTORIK", "BOLIGPRIS_FAA_HANDLER"]
+niveau1 = "Vi regner som udgangspunkt med, at din bolig stiger lige så meget som priserne i øvrigt. Så er den lige meget værd i dagens kroner. Du kan i stedet vælge, at den følger, hvordan boligpriserne har udviklet sig i dit område. Så viser vi et lavt, et forventet og et højt bud. Værdien ændrer ikke det faste beløb. Men boligskatten følger med."
+niveau2 = "Med historikken bruger vi Danmarks Statistiks prisindeks for din landsdel og boligtype, så langt tilbage det går, trukket for inflation. Vi regner kun med halvdelen af stigningen, fordi priserne steg ekstra meget i de år, hvor renten faldt kraftigt. Det lave og det høje bud bygger på, hvor meget priserne har svinget fra år til år. Jo længere frem, jo mere jævner årene sig ud. Er der for få handler i din landsdel, bruger vi regionen eller hele landet og siger det."
+niveau3 = "Real serie = EJ56-årsgennemsnit over hele år / PRIS8. Forventet real vækst = ½ · ((s_til / s_fra)^(1 / (til − fra)) − 1) i vinduet (hele serien fra 1992, de seneste 20 eller 10 år). Lav og høj t år frem = (1 + forventet ∓ z · σ / √t)^t med z for 10. og 90. percentil i normalfordelingen, hvor σ er standardafvigelsen af de årlige reale ændringer i vinduet: 10. og 90. percentil for et gennemsnit over t uafhængige år (forenkling). Dækker landsdelen ikke vinduet for boligtypen, bruges regionen og ellers hele landet. Vurderingerne til ejendomsværdiskat og grundskyld følger det forventede forløb (modelvalg). Friværdien tæller ikke som likvid formue (lov om social pension § 72 d)."

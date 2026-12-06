@@ -760,8 +760,9 @@ for hele boligen, og hver person i husstanden betaler sin andel. Kernen regner f
 | Skatterabat | Borgerens eget beløb fra forskudsopgørelsen, fast i kroner og trukket fra skatten, højst til nul | §§ 36–43 |
 | Indefrysning | Årets oplyste indefrosne beløb plus skattens stigning siden i år. Et lille beløb under bagatelgrænsen lånes ikke. Gælden forrentes ved årets udgang | §§ 46–51 og § 61 |
 
-Alle satser og kommunernes promiller står i registret. **Modelvalg**: Vurderingerne følger inflationen
-(forenklingen<!-- teknisk --> `bolig_vurdering_foelger_inflation`<!-- /teknisk -->). Rabat og indefrysning kan ikke regnes ud af de
+Alle satser og kommunernes promiller står i registret. **Modelvalg**: Som standard følger boligens værdi og
+vurderingerne inflationen (forenklingen<!-- teknisk --> `bolig_vurdering_foelger_inflation`<!-- /teknisk -->). Vælges
+historisk prisudvikling, følger de den forventede udvikling nedenfor. Rabat og indefrysning kan ikke regnes ud af de
 tal, borgeren har, så borgeren taster dem. Er felterne tomme, regnes uden, og det oplyses. Indefrysningen
 følger skatten før pensionistnedslaget, så aftrapningen betales og ikke indefryses.
 
@@ -779,6 +780,28 @@ Ydelsen trækkes ikke fra; den står i boligudgiften. Har du et lån med variabe
 boligudgiften og det, der er tilbage efter den, bliver, hvis renten stiger 2 procentpoint fra næste år. Ydelsen
 regnes da om på den resterende løbetid, som ved en rentetilpasning (forenklingen<!-- teknisk -->
 `laan_rentestigning_fra_naeste_aar`<!-- /teknisk -->).
+
+**Boligens værdi og prisudvikling (014e<!-- teknisk -->, `boligpris.py`<!-- /teknisk -->)**: I "Dine boliger" kan
+borgeren vælge, om boligens værdi skal følge inflationen (standard) eller den historiske prisudvikling i området.
+Data er Danmarks Statistiks prisindeks for ejendomssalg (EJ56, kvartaler fra 1992) og forbrugerprisindekset
+(PRIS8). Begge hentes, når siden bygges, og står i registret med hentedato. Området er kommunens landsdel og
+boligtypens kategori (parcel- og rækkehuse er én kategori, ejerlejligheder og sommerhuse hver sin). Dækker
+landsdelen ikke hele perioden for boligtypen, fordi der er for få handler, bruges regionen og ellers hele
+landet, og det oplyses. Den reale serie er årets gennemsnit af de fire kvartaler divideret med
+forbrugerprisindekset; kun hele år tæller.
+
+- **Forventet**: halvdelen af den gennemsnitlige reale stigning pr. år i perioden. Priserne steg kraftigt efter
+  1993, blandt andet fordi renten faldt, og det kan ikke gentages på samme måde (forenklingen<!-- teknisk -->
+  `boligpris_historisk`<!-- /teknisk -->).
+- **Lav og høj**: t år frem er værdien (1 + forventet ∓ 1,28 · σ / √t)^t gange den forventede inflation, hvor σ
+  er standardafvigelsen af de årlige reale ændringer. Det er 10.- og 90.-percentilen, hvis årene er uafhængige
+  (forenklingen<!-- teknisk --> `boligpris_uafhaengige_aar`<!-- /teknisk -->). Boligpriser har lange op- og
+  nedture, så det virkelige spænd kan være bredere.
+- **Periode**: hele serien som standard; de seneste 20 eller 10 år kan vælges.
+
+Vurderingerne til boligskatten følger den forventede udvikling. Lav og høj vises kun som et bånd for værdi og
+friværdi og ændrer hverken skatten eller hovedtallet. En lille graf viser områdets reale prisindeks (første år =
+100) med kilden.
 
 Boligskatterne og ydelsen ændrer **ikke** hovedtallet. Det er stadig det faste beløb efter skat. Under hovedtallet står
 "heraf til bolig" og "tilbage efter boligudgifter" for det første år med det faste beløb. Boligerne har deres
@@ -987,7 +1010,7 @@ build af siden, alle browsertests og først derefter udgivelse. Fejler en test, 
 
 ### 13.1 Forenklinger
 
-Forenklingsregistret<!-- teknisk --> ([`forenklinger.toml`](../src/pensionskerne/register/forenklinger.toml))<!-- /teknisk --> har 19
+Forenklingsregistret<!-- teknisk --> ([`forenklinger.toml`](../src/pensionskerne/register/forenklinger.toml))<!-- /teknisk --> har 26
 forenklinger med begrundelse og betydning for resultatet. Seks gælder altid, de øvrige kun i de år,
 kernen markerer dem, og de vises ved resultatet. Blandt de vigtigste:
 

@@ -190,9 +190,9 @@ id = "bolig_vurdering_foelger_inflation"
 omfang = "markeret"
 titel = "Boligens vurdering følger inflationen"
 beskrivelse = "Vi regner med, at ejendomsværdien og grundværdien stiger med inflationen hvert år. Så er skatten på din bolig den samme i dagens kroner, bortset fra nedslag og rabat, som står fast i kroner."
-begrundelse = "Boligpriserne kan gå både op og ned, og vi kender ikke de fremtidige vurderinger. Inflationen er et neutralt skøn. Prisudviklingen kommer i en senere udgave."
+begrundelse = "Boligpriserne kan gå både op og ned, og vi kender ikke de fremtidige vurderinger. Inflationen er et neutralt skøn. Du kan i stedet vælge områdets historiske prisudvikling."
 betydning = "Stiger boligpriserne mere end inflationen, bliver din boligskat højere end vist, og omvendt."
-kilde = "Feature 014a, research R001 og R005; 014e erstatter skønnet"
+kilde = "Feature 014a, research R001 og R005; feature 014e (standard, når prisudviklingen ikke er valgt)"
 
 [[forenkling]]
 id = "laan_fast_rente"
@@ -221,3 +221,21 @@ beskrivelse = "I scenariet med højere rente stiger renten på dine variabelt fo
 begrundelse = "Vi kender ikke datoen for din næste rentetilpasning. Fra næste år er det forsigtige bud."
 betydning = "Tilpasses din rente først senere, kommer den højere ydelse også senere."
 kilde = "Feature 014b, T112 (produktejer 2026-12-01: +2 procentpoint fra næste rentetilpasning)"
+
+[[forenkling]]
+id = "boligpris_historisk"
+omfang = "markeret"
+titel = "Boligens værdi følger halvdelen af den historiske udvikling"
+beskrivelse = "Du har valgt, at din boligs værdi skal følge prisudviklingen i dit område. Vi bruger halvdelen af den reale stigning i Danmarks Statistiks prisindeks for din landsdel og boligtype, og vurderingerne til boligskatten følger med."
+begrundelse = "Priserne steg kraftigt efter 1993, blandt andet fordi renten faldt. Det kan ikke gentages på samme måde, så vi regner med halvdelen."
+betydning = "Stiger priserne mere, bliver både værdien og boligskatten højere end vist. Stiger de mindre, eller falder de, bliver begge lavere."
+kilde = "Feature 014e, research-014e R205 (produktejer 2026-12-06)"
+
+[[forenkling]]
+id = "boligpris_uafhaengige_aar"
+omfang = "markeret"
+titel = "Spændet regner årene som uafhængige"
+beskrivelse = "Det lave og høje forløb for boligens værdi regner hvert år for sig, som om et godt år ikke gør det næste mere sandsynligt."
+begrundelse = "Det giver et enkelt og gennemskueligt spænd ud fra, hvor meget priserne har svinget fra år til år."
+betydning = "Boligpriser har lange op- og nedture. Det virkelige spænd kan derfor være bredere end vist."
+kilde = "Feature 014e, research-014e R205"
