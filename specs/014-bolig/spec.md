@@ -166,6 +166,15 @@ hentedato og tabel-id (Princip II). Ingen kald med borgerens data under kørsel 
 - Afgrænsning: Bostadsrätt venter til 014h. Skov og landbrug og ubebygget grund er ikke med i 014g.
   (produktejer 2026-12-06, alle som foreslået)
 
+### Session 2026-12-06 (014c)
+
+- Q: Hvor går salgsprovenuet hen? → A: **Borgeren vælger, som for opsparing (013): "Brug i
+  udbetalingen" (standard) eller urørt.** Begge tæller som formue.
+- Q: Hvad kan borgeren vælge efter salget? → A: **Køb af en ny bolig, leje eller intet.** En købt bolig
+  er en ny bolig i listen med købsår.
+- Q: Skal tidslinjens trækbare salgsår (FR-015) med i 014c? → A: **Ja**, og der er også et felt i kortet.
+  (produktejer 2026-12-06, alle som foreslået)
+
 ## Boligværdi og prisudvikling (014e)
 
 Metoden skal være deterministisk, forklarlig og må ikke love, at historien gentager sig.
