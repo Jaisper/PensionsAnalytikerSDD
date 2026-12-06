@@ -156,7 +156,7 @@ def test_indefrysningen_foelger_skattens_stigning():
     ((replace(HUS, ejerandel=1.2),), "boliger[hus].ejerandel"),
     ((replace(HUS, ejendomsvaerdi=-1),), "boliger[hus].ejendomsvaerdi"),
     ((replace(HUS, skatterabat=-1),), "boliger[hus].skatterabat"),
-    ((replace(HUS, land="SE"),), "boliger[hus].land"),
+    ((replace(HUS, land="NO"),), "boliger[hus].land"),          # 014g: kun DK, SE og "andet"
     ((replace(HUS, type="slot"),), "boliger[hus].type"),
     ((replace(HUS, kommune="Atlantis"),), "boliger[hus].kommune"),
 ])

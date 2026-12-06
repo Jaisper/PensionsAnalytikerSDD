@@ -126,8 +126,14 @@ class Bolig:
     indefrosset_gaeld: float | None = None  # samlet indefrosset gæld i dag (primo)
     vaerdi: float | None = None         # borgerens skøn over handelsværdien (visningen); None = ejendomsværdien
     navn: str = ""
-    land: str = "DK"
-    laan: tuple[Laan, ...] = ()         # 014b
+    land: str = "DK"                    # "DK", "SE" eller "andet" (014g)
+    laan: tuple[Laan, ...] = ()         # 014b; beløbene i boligens valuta (014g)
+    # 014g: boliger uden for Danmark. `ejendomsvaerdi` er da beskatningsgrundlaget i kr. fra
+    # forskudsopgørelsen (ESL § 14), og `vaerdi` og lånene er i boligens valuta.
+    valuta: str = "DKK"
+    taxeringsvaerdi: float | None = None    # Sverige: taxeringsvärdet i SEK
+    lokal_skat_aar: float | None = None     # andet land: årets ejendomsskat i lokal valuta
+    dbo_fritaget: bool = False              # fritaget for dansk ejendomsværdiskat efter en DBO
 
 
 @dataclass(frozen=True)
@@ -308,6 +314,9 @@ class BoligAar:
     vaerdi_hoej: float = 0.0
     frivaerdi_lav: float = 0.0
     frivaerdi_hoej: float = 0.0
+    # 014g: den udenlandske ejendomsskat (betalt i udlandet) og den del, der er trukket fra den danske (ESL § 27)
+    udenlandsk_skat: float = 0.0
+    modregnet: float = 0.0
 
     @property
     def ydelse(self) -> float:
@@ -450,6 +459,7 @@ class Fremskrivning:
     prognose: Mapping[str, "Fremskrivning"] | None = None
     # 014e: prisudviklingen pr. bolig-id, når boligpris = "historisk"
     prisudvikling: Mapping[str, Prisudvikling] = field(default_factory=dict)
+    boligvaluta: Mapping[str, str] = field(default_factory=dict)  # 014g: bolig-id → valuta for boliger uden for DKK
 
     def formue_primo(self) -> dict[int, float]:
         """Opsparingen pr. 1. januar pr. alder: ultimo året før, og i dag startsaldoen (013)."""
