@@ -85,7 +85,7 @@ def test_resultatet_viser_boligskatten_uden_at_aendre_hovedtallet(side):
     side.click("#bolig-panel-knap")
     assert side.locator("#boliger-panel .bolig-kort").count() == 1
     assert "Friværdi" in side.inner_text("#boliger-panel")
-    assert side.locator("#bolig-advarsler > *").count() == 2
+    assert side.locator("#bolig-advarsler li").count() == 2
     # Egen sektion med egne diagrammer; pensionens tidslinje har ingen boligrække (produktejer 2026-12-02)
     assert side.locator('.tl-raekke[data-type="bolig"]').count() == 0
     assert side.evaluate("tilstand.boligudgiftGraf.data.datasets.length") >= 1
@@ -217,4 +217,52 @@ def test_variabel_rente_viser_rentestigningen_i_boligpanelet(side):
     d = side.evaluate("tilstand.rentestress.dig")
     assert d["efter"]["maaned"] > d["foer"]["maaned"]
     assert side.evaluate("tilstand.v.hovedtal.bolig") == d["foer"]
+    assert side.fejl == []
+
+
+def test_historisk_prisudvikling_i_boligpanelet(side):
+    """014e T209: valget i "Dine boliger", båndet for friværdien, den lille prisgraf med tekst og kilde,
+    hovedtallet uændret, Pyodide = CPython, axe og 360 px."""
+    til_boligtrinnet(side)
+    tilfoej_hus(side)
+    til_resultat_fra_bolig(side)
+    side.click("#bolig-panel-knap")
+    assert side.locator("#boligpris-vindue-felt").is_hidden()
+    assert side.locator("[data-prisgraf]").count() == 0
+    foer = side.evaluate("tilstand.v.hovedtal.maaned")
+    side.select_option("#boligpris", "historisk")
+    side.wait_for_selector("[data-prisgraf]", timeout=60000)
+    assert side.locator("#boligpris-vindue-felt").is_visible()
+    assert side.evaluate("tilstand.aktuelleSvar.antagelser.boligpris") == "historisk"
+    assert side.evaluate("tilstand.v.hovedtal.maaned") == foer
+    tekst = side.inner_text("[data-prisgraf] figcaption")
+    assert "Boligpriserne i" in tekst and "Kilde: Danmarks Statistik, EJ56" in tekst
+    assert side.locator(".bolig-kort dt", has_text="lavt og højt bud").count() == 1
+    labels = side.evaluate("tilstand.boligformueGraf.data.datasets.map((d) => d.label)")
+    assert {"Friværdi, lavt bud", "Friværdi, højt bud"} <= set(labels)
+
+    side.select_option("#boligpris-vindue", "10")
+    side.wait_for_function("() => tilstand.v.boliger.liste[0].prisudvikling?.til - tilstand.v.boliger.liste[0].prisudvikling?.fra === 10",
+                           timeout=60000)
+    g = json.dumps(side.evaluate("tilstand.aktuelleSvar"))
+    b = side.evaluate("([g, d]) => kald('beregn', g, d)", [g, IDAG])
+    c = app.beregn(g, IDAG)
+    assert b["data"]["hovedtal"] == c["data"]["hovedtal"]
+    for felt in ("vaerdi", "vaerdi_lav", "vaerdi_hoej", "frivaerdi_lav", "frivaerdi_hoej", "skat_maaned"):
+        assert b["data"]["boliger"]["liste"][0][felt] == pytest.approx(c["data"]["boliger"]["liste"][0][felt])
+    pb, pc = b["data"]["boliger"]["liste"][0]["prisudvikling"], c["data"]["boliger"]["liste"][0]["prisudvikling"]
+    tal = ("sigma", "forventet")     # stdev kan afvige i sidste decimal mellem Pyodide og CPython
+    assert {k: v for k, v in pb.items() if k not in tal} == {k: v for k, v in pc.items() if k not in tal}
+    assert (pb["sigma"], pb["forventet"]) == pytest.approx((pc["sigma"], pc["forventet"]))
+
+    indlaes_axe(side)
+    fejl = side.evaluate("async () => (await axe.run(document, {runOnly: "
+                         "['wcag2a','wcag2aa','wcag21aa','wcag22aa']})).violations.map(v => v.id)")
+    assert fejl == []
+    side.set_viewport_size({"width": 360, "height": 800})
+    side.wait_for_function("() => document.documentElement.scrollWidth <= 360", timeout=5000)
+
+    side.select_option("#boligpris", "inflation")
+    side.wait_for_function("() => !document.querySelector('[data-prisgraf]')", timeout=60000)
+    assert "boligpris" not in side.evaluate("tilstand.aktuelleSvar.antagelser")
     assert side.fejl == []

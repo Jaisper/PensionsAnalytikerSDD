@@ -494,6 +494,14 @@ thead th { background: var(--graa-50); position: sticky; top: 0; }
 .boliger-liste { grid-template-columns: 1fr; }
 .bolig-grafer { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); margin: 0 0 20px; }
 .graf-ramme--bolig { position: relative; height: 280px; margin: 0; }
+/* 014e: valget af prisudvikling og den lille prisgraf i hvert boligkort */
+.bolig-prisvalg { display: flex; flex-wrap: wrap; gap: 0 20px; align-items: end; margin: 0 0 16px; }
+.bolig-prisvalg .felt { margin: 0; }
+.bolig-prisvalg .felt__hjaelp { flex-basis: 100%; max-width: 640px; }
+.bolig-kort { min-width: 0; }
+.bolig-prisgraf { min-width: 0; margin: 12px 0 0; padding-top: 8px; border-top: 1px solid var(--graa-200); }
+.bolig-prisgraf figcaption p { margin: 6px 0 0; }
+.graf-ramme--prisgraf { position: relative; height: 160px; margin: 0; }
 /* 014b: lånet i rækker med to felter, der hører sammen; én kolonne på smal skærm */
 .laan-kort { border: 1.5px dashed var(--graa-200); border-radius: 8px; padding: 10px 14px 6px; margin: 10px 0 0; min-width: 0; max-width: 640px; }
 .laan-kort legend { font-weight: 600; padding: 0 4px; }

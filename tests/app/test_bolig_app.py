@@ -179,6 +179,7 @@ def test_prisudvikling_oversaettes_og_vises():
     p = x["prisudvikling"]
     assert p["omraade_navn"] == "Landsdel Østjylland" and p["fra"] == p["til"] - 20 and p["aarsag"] is None
     assert p["serie"][0][0] == 1992 and p["serie"][0][1] == 100        # realt indeks, første år = 100
+    assert p["hentet"] and "EJ56" in p["kilde"]                          # kilden vises ved grafen
     koder = [a["kode"] for a in v["boliger"]["advarsler"]]
     assert "BOLIGPRIS_HISTORIK" in koder
 

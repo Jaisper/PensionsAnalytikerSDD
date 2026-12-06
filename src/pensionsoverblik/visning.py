@@ -137,7 +137,9 @@ def _prisudvikling(p) -> dict | None:
     if p is None:
         return None
     foerste = p.serie[min(p.serie)]
-    return {"omraade_navn": p.omraade_navn, "aarsag": p.aarsag, "fra": p.fra, "til": p.til,
+    b = register.boligpriser()
+    return {"hentet": b.hentet, "kilde": "Danmarks Statistik, EJ56 (ejendomssalg) og PRIS8 (forbrugerprisindeks)",
+            "omraade_navn": p.omraade_navn, "aarsag": p.aarsag, "fra": p.fra, "til": p.til,
             "forventet": p.forventet, "sigma": p.sigma,
             "serie": [[aar, round(v / foerste * 100, 1)] for aar, v in sorted(p.serie.items())]}
 
