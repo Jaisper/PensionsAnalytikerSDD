@@ -266,3 +266,64 @@ def test_historisk_prisudvikling_i_boligpanelet(side):
     side.wait_for_function("() => !document.querySelector('[data-prisgraf]')", timeout=60000)
     assert "boligpris" not in side.evaluate("tilstand.aktuelleSvar.antagelser")
     assert side.fejl == []
+
+
+def test_boliger_i_udlandet(side):
+    """014g T309: land i "Tilføj bolig", felterne pr. land, titel "Land · Type", lån i valuta, kurs og posterne
+    i resultatet, Pyodide = CPython, axe og 360 px."""
+    til_boligtrinnet(side)
+    side.select_option("#ny-bolig-type", "sommerhus")
+    side.select_option("#ny-bolig-land", "SE")
+    side.click("#tilfoej-bolig")
+    se = side.evaluate("tilstand.boliger.at(-1).id")
+    assert side.inner_text(f"#{se}-titel") == "Sverige · Sommerhus/fritidshus"
+    assert side.locator(f"#{se}-grundvaerdi").count() == 0 and side.locator(f"#{se}-kommune").count() == 0
+    side.fill(f"#{se}-ejendomsvaerdi", "1.500.000")
+    side.fill(f"#{se}-taxeringsvaerdi", "1.000.000")
+    side.fill(f"#{se}-vaerdi", "2.500.000")
+    side.click(f"#{se}-tilfoej-laan")
+    assert "(SEK)" in side.inner_text(f"label[for='{se}-l1-restgaeld']")
+    side.fill(f"#{se}-l1-restgaeld", "500.000")
+    side.fill(f"#{se}-l1-rente_pct", "3")
+    side.fill(f"#{se}-l1-restloebetid_aar", "20")
+
+    side.select_option("#ny-bolig-type", "sommerhus")
+    side.select_option("#ny-bolig-land", "andet")
+    side.click("#tilfoej-bolig")
+    es = side.evaluate("tilstand.boliger.at(-1).id")
+    side.select_option(f"#{es}-valuta", "EUR")
+    assert "(EUR, valgfrit)" in side.inner_text(f"label[for='{es}-lokal_skat_aar']")
+    side.fill(f"#{es}-ejendomsvaerdi", "1.000.000")
+    side.fill(f"#{es}-lokal_skat_aar", "1.000")
+    side.fill(f"#{es}-navn", "Huset i Spanien")
+    assert side.inner_text(f"#{es}-titel") == "Huset i Spanien"
+
+    indlaes_axe(side)
+    fejl = side.evaluate("async () => (await axe.run(document, {runOnly: "
+                         "['wcag2a','wcag2aa','wcag21aa','wcag22aa']})).violations.map(v => v.id)")
+    assert fejl == []
+
+    til_resultat_fra_bolig(side)
+    side.click("#bolig-panel-knap")
+    assert side.locator("[data-kurs='SEK']").count() == 1 and side.locator("[data-kurs='EUR']").count() == 1
+    assert "Danmarks Nationalbank" in side.inner_text("[data-kurs='SEK']")
+    assert side.locator(".bolig-kort dt").get_by_text("Skat i udlandet", exact=True).count() == 2
+    assert side.locator(".bolig-kort dt", has_text="Fradrag for skat i udlandet").count() == 2
+    assert side.locator("#bolig-advarsler li", has_text="Grundlaget for en bolig i udlandet").count() == 2
+
+    g = json.dumps(side.evaluate("tilstand.aktuelleSvar"))
+    b = side.evaluate("([g, d]) => kald('beregn', g, d)", [g, IDAG])
+    c = app.beregn(g, IDAG)
+    assert b["data"]["hovedtal"] == c["data"]["hovedtal"]
+    for x, y in zip(b["data"]["boliger"]["liste"], c["data"]["boliger"]["liste"]):
+        for felt in ("skat_maaned", "ydelse_maaned", "frivaerdi", "restgaeld"):
+            assert x[felt] == pytest.approx(y[felt])
+    assert b["data"]["boliger"]["valuta"] == c["data"]["boliger"]["valuta"]
+
+    indlaes_axe(side)
+    fejl = side.evaluate("async () => (await axe.run(document, {runOnly: "
+                         "['wcag2a','wcag2aa','wcag21aa','wcag22aa']})).violations.map(v => v.id)")
+    assert fejl == []
+    side.set_viewport_size({"width": 360, "height": 800})
+    side.wait_for_function("() => document.documentElement.scrollWidth <= 360", timeout=5000)
+    assert side.fejl == []

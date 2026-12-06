@@ -21,6 +21,6 @@ Test først (Princip IV). Plan: [plan-014g.md](plan-014g.md).
 ## Trin 2: app, forklaring og brugerflade
 
 - [x] T307 `oversaet.py` og `visning.py`: felterne ind; posterne, valuta og kurs ud.
-- [ ] T308 Forklaringer og forenklinger; metodesiden.
-- [ ] T309 Brugerflade: land i "Tilføj bolig", felterne pr. land, titel "Land · Type", lån i
+- [x] T308 Forklaringer og forenklinger; metodesiden.
+- [x] T309 Brugerflade: land i "Tilføj bolig", felterne pr. land, titel "Land · Type", lån i
   valuta. Browsertest, axe, 360 px, Pyodide = CPython.

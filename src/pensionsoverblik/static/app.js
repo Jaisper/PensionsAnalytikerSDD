@@ -23,6 +23,9 @@ const TYPER = {
 
 /* Feature 014a: boliger. Typen styrer 1998-nedslaget (ESL § 24 gælder ikke ejerlejligheder). */
 const BOLIGTYPER = { parcelhus: "Villa/parcelhus", raekkehus: "Rækkehus", ejerlejlighed: "Ejerlejlighed", sommerhus: "Sommerhus/fritidshus" };
+const BOLIGLANDE = { DK: "Danmark", SE: "Sverige", andet: "Andet land" };  // 014g
+const UDLANDSVALUTAER = { EUR: "Euro (EUR)", NOK: "Norske kroner (NOK)", GBP: "Britiske pund (GBP)", USD: "Amerikanske dollar (USD)",
+  CHF: "Schweiziske franc (CHF)", SEK: "Svenske kroner (SEK)" };
 /* Feature 014b: lån i boligen. Realkreditlån betales i fire terminer, banklån i tolv (kernens laan.py). */
 const LAANETYPER = { fast: "Realkreditlån, fast rente", variabel: "Realkreditlån, variabel rente", bank: "Banklån" };
 
@@ -367,17 +370,22 @@ function tegnOrdningsliste(rod, liste, saetListe, nyType) {
 /* ── Boliger (feature 014a) ───────────────────────────────────────────── */
 /* Husstandens boliger med samme kort, "Tilføj" og "Fjern" som ordningerne. Beløbene er for hele boligen;
    ejerandelene fordeler skatten på dig og din partner. Fejl fra kernen vises ved feltet. */
-function tilfoejBolig(type) {
+function tilfoejBolig(type, land = "DK") {
   const id = `b${tilstand.naesteBid++}`;
-  const helaar = type !== "sommerhus" && !tilstand.boliger.some((b) => b.anvendelse === "helaar");
+  const helaar = type !== "sommerhus" && land === "DK" && !tilstand.boliger.some((b) => b.anvendelse === "helaar");
   tilstand.boliger.push({ id, type, anvendelse: helaar ? "helaar" : "fritid", navn: "", ejendomsvaerdi: "", grundvaerdi: "",
     kommune: "", erhvervet_senest_1998: false, ejerandel_pct: fuldPartner() ? 50 : 100, ejerandel_partner_pct: fuldPartner() ? 50 : 0,
-    vaerdi: "", skatterabat: "", indefrysning_aar: "", indefrosset_gaeld: "", laan: [] });
+    vaerdi: "", skatterabat: "", indefrysning_aar: "", indefrosset_gaeld: "", laan: [],
+    land, valuta: { DK: "DKK", SE: "SEK" }[land] ?? "EUR", taxeringsvaerdi: "", lokal_skat_aar: "", dbo_fritaget: false });  // 014g
   tegnBoliger();
   $(`#${id}-ejendomsvaerdi`).focus();
 }
 
-const boligtitel = (b) => b?.navn?.trim() || BOLIGTYPER[b?.type] || "Bolig";
+// Titel: borgerens navn, ellers typen, og for udlandet "Land · Type" (spec'ens præsentation, 014g).
+const boligtitel = (b) => b?.navn?.trim()
+  || (udland(b) ? `${b.land === "SE" ? "Sverige" : "Udlandet"} · ${BOLIGTYPER[b?.type] ?? "Bolig"}` : BOLIGTYPER[b?.type] || "Bolig");
+const udland = (b) => !!b?.land && b.land !== "DK";
+const valutaKort = (b) => (udland(b) ? b.valuta : "kr.");
 
 function boligFelt(b, navn, label, hjaelp, input) {
   const id = `${b.id}-${navn}`;
@@ -403,7 +411,7 @@ function tegnBoliger() {
     const anvendelse = el("select", {}, el("option", { value: "helaar", selected: b.anvendelse === "helaar", tekst: "Helårsbolig, du bor der" }),
       el("option", { value: "fritid", selected: b.anvendelse === "fritid", tekst: "Fritidsbolig" }));
     const afkryds = el("input", { type: "checkbox", checked: !!b.erhvervet_senest_1998 });
-    const felter = [
+    const felter = udland(b) ? udlandFelter(b, anvendelse, afkryds, tal, pct) : [
       boligFelt(b, "anvendelse", "Hvordan bruger du boligen?", "Du kan kun have én helårsbolig. Et sommerhus er en fritidsbolig.", anvendelse),
       boligFelt(b, "navn", "Navn (valgfrit)", null, el("input", { value: b.navn ?? "", placeholder: BOLIGTYPER[b.type] })),
       boligFelt(b, "ejendomsvaerdi", "Offentlig ejendomsværdi (kr.)",
@@ -430,6 +438,38 @@ function tegnBoliger() {
   }));
 }
 
+/* 014g: en bolig i Sverige eller et andet land. Grundlaget for den danske skat står i kroner på forskudsopgørelsen;
+   værdi, lokal skat og lån er i boligens valuta. Der er ingen grundskyld, kommune eller indefrysning. */
+function udlandFelter(b, anvendelse, afkryds, tal, pct) {
+  const v = b.valuta;
+  let valuta = null;
+  if (b.land === "andet") {
+    const vaelg = el("select", {}, ...Object.entries(UDLANDSVALUTAER).map(([k, t]) => el("option", { value: k, selected: v === k, tekst: t })));
+    vaelg.addEventListener("change", () => { b.valuta = vaelg.value; tegnBoliger(); $(`#${b.id}-valuta`)?.focus(); });
+    valuta = boligFelt(b, "valuta", "Valuta", "Den valuta, boligens værdi, skat og lån er i. Vi regner om til kroner med Nationalbankens kurs.", vaelg);
+  }
+  const dbo = el("input", { type: "checkbox", checked: !!b.dbo_fritaget });
+  return [
+    boligFelt(b, "anvendelse", "Hvordan bruger du boligen?", "Du kan kun have én helårsbolig. Et sommerhus er en fritidsbolig.", anvendelse),
+    boligFelt(b, "navn", "Navn (valgfrit)", null, el("input", { value: b.navn ?? "", placeholder: boligtitel({ ...b, navn: "" }) })),
+    valuta,
+    boligFelt(b, "ejendomsvaerdi", "Grundlag for dansk ejendomsværdiskat (kr.)",
+      "Det beløb, din danske skat af boligen regnes af. Det står på din forskudsopgørelse ved boligen. For hele boligen.", tal("ejendomsvaerdi")),
+    b.land === "SE" ? boligFelt(b, "taxeringsvaerdi", "Taxeringsvärde (SEK)",
+      "Står på den svenske fastighetstaxering. Vi regner den svenske fastighetsavgift ud af det.", tal("taxeringsvaerdi")) : null,
+    b.land === "andet" ? boligFelt(b, "lokal_skat_aar", `Ejendomsskat i landet om året (${v}, valgfrit)`,
+      "Den skat af boligen, du betaler i landet. Den trækkes fra den danske skat. Ikke afgifter ved køb og lån.", tal("lokal_skat_aar")) : null,
+    boligFelt(b, "erhvervet_senest_1998", "Jeg har ejet boligen siden 1. juli 1998 eller før", "Så får du et nedslag i ejendomsværdiskatten.", afkryds),
+    boligFelt(b, "ejerandel_pct", "Din ejerandel (%)", fuldPartner() ? null : "100, hvis du ejer hele boligen.", pct("ejerandel_pct")),
+    fuldPartner() ? boligFelt(b, "ejerandel_partner_pct", "Din partners ejerandel (%)", "I to tilsammen højst 100 %.", pct("ejerandel_partner_pct")) : null,
+    boligFelt(b, "vaerdi", `Dit skøn over værdien (${v}, valgfrit)`, "Hvad du tror, boligen kan sælges for. Vi bruger det kun til friværdien.", tal("vaerdi")),
+    boligFelt(b, "skatterabat", "Skatterabat om året (kr., valgfrit)",
+      "Ejede du boligen før 2024, har du måske en rabat på den danske skat. Den står på din forskudsopgørelse.", tal("skatterabat")),
+    boligFelt(b, "dbo_fritaget", "Boligen er fritaget for dansk ejendomsværdiskat efter en dobbeltbeskatningsoverenskomst",
+      "Gælder kun i nogle lande, fx Frankrig for boliger købt før 29. november 2007. Står der ingen dansk skat ved boligen på din forskudsopgørelse, er du måske fritaget.", dbo),
+  ];
+}
+
 /* 014b: lånene som underkort i boligkortet, som forløbene i en opdelt ratepension (042). */
 function laanFelter(b) {
   b.laan ??= [];
@@ -452,7 +492,7 @@ function laanFelter(b) {
     const raekke = (...f) => el("div", { class: "laan-kort__raekke" }, ...f);
     return el("fieldset", { class: "laan-kort" }, el("legend", { tekst: `Lån ${i + 1}` }),
       raekke(felt("type", "Type", null, type)),
-      raekke(felt("restgaeld", "Restgæld i dag (kr.)", "Står i netbanken eller på årsopgørelsen fra långiveren. For hele lånet.", tal("restgaeld"), "restgaeld"),
+      raekke(felt("restgaeld", `Restgæld i dag (${valutaKort(b)})`, "Står i netbanken eller på årsopgørelsen fra långiveren. For hele lånet.", tal("restgaeld"), "restgaeld"),
         felt("restloebetid_aar", "Restløbetid (år)", "Antal år, til lånet er betalt ud.", tal("restloebetid_aar", "alder"))),
       raekke(felt("rente_pct", "Rente (%)", "Den pålydende rente. Ved variabel rente regner vi med den nuværende hele vejen.", tal("rente_pct", "alder"), "rente"),
         felt("bidrag_pct", "Bidrag (%)", "Bidragssatsen om året. 0 for banklån.", tal("bidrag_pct", "alder"), "bidragssats")),
@@ -480,7 +520,10 @@ function boligSvar(b) {
     erhvervet_senest_1998: !!b.erhvervet_senest_1998,
     ejerandel_pct: beloeb(b.ejerandel_pct) ?? 100, ejerandel_partner_pct: fuldPartner() ? beloeb(b.ejerandel_partner_pct) ?? 0 : 0,
     vaerdi: valgfri("vaerdi"), skatterabat: valgfri("skatterabat"), indefrysning_aar: valgfri("indefrysning_aar"),
-    indefrosset_gaeld: valgfri("indefrosset_gaeld"), laan: (b.laan ?? []).map(laanSvar) };
+    indefrosset_gaeld: valgfri("indefrosset_gaeld"), laan: (b.laan ?? []).map(laanSvar),
+    // 014g: land og valuta; Danmark sender kun landet
+    land: b.land ?? "DK", ...(udland(b) ? { valuta: b.valuta, taxeringsvaerdi: valgfri("taxeringsvaerdi"),
+      lokal_skat_aar: valgfri("lokal_skat_aar"), dbo_fritaget: !!b.dbo_fritaget } : {}) };
 }
 
 /* Feature 042: en ratepension delt op i 2–3 forløb, hvert med andel (%), start og antal år. Kernen udfolder dem
@@ -1272,13 +1315,21 @@ function tegnBoligPanel(v) {
             ...(spaend ? [x.frivaerdi_lav[i], x.frivaerdi_hoej[i]] : [])].map((y) => el("td", { tekst: kr(y) }))))))));
     return el("article", { class: "bolig-kort" },
       el("h4", { tekst: `${boligtitel(g)}${x.ejerandel < 1 ? ` · ejerandel ${Math.round(x.ejerandel * 100)} %` : ""}` }),
-      el("p", { class: "felt__hjaelp", tekst: `Pr. måned som ${b.aldre[iNu]}-årig:` }), dl(opdeling), dl(status), tabel,
+      el("p", { class: "felt__hjaelp", tekst: `Pr. måned som ${b.aldre[iNu]}-årig:` }), dl(opdeling), dl(status),
+      ...(b.valuta?.pr_bolig?.[x.id] ? [kursEl(b.valuta, b.valuta.pr_bolig[x.id])] : []), tabel,
       ...(x.prisudvikling ? [prisudviklingEl(x.prisudvikling, boligtitel(g))] : []));
   }));
   $("#bolig-advarsler").replaceChildren(...(b.advarsler.length  // li i en ul, som de generelle (axe: listitem)
     ? [el("ul", { class: "advarsler", style: "padding:0;list-style:none;margin:0" }, b.advarsler.map((a) => advarselEl(a)))] : []));
   tegnBoliggrafer(b);
   tegnRentestress();
+}
+
+/* 014g: kursen for en bolig i udlandet. Alle beløb står i kroner. */
+function kursEl(v, valuta) {
+  const dato = v.dato.split("-").reverse().map((x) => String(+x)).join(".");
+  return el("p", { class: "felt__hjaelp", "data-kurs": valuta,
+    tekst: `Beløbene er regnet om til kroner: 1 ${valuta} = ${String(+v.kurser[valuta].toFixed(4)).replace(".", ",")} kr. (Danmarks Nationalbank, ${dato}).` });
 }
 
 /* 014e: boligens værdi følger inflationen (standard) eller områdets historiske prisudvikling. Valget står i
@@ -3276,7 +3327,7 @@ function forbind() {
     $(`#${id}`).addEventListener("input", (e) => { $(`#${id}-v`).textContent = fmt(e.target.value); });
   }
   $("#tilfoej-ordning").addEventListener("click", () => tilfoejOrdning($("#ny-type").value));
-  $("#tilfoej-bolig").addEventListener("click", () => tilfoejBolig($("#ny-bolig-type").value));  // 014a
+  $("#tilfoej-bolig").addEventListener("click", () => tilfoejBolig($("#ny-bolig-type").value, $("#ny-bolig-land").value));  // 014a, 014g
   ["#boligpris", "#boligpris-vindue"].forEach((s) => $(s).addEventListener("change", skiftBoligpris));  // 014e
   for (const pre of ["", "p-"]) $(`#${pre}loen-maaned`).addEventListener("input", () => tegnPensionsRapport(pre));
 

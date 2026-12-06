@@ -803,6 +803,19 @@ Vurderingerne til boligskatten følger den forventede udvikling. Lav og høj vis
 friværdi og ændrer hverken skatten eller hovedtallet. En lille graf viser områdets reale prisindeks (første år =
 100) med kilden.
 
+**Boliger i udlandet (014g<!-- teknisk -->, `regler/udland.py`<!-- /teknisk -->)**: En bolig kan ligge i
+Danmark, Sverige eller et andet land. Med fuld skattepligt betaler borgeren dansk ejendomsværdiskat af
+boligen (ESL § 3, stk. 2) med de samme satser og nedslag. Grundlaget er handelsværdien på et fast tidspunkt
+(§ 14). Borgeren taster det fra forskudsopgørelsen i kroner, og det følger inflationen. Der er ingen
+grundskyld. Skatten i landet trækkes fra den danske ejendomsværdiskat efter 1998- og pensionistnedslaget,
+højst så den danske bliver nul (§ 27). I Sverige regner kernen selv den kommunale fastighetsavgift: en
+fast procent af taxeringsvärdet med et loft pr. hus (sats og loft i registret). I andre lande taster
+borgeren den årlige skat i lokal valuta. Er boligen fritaget efter en dobbeltbeskatningsoverenskomst
+(fx Frankrig, købt før 29.11.2007), betales kun skatten i landet. Værdi, lån og lokal skat omregnes med
+Danmarks Nationalbanks officielle kurs, som hentes, når siden bygges, og står fast (forenklingerne
+<!-- teknisk -->`udland_kurs_fast` og `udland_foelger_inflation`<!-- /teknisk -->). Boliger i udlandet følger
+inflationen, også når historisk prisudvikling er valgt. En svensk bostadsrätt venter til andelsboligen.
+
 Boligskatterne og ydelsen ændrer **ikke** hovedtallet. Det er stadig det faste beløb efter skat. Under hovedtallet står
 "heraf til bolig" og "tilbage efter boligudgifter" for det første år med det faste beløb. Boligerne har deres
 egen sektion med to diagrammer (boligudgift pr. måned og friværdi og gæld) og et kort pr. bolig med hele
