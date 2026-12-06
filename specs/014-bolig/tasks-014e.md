@@ -21,7 +21,7 @@ Test først (Princip IV). Plan: [plan-014e.md](plan-014e.md).
 
 ## Trin 2: app, forklaring og brugerflade
 
-- [ ] T207 `oversaet.py` og `visning.py`: valget ind, bånd og områdets serie ud.
-- [ ] T208 Forklaringer og forenklinger; metodesiden.
+- [x] T207 `oversaet.py` og `visning.py`: valget ind, bånd og områdets serie ud.
+- [x] T208 Forklaringer og forenklinger; metodesiden.
 - [ ] T209 Brugerflade: valget i "Dine boliger", båndet i friværdidiagrammet, den lille prisgraf med
   tekstalternativ og kilden. Browsertest, axe, 360 px, Pyodide = CPython.

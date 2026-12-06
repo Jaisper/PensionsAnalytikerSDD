@@ -101,6 +101,9 @@ def til_kerne(data: dict) -> tuple[Pensionsprofil, Antagelser]:
         beregningsgrundlag=grundlag,
         # 014b T112: kun scenariet med højere variabel rente sætter den (app.rentestress).
         rentestigning_variabel=_tal(a.get("rentestigning_variabel"), "antagelser.rentestigning_variabel", 0.0),
+        # 014e: prisudvikling for boligen og vinduet (None = hele serien)
+        boligpris=a.get("boligpris") or standard.boligpris,
+        boligpris_vindue=_heltal(a.get("boligpris_vindue"), "antagelser.boligpris_vindue"),
     )
     return profil, antagelser
 
