@@ -472,3 +472,49 @@ def test_lejebolig_og_boligydelse(side):
     side.set_viewport_size({"width": 360, "height": 800})
     side.wait_for_function("() => document.documentElement.scrollWidth <= 360", timeout=5000)
     assert side.fejl == []
+
+
+def test_laan_i_frivaerdien(side):
+    """014d T608: "Nedsparingslån" og "Tillægslån" i "Tilføj lån" med deres felter og "Brug pengene i mit faste
+    beløb". Boligkortet viser "Penge fra lån" og renterne lagt til gælden. Pyodide = CPython, axe og 360 px."""
+    til_boligtrinnet(side)
+    bid = tilfoej_hus(side)
+    aar = int(IDAG[:4])
+    side.click(f"#{bid}-tilfoej-laan")
+    lid = side.evaluate("tilstand.boliger[0].laan[0].id")
+    side.select_option(f"#{bid}-{lid}-type", "nedsparing")
+    assert side.evaluate("document.activeElement.id") == f"{bid}-{lid}-type"
+    assert side.locator(f"#{bid}-{lid}-restgaeld").count() == 0
+    side.click("#naeste")                                                  # mangler første år
+    side.wait_for_selector(f'[data-felt~="boliger[{bid}].laan[{lid}].optaget_aar"] .felt__fejl')
+    side.fill(f"#{bid}-{lid}-optaget_aar", str(aar + 1))
+    side.fill(f"#{bid}-{lid}-udbetaling_aar", "50.000")
+    side.fill(f"#{bid}-{lid}-udbetaling_antal_aar", "5")
+    side.fill(f"#{bid}-{lid}-rente_pct", "5")
+    side.click(f"#{bid}-tilfoej-laan")
+    lid2 = side.evaluate("tilstand.boliger[0].laan[1].id")
+    side.select_option(f"#{bid}-{lid2}-type", "tillaeg")
+    side.fill(f"#{bid}-{lid2}-restgaeld", "200.000")
+    side.fill(f"#{bid}-{lid2}-optaget_aar", str(aar + 2))
+    side.fill(f"#{bid}-{lid2}-rente_pct", "4")
+    side.fill(f"#{bid}-{lid2}-restloebetid_aar", "20")
+    side.uncheck(f"#{bid}-{lid2}-provenu_i_plan")
+    assert axe_fejl(side) == []
+    til_resultat_fra_bolig(side)
+    n, t = side.evaluate("tilstand.aktuelleSvar.boliger[0].laan")
+    assert (n["type"], n["udbetaling_aar"], n["udbetaling_antal_aar"], n["optaget_aar"]) == ("nedsparing", 50000, 5, aar + 1)
+    assert (t["type"], t["restgaeld"], t["optaget_aar"], t["provenu_i_plan"]) == ("fast", 200000, aar + 2, False)
+    g = json.dumps(side.evaluate("tilstand.aktuelleSvar"))
+    b = side.evaluate("([g, d]) => kald('beregn', g, d)", [g, IDAG])
+    c = app.beregn(g, IDAG)
+    assert b["data"]["hovedtal"] == c["data"]["hovedtal"]
+    bb, cb = b["data"]["boliger"]["liste"][0], c["data"]["boliger"]["liste"][0]
+    assert bb["laanepenge"] == pytest.approx(cb["laanepenge"]) and max(cb["laanepenge"]) > 0
+    side.click("#bolig-panel-knap")
+    kort = side.inner_text("#boliger-panel .bolig-kort")
+    assert "Penge fra lån fra" in kort and "Renter lagt til gælden" in kort
+    assert side.locator("#bolig-advarsler li", has_text="realkreditinstitut").count() == 1
+    assert axe_fejl(side) == []
+    side.set_viewport_size({"width": 360, "height": 800})
+    side.wait_for_function("() => document.documentElement.scrollWidth <= 360", timeout=5000)
+    assert side.fejl == []
