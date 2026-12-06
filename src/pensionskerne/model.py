@@ -231,6 +231,10 @@ class Antagelser:
     beregningsgrundlag: Literal["egne", "branchestandard"] = "egne"
     # 014b T112: variabelt forrentede lån får dette tillæg til renten fra næste år (scenarie, ikke hovedtallet).
     rentestigning_variabel: float = 0.0
+    # 014e: boligens værdi og vurderinger følger inflationen (standard) eller områdets historiske udvikling
+    # (krympet) i et vindue: None = hele serien fra 1992, ellers de seneste 10 eller 20 år.
+    boligpris: Literal["inflation", "historisk"] = "inflation"
+    boligpris_vindue: int | None = None
 
     def afkast_i_aar(self, kalenderaar: int) -> float:
         return self.afkast_forloeb.get(kalenderaar, self.afkast_efter_pal)
@@ -299,10 +303,29 @@ class BoligAar:
     bidrag: float = 0.0
     afdrag: float = 0.0
     restgaeld: float = 0.0
+    # 014e: værdi og friværdi ved lav og høj prisudvikling (lig `vaerdi`/`frivaerdi`, når værdien følger inflationen)
+    vaerdi_lav: float = 0.0
+    vaerdi_hoej: float = 0.0
+    frivaerdi_lav: float = 0.0
+    frivaerdi_hoej: float = 0.0
 
     @property
     def ydelse(self) -> float:
         return self.rente + self.bidrag + self.afdrag
+
+
+@dataclass(frozen=True)
+class Prisudvikling:
+    """Områdets historiske reale prisudvikling for en bolig (014e, `boligpris.py`)."""
+    omraade: str                 # EJ56-områdekode
+    omraade_navn: str
+    kategori: str
+    aarsag: str | None           # None, "ingen_data" eller "faa_aar", hvis der er faldet tilbage
+    fra: int
+    til: int
+    forventet: float             # real vækst pr. år (krympet)
+    sigma: float                 # standardafvigelse af årlige reale ændringer
+    serie: dict[int, float]      # realt årsindeks (EJ56 / PRIS8), hele serien
 
 
 @dataclass(frozen=True)
@@ -425,6 +448,8 @@ class Fremskrivning:
     # Branchestandarden (035): forløbene ved højt og lavt afkast ("hoej", "lav"). Resultatet selv er
     # forløbet ved forventet afkast. None med egne antagelser, eller når spændet ikke er beregnet.
     prognose: Mapping[str, "Fremskrivning"] | None = None
+    # 014e: prisudviklingen pr. bolig-id, når boligpris = "historisk"
+    prisudvikling: Mapping[str, Prisudvikling] = field(default_factory=dict)
 
     def formue_primo(self) -> dict[int, float]:
         """Opsparingen pr. 1. januar pr. alder: ultimo året før, og i dag startsaldoen (013)."""

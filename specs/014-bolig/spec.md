@@ -142,6 +142,17 @@ hentedato og tabel-id (Princip II). Ingen kald med borgerens data under kørsel 
   beregnes (dansk ejendomsværdiskat af boligdelen, svensk fastighetsavgift kun af boligdelen).
   Skovens værdi indgår i formuen (ikke likvid) og arven, uden drift og skovindtægter.** (produktejer 2026-12-01, som foreslået)
 
+### Session 2026-12-06 (014e)
+
+- Q: Percentilerne af rullende vinduer giver et for snævert og optimistisk spænd, fordi EJ56 kun går
+  tilbage til 1992, og alle 20-årsvinduer indeholder opsvinget med det store rentefald
+  (research-014e R205). Hvilken metode? → A: **Krympning mod 0 % realt og spredning: forventet =
+  ½ · områdets reale vækst i vinduet; lav og høj = forventet ∓ 1,28 · σ / √n, hvor σ er
+  standardafvigelsen af områdets årlige reale ændringer og n er antal år frem (mindst 10).**
+  (produktejer 2026-12-06, som foreslået)
+- Q: Standardvindue, når borgeren vælger "Som historisk for dit område"? → A: **Hele serien fra
+  1992.** 20 og 10 år kan vælges. (produktejer 2026-12-06, som foreslået)
+
 ## Boligværdi og prisudvikling (014e)
 
 Metoden skal være deterministisk, forklarlig og må ikke love, at historien gentager sig.
@@ -152,12 +163,16 @@ Metoden skal være deterministisk, forklarlig og må ikke love, at historien gen
 2. **Historisk real vækst for området**: geometrisk gennemsnit af den reale årlige prisudvikling
    for landsdel og boligtype (EJ56 deflateret med forbrugerprisindekset) over et valgt vindue
    (10, 20 år eller hele serien fra 1992).
-3. **Krympning mod landsgennemsnittet**: områdets gennemsnit vægtes med landsgennemsnittet
-   (standard 50/50, modelvalg i koden). Lokale stigninger i ét årti er dårlige forudsigere for
-   det næste.
-4. **Tre niveauer** (som 035): *lav, forventet, høj* = 10., 50. og 90. percentil af områdets
-   rullende reale vækstrater over samme længde som perioden frem til salg eller planens slutning
-   (mindst 10 år). Forventet bruger krympningen fra trin 3.
+3. **Krympning mod 0 % realt** (inflationen, som er standardvalget): forventet = ½ · områdets reale
+   vækst i vinduet (modelvalg i koden). Historiske stigninger, særligt under rentefaldet efter 1993,
+   er dårlige forudsigere for de næste årtier. (Ændret 2026-12-06 fra krympning mod
+   landsgennemsnittet, research-014e R205.)
+4. **Tre niveauer**: *lav, forventet, høj* = forventet ∓ 1,28 · σ / √n, hvor σ er standardafvigelsen
+   af områdets årlige reale ændringer i vinduet og n er antal år frem til salg eller planens
+   slutning (mindst 10). Det svarer til 10. og 90. percentil for et gennemsnit over n uafhængige år
+   (forenkling, markeres). (Ændret 2026-12-06 fra percentiler af rullende vinduer.) Standardvinduet
+   er hele serien fra 1992. Mangler landsdelen data for typen, bruges regionen og ellers hele landet
+   (research-014e R206).
 5. **Standardvalg er inflation** (real vækst 0 %). Historik er et aktivt valg med advarsel:
    "Priserne steg kraftigt efter 1993, blandt andet fordi renten faldt. Det kan ikke gentages på
    samme måde."

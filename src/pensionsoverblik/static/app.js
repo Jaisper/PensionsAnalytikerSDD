@@ -789,6 +789,7 @@ function guideSvar() {
       beregningsgrundlag: tilstand.grundlag,  // 035
       ...slutSvar(),  // 040
       ...(forrige?.antagelser?.forbrugsprofil ? { forbrugsprofil: structuredClone(forrige.antagelser.forbrugsprofil) } : {}),
+      ...boligprisSvar(forrige),  // 014e
     },
   };
 }
@@ -1245,13 +1246,18 @@ function tegnBoligPanel(v) {
   // Fuld opdeling (produktejer 2026-12-02) i det første år med det faste beløb, ellers i dag.
   const iNu = Math.max(0, b.aldre.indexOf(v.hovedtal.fra_alder));
   const md = (x) => `${kr(x)} kr.`;
+  visBoligprisValg();
+  (tilstand.prisgrafer ?? []).forEach((g) => g.destroy());
+  tilstand.prisgrafer = [];
   $("#boliger-liste").replaceChildren(...b.liste.map((x) => {
+    const spaend = x.vaerdi_lav.some((y, i) => Math.abs(y - x.vaerdi[i]) >= 0.5);  // 014e: kun med historisk prisudvikling
     const g = tilstand.boliger.find((y) => y.id === x.id);
     const poster = x.poster.filter((p) => p.maaned.some((y) => Math.abs(y) >= 0.5));
     const i_alt = (i) => x.poster.reduce((s, p) => s + p.maaned[i], 0);
     const opdeling = [...poster.map((p) => [p.titel, md(p.maaned[iNu])]), ["Boligudgift i alt", md(i_alt(iNu))]];
     const status = [
       [`Friværdi som ${b.aldre[iNu]}-årig`, md(x.frivaerdi[iNu])], [`Friværdi som ${slutAlder}-årig`, md(x.frivaerdi[iSlut])],
+      ...(spaend ? [[`Friværdi som ${slutAlder}-årig, lavt og højt bud`, `${md(x.frivaerdi_lav[iSlut])} – ${md(x.frivaerdi_hoej[iSlut])}`]] : []),
       ...(x.restgaeld[iNu] > 0 ? [[`Restgæld som ${b.aldre[iNu]}-årig`, md(x.restgaeld[iNu])], [`Restgæld som ${slutAlder}-årig`, md(x.restgaeld[iSlut])]] : []),
       ...(x.indefrosset_gaeld[iSlut] > 0 ? [[`Indefrosset skat som ${slutAlder}-årig`, md(x.indefrosset_gaeld[iSlut])]] : []),
     ];
@@ -1259,16 +1265,76 @@ function tegnBoligPanel(v) {
     const tabel = el("details", { class: "tabel-alternativ" }, el("summary", { tekst: "Se år for år" }),
       el("div", { class: "tabel-rul" }, el("table", {},
         el("caption", { class: "sr-only", tekst: `${boligtitel(g)}: boligudgift pr. måned og friværdi pr. alder, i dagens kroner` }),
-        el("thead", {}, el("tr", {}, ...["Alder", ...poster.map((p) => p.titel), "I alt pr. md.", "Restgæld", "Friværdi"].map((t) => el("th", { scope: "col", tekst: t })))),
+        el("thead", {}, el("tr", {}, ...["Alder", ...poster.map((p) => p.titel), "I alt pr. md.", "Restgæld", "Friværdi",
+          ...(spaend ? ["Friværdi, lavt bud", "Friværdi, højt bud"] : [])].map((t) => el("th", { scope: "col", tekst: t })))),
         el("tbody", {}, b.aldre.map((alder, i) => el("tr", {}, el("th", { scope: "row", tekst: `${alder} år` }),
-          ...[...poster.map((p) => p.maaned[i]), i_alt(i), x.restgaeld[i], x.frivaerdi[i]].map((y) => el("td", { tekst: kr(y) }))))))));
+          ...[...poster.map((p) => p.maaned[i]), i_alt(i), x.restgaeld[i], x.frivaerdi[i],
+            ...(spaend ? [x.frivaerdi_lav[i], x.frivaerdi_hoej[i]] : [])].map((y) => el("td", { tekst: kr(y) }))))))));
     return el("article", { class: "bolig-kort" },
       el("h4", { tekst: `${boligtitel(g)}${x.ejerandel < 1 ? ` · ejerandel ${Math.round(x.ejerandel * 100)} %` : ""}` }),
-      el("p", { class: "felt__hjaelp", tekst: `Pr. måned som ${b.aldre[iNu]}-årig:` }), dl(opdeling), dl(status), tabel);
+      el("p", { class: "felt__hjaelp", tekst: `Pr. måned som ${b.aldre[iNu]}-årig:` }), dl(opdeling), dl(status), tabel,
+      ...(x.prisudvikling ? [prisudviklingEl(x.prisudvikling, boligtitel(g))] : []));
   }));
-  $("#bolig-advarsler").replaceChildren(...b.advarsler.map((a) => advarselEl(a)));
+  $("#bolig-advarsler").replaceChildren(...(b.advarsler.length  // li i en ul, som de generelle (axe: listitem)
+    ? [el("ul", { class: "advarsler", style: "padding:0;list-style:none;margin:0" }, b.advarsler.map((a) => advarselEl(a)))] : []));
   tegnBoliggrafer(b);
   tegnRentestress();
+}
+
+/* 014e: boligens værdi følger inflationen (standard) eller områdets historiske prisudvikling. Valget står i
+   "Dine boliger" og gemmes med svarene; vinduet er null for hele serien. */
+function boligprisSvar(forrige) {
+  const a = forrige?.antagelser;
+  return a?.boligpris === "historisk" ? { boligpris: "historisk", boligpris_vindue: a.boligpris_vindue ?? null } : {};
+}
+
+function visBoligprisValg() {
+  const a = tilstand.aktuelleSvar?.antagelser ?? {};
+  $("#boligpris").value = a.boligpris === "historisk" ? "historisk" : "inflation";
+  $("#boligpris-vindue").value = a.boligpris_vindue ? String(a.boligpris_vindue) : "";
+  $("#boligpris-vindue-felt").hidden = $("#boligpris").value !== "historisk";
+}
+
+function skiftBoligpris() {
+  const a = tilstand.aktuelleSvar.antagelser;
+  if ($("#boligpris").value === "historisk") {
+    a.boligpris = "historisk";
+    a.boligpris_vindue = $("#boligpris-vindue").value ? +$("#boligpris-vindue").value : null;
+  } else {
+    delete a.boligpris;
+    delete a.boligpris_vindue;
+  }
+  visBoligprisValg();
+  genberegn();
+}
+
+/* Den lille graf over områdets reale prisindeks (første år = 100) med tekstalternativ og kilde. */
+function prisudviklingEl(p, titel) {
+  const pct = (x) => `${String(+(x * 100).toFixed(1)).replace(".", ",")} %`;
+  const [foerst, sidst] = [p.serie[0], p.serie.at(-1)];
+  const real = sidst[1] / foerst[1] - 1;
+  const canvas = el("canvas", { role: "img", "aria-label": `Graf over boligpriserne i ${p.omraade_navn} fra ${foerst[0]} til ${sidst[0]}, efter inflation. Tallene står i teksten og tabellen under grafen.` });
+  const tekst = `Boligpriserne i ${p.omraade_navn} er fra ${foerst[0]} til ${sidst[0]} steget ${pct(real)} mere end priserne i øvrigt. `
+    + `I perioden ${p.fra}–${p.til} steg de i gennemsnit, og vi regner med halvdelen: ${pct(p.forventet)} om året ud over inflationen. `
+    + "Det lave og det høje bud bygger på, hvor meget priserne har svinget fra år til år.";
+  const tabel = el("details", { class: "tabel-alternativ" }, el("summary", { tekst: "Se prisindekset år for år" }),
+    el("div", { class: "tabel-rul" }, el("table", {},
+      el("caption", { class: "sr-only", tekst: `${titel}: boligpriserne i ${p.omraade_navn} efter inflation, ${foerst[0]} = 100` }),
+      el("thead", {}, el("tr", {}, el("th", { scope: "col", tekst: "År" }), el("th", { scope: "col", tekst: `Indeks (${foerst[0]} = 100)` }))),
+      el("tbody", {}, p.serie.map(([aar, v]) => el("tr", {}, el("th", { scope: "row", tekst: `${aar}` }), el("td", { tekst: decimal(v) })))))));
+  const fig = el("figure", { class: "bolig-prisgraf", "data-prisgraf": "" },
+    el("div", { class: "graf-ramme graf-ramme--prisgraf" }, canvas),
+    el("figcaption", {}, el("p", { tekst }), el("p", { class: "felt__hjaelp", tekst: `Kilde: ${p.kilde}, hentet ${p.hentet}.` })), tabel);
+  if (typeof Chart !== "undefined") {
+    tilstand.prisgrafer.push(new Chart(canvas, { type: "line",
+      data: { labels: p.serie.map(([a]) => `${a}`), datasets: [{ label: `${p.omraade_navn}, efter inflation`, data: p.serie.map(([, v]) => v),
+        borderColor: css("--kilde-bolig"), borderWidth: 2, pointRadius: 0, tension: 0 }] },
+      options: { responsive: true, maintainAspectRatio: false, animation: false,
+        plugins: { title: { display: true, text: `Boligpriser efter inflation (${foerst[0]} = 100)`, align: "start", color: css("--petrol-900") },
+          legend: { display: false }, tooltip: { callbacks: { label: (c) => ` Indeks ${decimal(c.raw)}` } } },
+        scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 6 } }, y: { ticks: { maxTicksLimit: 4 }, grid: { color: css("--graa-200") } } } } }));
+  }
+  return fig;
 }
 
 /* 014b T112: hvis renten på variabelt forrentede lån stiger 2 procentpoint fra næste år. Regnes i
@@ -1323,6 +1389,14 @@ function tegnBoliggrafer(b) {
       { label: "Indefrosset skat", data: sum("indefrosset_gaeld"), borderColor: css("--kilde-checks") },
     ].filter((d) => d.data.some((y) => y)).map((d) => ({ ...d, type: "line", borderWidth: 2, pointRadius: 0, tension: 0 })),
   };
+  // 014e: lavt og højt bud for friværdien som et bånd; kun når de afviger fra det forventede.
+  const [lav, hoej, fri] = [sum("frivaerdi_lav"), sum("frivaerdi_hoej"), sum("frivaerdi")];
+  if (lav.some((y, i) => y !== fri[i]) || hoej.some((y, i) => y !== fri[i])) {
+    const baand = { type: "line", borderWidth: 1, borderDash: [4, 3], pointRadius: 0, tension: 0, borderColor: css("--kilde-bolig") };
+    formue.datasets.find((d) => d.label === "Friværdi").fill = false;  // kun båndet skraveres
+    formue.datasets.push({ ...baand, label: "Friværdi, højt bud", data: hoej, fill: false },
+      { ...baand, label: "Friværdi, lavt bud", data: lav, fill: "-1", backgroundColor: css("--kilde-bolig") + "1f" });
+  }
   const valg = (titel, stablet) => ({
     responsive: true, maintainAspectRatio: false, animation: { duration: 250 },
     plugins: { title: { display: true, text: titel, align: "start", color: css("--petrol-900") },
@@ -3203,6 +3277,7 @@ function forbind() {
   }
   $("#tilfoej-ordning").addEventListener("click", () => tilfoejOrdning($("#ny-type").value));
   $("#tilfoej-bolig").addEventListener("click", () => tilfoejBolig($("#ny-bolig-type").value));  // 014a
+  ["#boligpris", "#boligpris-vindue"].forEach((s) => $(s).addEventListener("change", skiftBoligpris));  // 014e
   for (const pre of ["", "p-"]) $(`#${pre}loen-maaned`).addEventListener("input", () => tegnPensionsRapport(pre));
 
   $("#guide-form").addEventListener("input", opdaterOpsparing);

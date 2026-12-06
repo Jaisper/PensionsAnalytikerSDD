@@ -163,3 +163,28 @@ def test_rentestress_viser_boligudgiften_foer_og_efter():
     assert d["partner"] is None
     # Hovedtallet i beregningen er uændret: stigningen er et scenarie (T112).
     assert app.beregn(json.dumps(guide), IDAG)["data"]["hovedtal"] == normal["hovedtal"]
+
+
+# ── 014e T207: historisk prisudvikling gennem app og visning ──────────────────
+
+def test_prisudvikling_oversaettes_og_vises():
+    guide = med(GUIDE, HUS)
+    guide["antagelser"] = {**(guide.get("antagelser") or {}), "boligpris": "historisk", "boligpris_vindue": 20}
+    _, a = til_kerne(guide)
+    assert (a.boligpris, a.boligpris_vindue) == ("historisk", 20)
+    v = app.beregn(json.dumps(guide), IDAG)["data"]
+    x = v["boliger"]["liste"][0]
+    assert len(x["vaerdi_lav"]) == len(x["vaerdi"]) == len(x["vaerdi_hoej"]) == len(x["frivaerdi_lav"])
+    assert x["vaerdi_lav"][-1] < x["vaerdi"][-1] < x["vaerdi_hoej"][-1]
+    p = x["prisudvikling"]
+    assert p["omraade_navn"] == "Landsdel Østjylland" and p["fra"] == p["til"] - 20 and p["aarsag"] is None
+    assert p["serie"][0][0] == 1992 and p["serie"][0][1] == 100        # realt indeks, første år = 100
+    assert p["hentet"] and "EJ56" in p["kilde"]                          # kilden vises ved grafen
+    koder = [a["kode"] for a in v["boliger"]["advarsler"]]
+    assert "BOLIGPRIS_HISTORIK" in koder
+
+
+def test_uden_valg_ingen_prisudvikling():
+    v = app.beregn(json.dumps(med(GUIDE, HUS)), IDAG)["data"]
+    x = v["boliger"]["liste"][0]
+    assert x["prisudvikling"] is None and x["vaerdi_lav"] == x["vaerdi"]
