@@ -385,8 +385,9 @@ class Aarsresultat:
 
     @property
     def boligudgift(self) -> float:
-        """Årets boligudgifter: boligskat og ydelse på lån (014b). Trækkes ikke fra det faste beløb."""
-        return sum(b.betalt + b.ydelse for b in self.boliger)
+        """Årets boligudgifter: boligskat, ydelse på lån (014b) og husleje efter et salg (014c). Trækkes ikke fra det
+        faste beløb."""
+        return sum(b.betalt + b.ydelse + b.husleje for b in self.boliger)
 
     @property
     def nettokapitalindkomst(self) -> float:

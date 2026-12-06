@@ -816,7 +816,28 @@ Danmarks Nationalbanks officielle kurs, som hentes, når siden bygges, og står 
 <!-- teknisk -->`udland_kurs_fast` og `udland_foelger_inflation`<!-- /teknisk -->). Boliger i udlandet følger
 inflationen, også når historisk prisudvikling er valgt. En svensk bostadsrätt venter til andelsboligen.
 
-Boligskatterne og ydelsen ændrer **ikke** hovedtallet. Det er stadig det faste beløb efter skat. Under hovedtallet står
+**Salg og flytning (014c<!-- teknisk -->, `regler/boligsalg.py`<!-- /teknisk -->)**: En bolig kan sælges i et
+valgt år. Salget sker ved salgsårets udgang. Lånene indfries, og den indefrosne gæld forfalder (ESL § 59).
+Provenuet er salgsprisen minus salgsomkostningerne, restgælden og den indefrosne gæld:
+- Salgsprisen er som standard boligens værdi det år.
+- Salgsomkostningerne er som standard en andel af prisen fra registret (Bolius' typiske niveau).
+- Borgeren kan skrive sine egne beløb.
+
+Provenuet sættes ind på opsparingen året efter, i udbetalingen (standard) eller urørt, som for opsparing
+(013). Det er likvid formue og tæller med i ældrecheckens formuegrænse. Gevinsten ved salg af en
+helårsbolig er skattefri (ejendomsavancebeskatningsloven § 8). Gevinst på en fritidsbolig er ikke
+regnet med og vises som forbehold.
+
+Bagefter kan borgeren:
+- **købe en ny bolig**: den står i listen med købsår, og købsprisen plus tinglysningsafgift af skøde og
+  pant minus nye lån trækkes fra opsparingen i købsåret. Den nye bolig har ikke 1998-nedslaget.
+- **leje**: huslejen er en boligudgift.
+- **ingen af delene.**
+
+Den indefrosne gæld ved salget regnes på forhånd uden pensionistnedslagets loft på årets indefrysning
+(forenklingen<!-- teknisk --> `salg_indefrosset_forud`<!-- /teknisk -->).
+
+Boligskatterne, ydelsen og huslejen ændrer **ikke** hovedtallet. Det er stadig det faste beløb efter skat. Et salg kan ændre det, når provenuet bruges i udbetalingen. Under hovedtallet står
 "heraf til bolig" og "tilbage efter boligudgifter" for det første år med det faste beløb. Boligerne har deres
 egen sektion med to diagrammer (boligudgift pr. måned og friværdi og gæld) og et kort pr. bolig med hele
 opdelingen pr. måned og år for år. Friværdien tæller ikke som likvid

@@ -118,6 +118,9 @@ def _boliger(res: Fremskrivning, advarsler: list[dict]) -> dict | None:
             "vaerdi_lav": serie(lambda b: b.vaerdi_lav), "vaerdi_hoej": serie(lambda b: b.vaerdi_hoej),
             "frivaerdi_lav": serie(lambda b: b.frivaerdi_lav), "frivaerdi_hoej": serie(lambda b: b.frivaerdi_hoej),
             "prisudvikling": _prisudvikling(res.prisudvikling.get(id)),
+            # 014c: provenuet i salgsåret, det, købet koster af opsparingen i købsåret, og husleje pr. måned
+            "provenu": serie(lambda b: b.provenu), "koebt": serie(lambda b: b.koebt),
+            "husleje_maaned": serie(lambda b: b.husleje / MAANEDER),
             # Fuld opdeling pr. måned (produktejer 2026-12-02): skatten før nedslag, nedslagene og rabatten som
             # minus, grundskyld, det indefrosne som minus, rente og bidrag og afdrag. Summen er boligudgiften.
             "poster": [{"noegle": n, "titel": t, "maaned": serie(lambda b, f=f: f(b) / MAANEDER)} for n, t, f in (
@@ -130,7 +133,8 @@ def _boliger(res: Fremskrivning, advarsler: list[dict]) -> dict | None:
                 ("skatterabat", "Skatterabat", lambda b: -b.skatterabat),
                 ("indefrosset", "Indefrosset (lånt af staten)", lambda b: -b.indefrosset),
                 ("rente_bidrag", "Rente og bidrag", lambda b: b.rente + b.bidrag),
-                ("afdrag", "Afdrag", lambda b: b.afdrag))],
+                ("afdrag", "Afdrag", lambda b: b.afdrag),
+                ("husleje", "Husleje", lambda b: b.husleje))],                                 # 014c
         })
     return {"aldre": [a.alder for a in res.aar], "liste": liste, "advarsler": advarsler, "valuta": _valuta(res)}
 
