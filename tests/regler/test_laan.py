@@ -68,3 +68,28 @@ def test_nul_rente_er_lige_store_afdrag():
 
 def test_et_indfriet_laan_giver_ingenting():
     assert all(x.rente == x.afdrag == x.restgaeld == 0 for x in laaneplan(0, RENTE, 0.0, AAR, 0, "fast", 3))
+
+
+# ── 014b T112: rentestigning fra et år (rentetilpasning) ──────────────────────
+
+def test_rentetillaeg_fra_andet_aar_genberegner_annuiteten():
+    """Fra år 2 er renten 4 % + 2 procentpoint. Ydelsen regnes om som en ny annuitet over de resterende
+    terminer (som ved en rentetilpasning); år 1 er uændret."""
+    uden = laaneplan(P, RENTE, 0.0, AAR, 0, "variabel", AAR)
+    med = laaneplan(P, RENTE, 0.0, AAR, 0, "variabel", AAR + 2, rentetillaeg=0.02, tillaeg_fra_aar=2)
+    assert med[0] == uden[0]
+    a = annuitet(uden[0].restgaeld, 0.06 / 4, 116)
+    assert med[1].rente + med[1].afdrag == pytest.approx(4 * a)
+    assert med[1].ydelse > uden[1].ydelse
+    assert med[AAR - 1].restgaeld == pytest.approx(0, abs=1e-6)
+    assert sum(x.afdrag for x in med) == pytest.approx(P)
+
+
+def test_rentetillaeg_under_afdragsfrihed_giver_kun_hoejere_rente():
+    med = laaneplan(P, RENTE, 0.0, AAR, 5, "variabel", 3, rentetillaeg=0.02, tillaeg_fra_aar=2)
+    assert med[1].afdrag == 0 and med[1].rente == pytest.approx(P * 0.06)
+
+
+def test_uden_tillaeg_er_planen_uaendret():
+    assert laaneplan(P, RENTE, 0.005, AAR, 3, "variabel", AAR, rentetillaeg=0.0, tillaeg_fra_aar=2) == \
+        laaneplan(P, RENTE, 0.005, AAR, 3, "variabel", AAR)

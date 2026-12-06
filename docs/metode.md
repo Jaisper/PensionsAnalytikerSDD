@@ -775,7 +775,10 @@ den enes negative kapitalindkomst i den andens positive før bundskatten, og den
 ægtefællen. Et nedslag, der ikke kan udnyttes, overføres ikke (forenklingen<!-- teknisk -->
 `skattenedslag_ikke_overfoert`<!-- /teknisk -->). Pensionstillægget og pensionistnedslaget bruger kun positiv
 kapitalindkomst, så et lån ændrer dem ikke. Rentefradraget sænker skatten og hæver derfor det faste beløb.
-Ydelsen trækkes ikke fra; den står i boligudgiften.
+Ydelsen trækkes ikke fra; den står i boligudgiften. Har du et lån med variabel rente, viser "Dine boliger" også, hvad
+boligudgiften og det, der er tilbage efter den, bliver, hvis renten stiger 2 procentpoint fra næste år. Ydelsen
+regnes da om på den resterende løbetid, som ved en rentetilpasning (forenklingen<!-- teknisk -->
+`laan_rentestigning_fra_naeste_aar`<!-- /teknisk -->).
 
 Boligskatterne og ydelsen ændrer **ikke** hovedtallet. Det er stadig det faste beløb efter skat. Under hovedtallet står
 "heraf til bolig" og "tilbage efter boligudgifter" for det første år med det faste beløb. Boligerne har deres
