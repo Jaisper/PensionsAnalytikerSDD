@@ -327,3 +327,112 @@ def test_boliger_i_udlandet(side):
     side.set_viewport_size({"width": 360, "height": 800})
     side.wait_for_function("() => document.documentElement.scrollWidth <= 360", timeout=5000)
     assert side.fejl == []
+
+
+def axe_fejl(side):
+    indlaes_axe(side)
+    return side.evaluate("async () => (await axe.run(document, {runOnly: "
+                         "['wcag2a','wcag2aa','wcag21aa','wcag22aa']})).violations.map(v => v.id)")
+
+
+def aaben_salg(side, bid):
+    side.locator("#boliger > .ordning", has=side.locator(f"#{bid}-titel")) \
+        .locator("summary", has_text="Salg (valgfrit)").click()
+
+
+def test_salg_og_bagefter_koeb_i_guiden(side):
+    """014c T408: afsnittet "Salg (valgfrit)"; "Bagefter: køb" opretter den nye bolig med købsår året efter og
+    flytter fokus til købsprisen; "leje" viser huslejen. Pyodide = CPython."""
+    til_boligtrinnet(side)
+    bid = tilfoej_hus(side)
+    aaben_salg(side, bid)
+    side.fill(f"#{bid}-salgsaar", "2035")
+    assert side.is_checked(f"#{bid}-provenu_i_plan")
+    side.select_option(f"#{bid}-efter", "leje")
+    assert side.locator(f"#{bid}-husleje_maaned").is_visible()
+    assert side.evaluate("document.activeElement.id") == f"{bid}-efter"
+    side.select_option(f"#{bid}-efter", "koeb")
+    assert side.locator(f"#{bid}-husleje_maaned").count() == 0
+    ny = side.evaluate("tilstand.boliger.at(-1).id")
+    assert ny != bid and side.evaluate("document.activeElement.id") == f"{ny}-koebspris"
+    assert side.input_value(f"#{ny}-koebsaar") == "2036"
+    assert side.locator(f"#{ny}-erhvervet_senest_1998").count() == 0   # en købt bolig har ikke 1998-nedslaget
+    side.fill(f"#{ny}-koebspris", "2.000.000")
+    side.fill(f"#{ny}-ejendomsvaerdi", "1.800.000")
+    side.select_option(f"#{bid}-efter", "intet")
+    side.select_option(f"#{bid}-efter", "koeb")                       # ingen ny bolig nummer to
+    assert side.evaluate("tilstand.boliger.length") == 2
+    assert axe_fejl(side) == []
+
+    til_resultat_fra_bolig(side)
+    s = side.evaluate("tilstand.aktuelleSvar.boliger")
+    assert s[0]["salgsaar"] == 2035 and s[0]["provenu_i_plan"] is True and s[0]["husleje_maaned"] is None
+    assert s[1]["koebsaar"] == 2036 and s[1]["koebspris"] == 2000000
+    g = json.dumps(side.evaluate("tilstand.aktuelleSvar"))
+    b = side.evaluate("([g, d]) => kald('beregn', g, d)", [g, IDAG])
+    c = app.beregn(g, IDAG)
+    assert b["data"]["hovedtal"] == c["data"]["hovedtal"]
+    for x, y in zip(b["data"]["boliger"]["liste"], c["data"]["boliger"]["liste"]):
+        for felt in ("provenu", "koebt", "skat_maaned", "frivaerdi"):
+            assert x[felt] == pytest.approx(y[felt])
+    assert side.fejl == []
+
+
+def test_salgsaaret_kan_traekkes_i_dine_boliger(side):
+    """014c T409 (FR-015): bjælken i boligkortet går til salget; enden kan trækkes med musen og flyttes med
+    tastatur og knapper. Der regnes forfra, fokus bliver, og Pyodide = CPython. axe og 360 px."""
+    til_boligtrinnet(side)
+    bid = tilfoej_hus(side)
+    til_resultat_fra_bolig(side)
+    side.click("#bolig-panel-knap")
+    greb = side.locator(f'[data-salg="{bid}"]')
+    aar0 = side.evaluate("+idag().slice(0, 4)")
+    maks = int(greb.get_attribute("aria-valuemax"))
+    assert int(greb.get_attribute("aria-valuemin")) == aar0
+    assert int(greb.get_attribute("aria-valuenow")) == maks
+    assert greb.get_attribute("aria-valuetext").startswith("beholdes til og med")
+    salg = f'.bolig-salg[data-bolig="{bid}"]'
+    hoved = side.evaluate("tilstand.v.hovedtal")
+
+    def vent(aar):
+        side.wait_for_function("([s, a]) => document.querySelector(s)?.dataset.salgsaar === a", arg=[salg, str(aar)],
+                               timeout=10000)
+
+    greb.focus()
+    side.keyboard.press("ArrowLeft")
+    vent(maks - 1)
+    assert side.evaluate("tilstand.aktuelleSvar.boliger[0].salgsaar") == maks - 1
+    assert side.evaluate("document.activeElement.dataset.salg") == bid          # fokus bevares
+    assert "sælges ved udgangen af" in side.locator(f'[data-salg="{bid}"]').get_attribute("aria-valuetext")
+    assert side.evaluate("tilstand.boliger[0].salgsaar") == str(maks - 1)        # guiden følger med
+
+    side.keyboard.press("End")
+    vent(maks)
+    assert side.evaluate("tilstand.aktuelleSvar.boliger[0].salgsaar") is None
+    assert side.evaluate("tilstand.v.hovedtal") == hoved
+
+    # Træk enden til venstre med musen
+    boks = side.locator(f'[data-salg="{bid}"]').bounding_box()
+    spor = side.locator(f"{salg} .tl-spor").bounding_box()
+    pr_aar = spor["width"] / (maks - aar0 + 1)
+    x, y = boks["x"] + boks["width"] / 2, boks["y"] + boks["height"] / 2
+    side.mouse.move(x, y)
+    side.mouse.down()
+    side.mouse.move(x - pr_aar * 10, y, steps=8)
+    side.mouse.up()
+    vent(maks - 10)
+    assert side.evaluate("tilstand.aktuelleSvar.boliger[0].salgsaar") == maks - 10
+    # Provenuet bruges i planen fra året efter salget; der lånes ikke af senere år, så det hæver beløbet bagefter
+    assert side.evaluate("tilstand.v.hovedtal.senere.maaned") > (hoved.get("senere") or hoved)["maaned"]
+
+    side.get_by_role("button", name="Sælg 1 år senere").click()
+    vent(maks - 9)
+    g = json.dumps(side.evaluate("tilstand.aktuelleSvar"))
+    b = side.evaluate("([g, d]) => kald('beregn', g, d)", [g, IDAG])
+    c = app.beregn(g, IDAG)
+    assert b["data"]["hovedtal"] == c["data"]["hovedtal"]
+
+    assert axe_fejl(side) == []
+    side.set_viewport_size({"width": 360, "height": 800})
+    side.wait_for_function("() => document.documentElement.scrollWidth <= 360", timeout=5000)
+    assert side.fejl == []

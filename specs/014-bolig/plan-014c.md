@@ -53,9 +53,10 @@ skat (FR-007).
 - Boligkortet i guiden har et afsnit "Salg (valgfrit)" med salgsår, salgspris, salgsomkostninger,
   "Brug provenuet i udbetalingen", "Bagefter" (intet, leje eller køb) og husleje. Vælger borgeren
   køb, tilføjes en ny bolig med købsåret = salgsåret + 1, og fokus flyttes til den.
-- Tidslinjen: en række pr. bolig efter ordningerne. Bjælken går fra i dag (eller købsåret) til
-  salgsåret eller planens slutning. Enden kan trækkes med mus, finger og tastatur (006-mønstret), og
-  der regnes forfra med det samme.
+- Salgsåret på en bjælke i boligens kort i "Dine boliger" (pensionens tidslinje har ingen boligrækker,
+  2026-12-02). Bjælken går fra i dag (eller købsåret) til salgsåret eller planens slutning. Enden kan
+  trækkes med mus, finger og tastatur (006-mønstret: `forbindKontrol`), og der regnes forfra med det samme.
+  Helt til højre beholdes boligen. En bolig, der købes bagefter, flytter med.
 - Forklaringer, forenklinger og metodesiden.
 
 ## Test

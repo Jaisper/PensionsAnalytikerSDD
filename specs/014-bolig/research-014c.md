@@ -56,5 +56,6 @@ En lejebolig har husleje og ingen skatter. Huslejen er en boligudgift, som er vi
    urørt. Begge tæller som formue.
 2. **Efter salget:** køb af en ny bolig, leje eller intet. En købt bolig er en ny bolig i listen med
    købsår, købspris og egne lån.
-3. **Tidslinjen:** én række pr. bolig. Enden af bjælken kan trækkes for at vælge salgsår (FR-015), og
-   der er også et felt "Salgsår" i kortet.
+3. **Tidslinjen:** én bjælke pr. bolig. Enden kan trækkes for at vælge salgsår (FR-015), og der er også
+   et felt "Salgsår" i kortet. Bjælken står i boligens kort i "Dine boliger", fordi pensionens tidslinje
+   ikke har boligrækker (gennemsynet 2026-12-02).
