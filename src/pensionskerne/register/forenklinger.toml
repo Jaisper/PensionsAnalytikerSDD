@@ -266,3 +266,21 @@ beskrivelse = "Når du sælger en bolig med indefrosset skat, regner vi gælden 
 begrundelse = "Gælden afhænger af din indkomst, og din indkomst afhænger af pengene fra salget. Ved at regne gælden først undgår vi, at det går i ring."
 betydning = "Den indefrosne gæld kan være lidt for høj, og det, du får ud af salget, lidt for lavt."
 kilde = "Feature 014c, research-014c R402"
+
+[[forenkling]]
+id = "boligydelse_husleje_uden_forbrug"
+omfang = "markeret"
+titel = "Boligydelsen regnes af huslejen uden forbrug"
+beskrivelse = "Vi regner boligydelsen af den husleje, du skriver, uden varme, vand og el. Tillæg for vand og vedligeholdelse, som Udbetaling Danmark lægger til i nogle lejemål, er ikke med."
+begrundelse = "Loven trækker forbrug fra med faste beløb pr. m² og lægger tillæg til efter lejekontrakten. Det kræver flere oplysninger, end de fleste har ved hånden."
+betydning = "Har du pligt til vedligeholdelse eller betaler vand ved siden af huslejen, kan boligydelsen være lidt højere end vist."
+kilde = "Feature 014f, research-014f R505"
+
+[[forenkling]]
+id = "boligydelse_formue_likvid"
+omfang = "markeret"
+titel = "Formuen i boligydelsen er jeres likvide formue"
+beskrivelse = "Til boligydelsen lægger vi en del af formuen til indkomsten. Vi bruger den samme formue som til ældrechecken: jeres opsparing og den formue, du har skrevet."
+begrundelse = "Udbetaling Danmark medregner flere slags formue, fx en bil eller et sommerhus. Vi kender kun opsparingen."
+betydning = "Har I anden formue, kan boligydelsen være mindre end vist."
+kilde = "Feature 014f, research-014f R503"

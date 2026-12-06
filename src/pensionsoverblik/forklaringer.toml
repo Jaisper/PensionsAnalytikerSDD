@@ -46,6 +46,7 @@ inventar = [
   "Boligens værdi og prisudvikling: inflation eller historisk for området, lav, forventet og høj",
   "Boliger i udlandet: dansk ejendomsværdiskat, skat i udlandet, modregning og valuta",
   "Salg og flytning: provenu, købsomkostninger, leje og ældrecheck",
+  "Lejebolig og boligydelse: husleje, areal, husstandsindkomst og formuetillæg",
 ]
 
 [[emne]]
@@ -688,5 +689,16 @@ inventar = ["Salg og flytning: provenu, købsomkostninger, leje og ældrecheck"]
 registerposter = ["bolig.salg.*", "tinglysning.*"]
 advarsler = ["SALG_FRITIDSBOLIG_SKAT", "SALG_GAELD_STOERRE", "SALG_AELDRECHECK", "SALG_1998_MISTES"]
 niveau1 = "Du kan vælge at sælge en bolig i et bestemt år. Det, du får ud af salget, når gælden er betalt, sætter vi ind på din opsparing året efter. Du vælger, om pengene skal bruges i dit faste beløb, eller om de skal stå urørt. Bagefter kan du købe en ny bolig, leje eller ingen af delene. Gevinsten ved at sælge det hus, du bor i, er skattefri."
-niveau2 = "Det, du får ud af salget, er salgsprisen minus salgsomkostningerne, lånene og den skat, staten har lånt dig. Salgsprisen er som standard boligens værdi det år. Salgsomkostningerne er som standard en fast procent af prisen, som er et typisk niveau. Du kan skrive dine egne tal. Køber du en ny bolig, betaler du prisen og afgiften for at tinglyse skødet og nye lån af din opsparing. En leje er en boligudgift og ændrer ikke dit faste beløb. Pengene fra salget tæller med i din formue, så du kan miste ældrechecken."
+niveau2 = "Det, du får ud af salget, er salgsprisen minus salgsomkostningerne, lånene og den skat, staten har lånt dig. Salgsprisen er som standard boligens værdi det år. Salgsomkostningerne er som standard en fast procent af prisen, som er et typisk niveau. Du kan skrive dine egne tal. Køber du en ny bolig, betaler du prisen og afgiften for at tinglyse skødet og nye lån af din opsparing. Huslejen er en boligudgift. Som folkepensionist kan du få boligydelse til huslejen, og den hæver dit faste beløb. Pengene fra salget tæller med i din formue, så du kan miste ældrechecken."
 niveau3 = "Provenu = salgspris − salgsomkostninger − restgæld − indefrosset gæld (ESL § 59, stk. 1: indefrosne lån forfalder ved ejerskifte). Salget sker ved salgsårets udgang; provenuet indsættes i bankens lag året efter, i planen eller urørt (013). Gevinst ved salg af en helårsbolig er skattefri efter ejendomsavancebeskatningslovens § 8; gevinst på en fritidsbolig er ikke regnet med (forbehold). Køb: købspris + tinglysningsafgift af skøde (tinglysningsafgiftsloven § 4) og af pant for nye lån (§ 5) − nye lån, trukket i købsåret. Et køb giver ikke 1998-nedslaget (ESL § 23, stk. 2). Provenuet er likvid formue efter lov om social pension § 72 d og indgår i ældrecheckens formuegrænse. Den indefrosne gæld ved salget regnes uden pensionistnedslagets loft på årets indefrysning (forenkling)."
+
+[[emne]]
+id = "boligydelse"
+kort = ["boligydelse"]
+titel = "Boligydelse"
+inventar = ["Lejebolig og boligydelse: husleje, areal, husstandsindkomst og formuetillæg"]
+registerposter = ["boligydelse.*"]
+advarsler = ["BOLIGYDELSE_FORBEHOLD"]
+niveau1 = "Lejer du din bolig, kan du som folkepensionist få boligydelse. Det er et tilskud til huslejen. Du betaler ikke skat af den. Jo mere I tjener, og jo større formue I har, jo mindre får I."
+niveau2 = "Vi regner boligydelsen hvert år ud fra huslejen, boligens størrelse, jeres samlede indkomst og jeres formue. Er boligen større end nødvendigt, tæller kun en del af huslejen med. Ydelsen er tre fjerdedele af huslejen plus et tillæg, minus en del af indkomsten over en grænse. I skal altid selv betale en del af huslejen, og der er et loft over ydelsen. Ydelsen er med i dit faste beløb. Derfor ser vi også på den, når vi finder den bedste plan."
+niveau3 = "Lov om individuel boligstøtte (LBK nr. 995 af 01/07/2025): boligydelse til folkepensionister, der lejer (§§ 1, 2 og 4), som tilskud (§ 30). Boligudgiften medregnes for 65 m² for én og 20 m² for hver ekstra person (§ 12, stk. 2) og højst op til loftet (§ 14). Ydelse = tre fjerdedele af boligudgiften + tillæg − en procentdel af husstandsindkomsten over indkomstgrænsen (§ 21, stk. 1), dog højst boligudgiften minus en egenbetaling, som er en procentdel af indkomsten og mindst et fast beløb (stk. 2), højst loftet (§ 23), deleligt med 12 (§ 24), og under minimum udbetales intet (§ 33). Husstandsindkomsten er personlig indkomst, positiv kapitalindkomst og aktieindkomst for jer begge, uden ældrecheck og mediecheck (§ 8, stk. 1), plus et formuetillæg af formuen over to grænser (§ 8 a). Ydelsen er skattefri (ligningsloven § 7 F). Huslejen er uden varme, vand og el, og formuen er jeres likvide formue (forenklinger). Boligsikring før folkepensionen og boligydelse som lån til ejere (§ 31) er ikke regnet med."

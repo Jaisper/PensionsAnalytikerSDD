@@ -436,3 +436,39 @@ def test_salgsaaret_kan_traekkes_i_dine_boliger(side):
     side.set_viewport_size({"width": 360, "height": 800})
     side.wait_for_function("() => document.documentElement.scrollWidth <= 360", timeout=5000)
     assert side.fejl == []
+
+
+def test_lejebolig_og_boligydelse(side):
+    """014f T508: "Lejebolig" i "Tilføj bolig" med husleje og areal; resultatet har kortet "Boligydelse", og
+    boligkortet viser huslejen og boligydelsen. Pyodide = CPython, axe og 360 px."""
+    til_boligtrinnet(side)
+    side.select_option("#ny-bolig-type", "leje")
+    side.click("#tilfoej-bolig")
+    bid = side.evaluate("tilstand.boliger.at(-1).id")
+    assert side.evaluate("document.activeElement.id") == f"{bid}-husleje_maaned"
+    assert side.locator(f"#{bid}-ejendomsvaerdi").count() == 0 and side.locator(f"#{bid}-tilfoej-laan").count() == 0
+    side.click("#naeste")                                                  # huslejen mangler
+    side.wait_for_selector(f'[data-felt~="boliger[{bid}].husleje_maaned"] .felt__fejl')
+    side.fill(f"#{bid}-husleje_maaned", "6.000")
+    side.fill(f"#{bid}-areal_m2", "60")
+    assert axe_fejl(side) == []
+    til_resultat_fra_bolig(side)
+    s = side.evaluate("tilstand.aktuelleSvar.boliger[0]")
+    assert (s["type"], s["husleje_maaned"], s["areal_m2"]) == ("leje", 6000, 60)
+    g = json.dumps(side.evaluate("tilstand.aktuelleSvar"))
+    b = side.evaluate("([g, d]) => kald('beregn', g, d)", [g, IDAG])
+    c = app.beregn(g, IDAG)
+    assert b["data"]["hovedtal"] == c["data"]["hovedtal"]
+    assert b["data"]["boliger"]["boligydelse_maaned"] == pytest.approx(c["data"]["boliger"]["boligydelse_maaned"])
+    side.click("#bolig-panel-knap")
+    kort = side.inner_text("#boliger-panel .bolig-kort")
+    assert "Husleje" in kort and "Friværdi" not in kort
+    assert side.locator(f'[data-salg="{bid}"]').count() == 0
+    assert max(c["data"]["boliger"]["boligydelse_maaned"]) > 0
+    assert "Boligydelse som" in kort
+    assert "boligydelse" in {k["noegle"] for k in c["data"]["kort"]}
+    assert side.locator("#bolig-advarsler li", has_text="boligsikring").count() == 1
+    assert axe_fejl(side) == []
+    side.set_viewport_size({"width": 360, "height": 800})
+    side.wait_for_function("() => document.documentElement.scrollWidth <= 360", timeout=5000)
+    assert side.fejl == []

@@ -37,6 +37,12 @@ KORT: dict[str, dict[str, str]] = {
                       "Udbetales én gang om året.",
         "farve": "--kilde-checks",
     },
+    "boligydelse": {  # 014f
+        "titel": "Boligydelse",
+        "forklaring": "Tilskud til huslejen for folkepensionister, der lejer. Den er skattefri og bliver "
+                      "mindre, jo større indkomst og formue I har.",
+        "farve": "--kilde-bolig",
+    },
 }
 
 ENGANGSKORT = {
@@ -55,13 +61,14 @@ KORT_FOR_KILDETYPE: dict[str, str] = {
     "aeldrecheck": "checks",
     "mediecheck": "checks",
     "loen": "loen",
+    "boligydelse": "boligydelse",
 }
 
 # Navnet på den enkelte indkomst i forklaringen af et år (feature 020).
 KILDE_TITLER: dict[str, str] = {
     "grundbeloeb": "Grundbeløb", "pensionstillaeg": "Pensionstillæg", "atp": "ATP",
     "ratepension": "Ratepension", "livsvarig": "Livsvarig pension", "aeldrecheck": "Ældrecheck",
-    "mediecheck": "Mediecheck", "loen": "Løn",
+    "mediecheck": "Mediecheck", "loen": "Løn", "boligydelse": "Boligydelse",
 }
 
 # Korttyper, hvor det første år typisk kun er et delår (udbetaling fra måneden efter
@@ -99,6 +106,7 @@ ADVARSLER: dict[str, dict[str, str]] = {
     "SALG_GAELD_STOERRE": {"placering": "bolig", "ikon": "!", "titel": "Gælden er større end salgsprisen"},  # 014c
     "SALG_AELDRECHECK": {"placering": "bolig", "ikon": "!", "titel": "Ældrechecken efter salget"},  # 014c
     "SALG_1998_MISTES": {"placering": "bolig", "ikon": "≈", "titel": "1998-nedslaget følger ikke med"},  # 014c
+    "BOLIGYDELSE_FORBEHOLD": {"placering": "bolig", "ikon": "≈", "titel": "Boligydelse"},  # 014f
     "OMLAEGNING_KRAEVER_OVERFOERSEL": {"placering": "generel", "ikon": "≈", "titel": "Omlægning af kapitalpension"},
 }
 
