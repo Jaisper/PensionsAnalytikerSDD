@@ -24,6 +24,7 @@ from .register.opslag import Regelopslag
 from .regler.aktier import aktieindkomst_skat, ask_skat
 from .regler.ejendomsskat import boligskat, indefrosset_gaeld, indefrysning
 from .regler.boligsalg import koebsomkostninger, provenu, salgsomkostninger
+from .regler.boligydelse import boligudgift, boligydelse, formuetillaeg
 from .regler.udland import DANMARK, lokal_skat
 from .regler.loen import ligningsmaessige_fradrag, pension_af_loen
 from .regler.folkepension import (
@@ -371,6 +372,8 @@ def beregn(
     for bolig in profil.boliger:
         for alder, la in laaneplaner.get(bolig.id, {}).items():
             renteudgifter[alder] = renteudgifter.get(alder, 0.0) + (la.rente + la.bidrag) * bolig.ejerandel
+    leje = _leje_pr_alder(profil, alder_nu, tabel_slut, antagelser.inflation)  # 014f
+    personer = 1 + (1 if gift else 0)  # ansøgeren og ægtefællen eller samleveren (LBK 995 § 7)
 
     # ── 3a. Opsparing uden for pension (feature 013 og 013b) ─────────────────
     # Al opsparing forrentes som bufferen (pensionens afkast før PAL-skat); skatten afhænger af
@@ -652,6 +655,26 @@ def beregn(
                 for k, (type_, b) in brutto.items()
             )
             netto = pi - skat_pi
+            # 014f: boligydelse til en lejer, når husstanden modtager folkepension (LBK 995 §§ 2, 8, 21). Den er
+            # skattefri (LL § 7 F) og en indtægt i det faste beløb. Indkomsten er husstandens uden ældrecheck og
+            # mediecheck (§ 8, stk. 1) og med formuetillæg (§ 8 a).
+            if alder in leje and (alder >= fp_start or partner_er_pensionist):
+                husleje_aar, areal, andel_leje = leje[alder]
+                if alder == tabel_start:
+                    o.marker("forenkling:boligydelse_husleje_uden_forbrug")
+                    o.marker("forenkling:boligydelse_formue_likvid")
+                p_ind = _partner_indkomst(profil.partner, kalenderaar, o)
+                husstand = (pi - sum(pi_pr_kilde.get(k, 0.0) for k in ("aeldrecheck", "mediecheck"))
+                            + max(0.0, profil.anden_kapitalindkomst + buffer_ki - renter) + aktieindkomst
+                            + (p_ind.am_pligtig_arbejdsindkomst * (1 - o.v("skat.am_bidrag")) + p_ind.oevrig_indkomst
+                               if p_ind else 0.0)
+                            + formuetillaeg(husstandens_formue(alder, kalenderaar, formue), o))
+                y = boligydelse(boligudgift(husleje_aar, areal, personer, o), husstand, o) * andel_leje
+                if alder == fp_start and not partner_er_pensionist:
+                    y *= foerste_andel
+                if y > 0:
+                    kilder = (*kilder, Indkomstkilde("boligydelse", "boligydelse", y, 0.0, y))
+                    netto += y
             # Aktieindkomst (PSL § 8 a) beskattes særskilt; en ægtefælles uudnyttede
             # progressionsgrænse forhøjer grænsen (stk. 4). ASK-afkastet lagerbeskattes (013b).
             skat_aktier = skat_ask = 0.0
@@ -873,15 +896,22 @@ def beregn(
                     f"stiger fra ca. {_kr(foer)} til ca. {_kr(efter)} kr. om måneden (i dagens kroner).",
                     aldre=(slut + 1, slut + 1),
                 ))
+        # 014f: boligydelsen regnes kun for lejere fra folkepensionen (beslutning 4).
+        if any(b.husleje_maaned and b.anvendelse == "helaar" for b in profil.boliger):
+            advarsler.append(Advarsel(
+                "BOLIGYDELSE_FORBEHOLD",
+                "Vi regner boligydelse til din husleje fra det år, du får folkepension. Før folkepensionen kan du "
+                "måske få boligsikring. Den har vi ikke regnet med. Søg boligstøtte hos Udbetaling Danmark på "
+                "borger.dk.", registerposter=("boligydelse.indkomstgraense",)))
         # Oplysning, ikke fejl: rabat og indefrysning kan ikke regnes af kernen (research R003, R005).
-        uden_rabat = [b.navn or b.id for b in profil.boliger if b.skatterabat is None]
+        uden_rabat = [b.navn or b.id for b in profil.boliger if b.skatterabat is None and b.type != "leje"]
         if uden_rabat:
             advarsler.append(Advarsel(
                 "BOLIG_RABAT_UKENDT",
                 f"Vi har regnet uden skatterabat for {', '.join(uden_rabat)}. Ejede du boligen før 2024, har du "
                 "måske en rabat på boligskatten. Den står på din forskudsopgørelse.",
             ))
-        uden_frys = [b.navn or b.id for b in profil.boliger if b.indefrysning_aar is None]
+        uden_frys = [b.navn or b.id for b in profil.boliger if b.indefrysning_aar is None and b.type != "leje"]
         if uden_frys:
             advarsler.append(Advarsel(
                 "BOLIG_INDEFRYSNING_UKENDT",
@@ -1051,6 +1081,22 @@ def beregn(
     )
 
 
+def _leje_pr_alder(profil: Pensionsprofil, alder_nu: int, tabel_slut: int,
+                   inflation: float) -> dict[int, tuple[float, float | None, float]]:
+    """Husstandens husleje for helårsboligen pr. alder (014f): hele årets leje i årets kroner, areal og profilens
+    andel. En lejebolig fra i dag; leje efter salget af helårsboligen fra året efter (014c)."""
+    foedselsaar = profil.foedselsdato.year
+    ud: dict[int, tuple[float, float | None, float]] = {}
+    for bolig in profil.boliger:
+        if not bolig.husleje_maaned or bolig.anvendelse != "helaar":
+            continue
+        fra = alder_nu if bolig.type == "leje" else bolig.salgsaar - foedselsaar + 1
+        for alder in range(max(fra, alder_nu), tabel_slut + 1):
+            ud[alder] = (bolig.husleje_maaned * 12 * (1 + inflation) ** (alder - alder_nu), bolig.areal_m2,
+                         bolig.ejerandel)
+    return ud
+
+
 def _boligperiode(bolig, foedselsaar: int, alder_nu: int, tabel_slut: int) -> tuple[int, int]:
     """Første og sidste alder, boligen ejes (014c): fra købsåret (ellers i dag) til og med salgsåret."""
     start = max(alder_nu, bolig.koebsaar - foedselsaar) if bolig.koebsaar else alder_nu
@@ -1202,6 +1248,14 @@ def _med_boliger(profil: Pensionsprofil, aar: list[Aarsresultat], alder_nu: int,
     prisudvikling: dict[str, Prisudvikling] = {}
     pr_bolig: dict[int, list[BoligAar]] = {}
     for bolig in profil.boliger:
+        if bolig.type == "leje":  # 014f: kun husleje (en boligudgift), ingen skat, værdi eller lån
+            for alder in range(alder_nu, tabel_slut + 1):
+                pr_bolig.setdefault(alder, []).append(BoligAar(
+                    bolig_id=bolig.id, ejendomsvaerdi=0.0, ejendomsvaerdiskat=0.0, nedslag_1998=0.0,
+                    pensionistnedslag=0.0, grundskyld=0.0, skatterabat=0.0, indefrosset=0.0, indefrosset_gaeld=0.0,
+                    betalt=0.0, ejerandel=bolig.ejerandel,
+                    husleje=bolig.husleje_maaned * 12 * (1 + inflation) ** (alder - alder_nu) * bolig.ejerandel))
+            continue
         kommune = bolig.kommune or profil.kommune
         udland = bolig.land != DANMARK   # 014g: grundlaget direkte, kurs og inflation
         p, real, vaerdi_t = _prisforloeb(bolig, profil, antagelser, samlet)

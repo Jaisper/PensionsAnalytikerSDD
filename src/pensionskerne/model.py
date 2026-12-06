@@ -17,10 +17,11 @@ Ordningstype = Literal["ratepension", "livsvarig", "aldersopsparing", "kapitalpe
 Aktivtype = Literal["bank", "depot", "ask"]
 AKTIVLAG = ("bank", "depot", "ask")
 # Feature 014a: boliger. `anvendelse` styrer pensionistnedslaget (ESL § 25): "fritid" giver det lille nedslag.
-Boligtype = Literal["parcelhus", "raekkehus", "ejerlejlighed", "sommerhus"]
+Boligtype = Literal["parcelhus", "raekkehus", "ejerlejlighed", "sommerhus", "leje"]  # leje: 014f
 Boliganvendelse = Literal["helaar", "fritid"]
 Kildetype = Literal[
-    "ratepension", "livsvarig", "grundbeloeb", "pensionstillaeg", "atp", "aeldrecheck", "mediecheck", "loen"
+    "ratepension", "livsvarig", "grundbeloeb", "pensionstillaeg", "atp", "aeldrecheck", "mediecheck", "loen",
+    "boligydelse",  # 014f: skattefri
 ]
 
 
@@ -142,6 +143,8 @@ class Bolig:
     husleje_maaned: float | None = None     # leje efter salget, pr. måned
     koebsaar: int | None = None             # en bolig, der købes i fremtiden; lånene optages ved købet
     koebspris: float | None = None
+    # 014f: lejeboligens (type "leje") eller lejen efter salget areal i m²; `ejerandel` er da andelen af huslejen.
+    areal_m2: float | None = None
 
 
 @dataclass(frozen=True)
