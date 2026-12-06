@@ -94,7 +94,8 @@ faktisk er sket i perioder (fx 2007–2012).
 
 ## R206 Små områder
 
-Hvis landsdelen mangler data for typen eller har under 20 hele år, bruges regionen; mangler den
-også, hele landet. Det vises ("Vi bruger tallene for Region Hovedstaden, fordi der er for få
+Hvis landsdelen ikke har data for typen i hele det valgte vindue, bruges regionen; mangler den
+også, hele landet. (Ændret under T203 fra "under 20 hele år": Bornholm har netop 20 hele år, 2006–2025,
+men dækker ikke standardvinduet fra 1992.) Det vises ("Vi bruger tallene for Region Hovedstaden, fordi der er for få
 handler med sommerhuse i Byen København"), og advarslen om stor usikkerhed (User Story 3, scenarie
 3) gives.

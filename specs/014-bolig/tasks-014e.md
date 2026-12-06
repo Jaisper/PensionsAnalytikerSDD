@@ -11,7 +11,7 @@ Test først (Princip IV). Plan: [plan-014e.md](plan-014e.md).
 
 ## Trin 1: kernen
 
-- [ ] T203 `boligpris.py`: kategori, område med fald tilbage, real serie, niveauer og tragt. Test mod
+- [x] T203 `boligpris.py`: kategori, område med fald tilbage, real serie, niveauer og tragt. Test mod
   en uafhængig beregning.
 - [ ] T204 `Antagelser.boligpris` og `boligpris_vindue`; `BoligAar.vaerdi_lav/hoej`; prisudviklingen
   pr. bolig i resultatet.
