@@ -1063,7 +1063,7 @@ build af siden, alle browsertests og først derefter udgivelse. Fejler en test, 
 
 ### 13.1 Forenklinger
 
-Forenklingsregistret<!-- teknisk --> ([`forenklinger.toml`](../src/pensionskerne/register/forenklinger.toml))<!-- /teknisk --> har 31
+Forenklingsregistret<!-- teknisk --> ([`forenklinger.toml`](../src/pensionskerne/register/forenklinger.toml))<!-- /teknisk --> har 32
 forenklinger med begrundelse og betydning for resultatet. Seks gælder altid, de øvrige kun i de år,
 kernen markerer dem, og de vises ved resultatet. Blandt de vigtigste:
 
