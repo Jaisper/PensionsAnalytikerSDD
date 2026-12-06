@@ -17,7 +17,7 @@ Spec: [spec.md](spec.md) User Story 4, FR-004, FR-008, FR-015. Læst 2026-12-06.
 Provenu = salgspris − salgsomkostninger − restgæld − indefrosset gæld.
 
 - **Restgæld:** Lånene indfries ved salget. Restgælden er den ved salgsårets udgang (014b's plan).
-- **Indefrosset gæld:** Forfalder ved ejerskifte (ESL § 54). Gælden afhænger af skatten, som
+- **Indefrosset gæld:** Forfalder med renter ved ejerskifte (ESL § 59, stk. 1; for udlandet stk. 5). Gælden afhænger af skatten, som
   afhænger af indkomsten, som afhænger af provenuet. Kernen tager gælden ved salgsåret fra et
   forløb uden pensionistnedslagets loft. Det er en forenkling og markeres; forskellen er lille, fordi
   indefrysningen følger skatten før pensionistnedslaget (014a, R005).
