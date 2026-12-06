@@ -134,6 +134,14 @@ class Bolig:
     taxeringsvaerdi: float | None = None    # Sverige: taxeringsvärdet i SEK
     lokal_skat_aar: float | None = None     # andet land: årets ejendomsskat i lokal valuta
     dbo_fritaget: bool = False              # fritaget for dansk ejendomsværdiskat efter en DBO
+    # 014c: salg ved udgangen af `salgsaar` og køb i `koebsaar` (kalenderår). Beløb for fremtiden i dagens kroner.
+    salgsaar: int | None = None
+    salgspris: float | None = None          # None = boligens fremskrevne værdi i salgsåret
+    salgsomkostninger: float | None = None  # None = registrets andel af prisen
+    provenu_i_plan: bool = True             # True: i udbetalingen; False: urørt opsparing (som 013)
+    husleje_maaned: float | None = None     # leje efter salget, pr. måned
+    koebsaar: int | None = None             # en bolig, der købes i fremtiden; lånene optages ved købet
+    koebspris: float | None = None
 
 
 @dataclass(frozen=True)
@@ -317,6 +325,11 @@ class BoligAar:
     # 014g: den udenlandske ejendomsskat (betalt i udlandet) og den del, der er trukket fra den danske (ESL § 27)
     udenlandsk_skat: float = 0.0
     modregnet: float = 0.0
+    # 014c: provenuet ved salget (i salgsåret; indgår i opsparingen året efter), det, købet koster af opsparingen
+    # (i købsåret), og huslejen efter et salg. Alle med ejerandelen.
+    provenu: float = 0.0
+    koebt: float = 0.0
+    husleje: float = 0.0
 
     @property
     def ydelse(self) -> float:
@@ -372,8 +385,9 @@ class Aarsresultat:
 
     @property
     def boligudgift(self) -> float:
-        """Årets boligudgifter: boligskat og ydelse på lån (014b). Trækkes ikke fra det faste beløb."""
-        return sum(b.betalt + b.ydelse for b in self.boliger)
+        """Årets boligudgifter: boligskat, ydelse på lån (014b) og husleje efter et salg (014c). Trækkes ikke fra det
+        faste beløb."""
+        return sum(b.betalt + b.ydelse + b.husleje for b in self.boliger)
 
     @property
     def nettokapitalindkomst(self) -> float:

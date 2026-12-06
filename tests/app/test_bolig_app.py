@@ -137,7 +137,7 @@ def test_boligkortet_har_fuld_opdeling_pr_maaned():
     poster = b["poster"]
     navne = [p["noegle"] for p in poster]
     assert navne == ["ejendomsvaerdiskat", "nedslag", "modregnet", "udenlandsk_skat", "grundskyld", "skatterabat",
-                     "indefrosset", "rente_bidrag", "afdrag"]   # 014g: modregnet og udenlandsk_skat er 0 i Danmark
+                     "indefrosset", "rente_bidrag", "afdrag", "husleje"]   # 014g og 014c: 0 uden udland og leje
     i_alt = sum(p["maaned"][i] for p in poster)
     assert i_alt == pytest.approx(b["skat_maaned"][i] + b["ydelse_maaned"][i])
     assert next(p for p in poster if p["noegle"] == "nedslag")["maaned"][i] < 0
@@ -228,3 +228,31 @@ def test_udland_vises_med_poster_og_kurs():
 def test_danske_boliger_har_ingen_valutadel():
     v = app.beregn(json.dumps(med(GUIDE, HUS)), IDAG)["data"]
     assert v["boliger"]["valuta"] is None
+
+
+# ── 014c T406: salg, køb og leje gennem app og visning ────────────────────────
+
+def test_salg_og_koeb_oversaettes_og_vises():
+    hus = {**HUS, "salgsaar": 2030, "salgspris": None, "salgsomkostninger": 80000, "provenu_i_plan": False,
+           "husleje_maaned": None}
+    ny = {"id": "ny", "type": "ejerlejlighed", "anvendelse": "helaar", "ejendomsvaerdi": 1600000, "grundvaerdi": 300000,
+          "koebsaar": 2031, "koebspris": 2000000}
+    profil, _ = til_kerne(med(GUIDE, hus, ny))
+    h, n = profil.boliger
+    assert (h.salgsaar, h.salgsomkostninger, h.provenu_i_plan) == (2030, 80000, False)
+    assert (n.koebsaar, n.koebspris) == (2031, 2000000)
+    v = app.beregn(json.dumps(med(GUIDE, hus, ny)), IDAG)["data"]
+    b = {x["id"]: x for x in v["boliger"]["liste"]}
+    assert max(b["hus"]["provenu"]) > 0 and max(b["ny"]["koebt"]) > 0
+    assert len(b["hus"]["provenu"]) == len(v["boliger"]["aldre"])
+
+
+def test_leje_er_en_post_og_en_boligudgift():
+    hus = {**HUS, "salgsaar": 2030, "husleje_maaned": 8000}
+    v = app.beregn(json.dumps(med(GUIDE, hus)), IDAG)["data"]
+    x, = v["boliger"]["liste"]
+    leje = next(p for p in x["poster"] if p["noegle"] == "husleje")
+    assert leje["titel"] == "Husleje" and max(leje["maaned"]) == pytest.approx(8000, rel=0.01)
+    for i in range(len(v["boliger"]["aldre"])):
+        assert sum(p["maaned"][i] for p in x["poster"]) == pytest.approx(
+            x["skat_maaned"][i] + x["ydelse_maaned"][i] + x["husleje_maaned"][i], abs=0.01)

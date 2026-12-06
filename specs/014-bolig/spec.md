@@ -166,6 +166,17 @@ hentedato og tabel-id (Princip II). Ingen kald med borgerens data under kørsel 
 - Afgrænsning: Bostadsrätt venter til 014h. Skov og landbrug og ubebygget grund er ikke med i 014g.
   (produktejer 2026-12-06, alle som foreslået)
 
+### Session 2026-12-06 (014c)
+
+- Q: Hvor går salgsprovenuet hen? → A: **Borgeren vælger, som for opsparing (013): "Brug i
+  udbetalingen" (standard) eller urørt.** Begge tæller som formue.
+- Q: Hvad kan borgeren vælge efter salget? → A: **Køb af en ny bolig, leje eller intet.** En købt bolig
+  er en ny bolig i listen med købsår.
+- Q: Skal tidslinjens trækbare salgsår (FR-015) med i 014c? → A: **Ja**, og der er også et felt i kortet.
+  (produktejer 2026-12-06, alle som foreslået)
+- Placering: Boligerne står siden gennemsynet 2026-12-02 i deres eget panel "Dine boliger" og ikke i
+  pensionens tidslinje. Den trækbare bjælke for salgsåret står derfor i boligens kort i panelet (FR-015).
+
 ## Boligværdi og prisudvikling (014e)
 
 Metoden skal være deterministisk, forklarlig og må ikke love, at historien gentager sig.
@@ -222,7 +233,7 @@ Boligerne følger samme mønster som "Dine ordninger" (002, 004, 006, 042), så 
 | "Tilføj ordning": vælg type + "+ Tilføj" | **"Tilføj bolig"**: vælg type og land + "+ Tilføj" |
 | "Aflæst fra rapporten" og "Tjek disse oplysninger" | Kilde til værdien ("dit skøn", "offentlig vurdering") og advarsler i samme liste |
 | Opdeling i forløb inde i kortet (042) | **Lån inde i kortet**: "Tilføj lån" med type + "+ Tilføj", hvert lån som underkort |
-| Bjælke pr. ordning på tidslinjen, kan trækkes | Række pr. bolig på tidslinjen: bjælke fra i dag til planens slutning eller salg. Fra 014c: træk enden for at vælge salgsår |
+| Bjælke pr. ordning på tidslinjen, kan trækkes | Bjælke pr. bolig i "Dine boliger" (ikke i pensionens tidslinje, 2026-12-02): fra i dag eller købsåret til salget eller planens slutning. Fra 014c: træk enden for at vælge salgsår |
 | Partnerens ordninger i egen liste | Boligerne er fælles for husstanden. Ejerandel for dig og partner står i kortet |
 | Faner Dig / Partner / Samlet | Boliger vises i Samlet og hos hver person med deres andel |
 
@@ -256,9 +267,9 @@ boliger som kort med "Tilføj bolig" og lån med "Tilføj lån" inde i kortet. H
    fordeles efter den.
 5. **Given** "Tilføj bolig", **Then** får det nye kort fokus i første felt, og "Fjern" flytter
    fokus tilbage til "Tilføj bolig" (som ordningerne).
-6. **Given** en bolig, **Then** vises den på tidslinjen som en række efter ordningerne med en bjælke
-   fra i dag til planens slutning (rækken "Din plan", 040/043). Bjælken kan først trækkes, når
-   salg findes (014c): så vælger enden et salgsår, og der regnes forfra med det samme.
+6. **Given** en bolig, **Then** har dens kort i "Dine boliger" en bjælke fra i dag (eller købsåret) til
+   salget eller planens slutning (rækken "Din plan", 040/043). Enden vælger et salgsår (014c), og der
+   regnes forfra med det samme. Pensionens tidslinje har ingen boligrække (2026-12-02).
 
 ---
 
@@ -423,8 +434,9 @@ konsekvensen for arven (015) vises.
   hjælpetekst og fejl, info-knap, "Tilføj"-række, "Fjern" med fokushåndtering, tidslinjerække med
   trækbar bjælke) frem for nye. Feltfejl fra kernen MUST vises ved feltet som for ordninger
   (`data-felt="boliger[<id>].<felt>"`).
-- **FR-015**: Tidslinjen MUST have en række pr. bolig efter ordningerne (under "Din plan" øverst).
-  Bjælken går fra i dag til salgsåret eller planens slutning og kan først trækkes med 014c. Lån vises som en tynd bjælke under boligen med markering af,
+- **FR-015**: Hver bolig MUST have en bjælke i sit kort i "Dine boliger" (ikke i pensionens tidslinje,
+  produktejer 2026-12-02). Bjælken går fra i dag (eller købsåret) til salgsåret eller planens slutning,
+  og enden kan trækkes for at vælge salgsåret (014c). Lån vises som en tynd bjælke under boligen med markering af,
   hvornår afdragsfriheden udløber. Rækken kan betjenes med mus, finger og tastatur (006).
 
 ### Key Entities

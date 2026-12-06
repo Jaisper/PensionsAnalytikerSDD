@@ -45,6 +45,7 @@ inventar = [
   "Lån i boligen: ydelse, rente, bidrag, afdrag og fradrag",
   "Boligens værdi og prisudvikling: inflation eller historisk for området, lav, forventet og høj",
   "Boliger i udlandet: dansk ejendomsværdiskat, skat i udlandet, modregning og valuta",
+  "Salg og flytning: provenu, købsomkostninger, leje og ældrecheck",
 ]
 
 [[emne]]
@@ -679,3 +680,13 @@ advarsler = ["UDLAND_GRUNDLAG", "UDLAND_DBO"]
 niveau1 = "Bor du i Danmark, betaler du dansk skat af din bolig i udlandet. Du betaler også skat til landet, hvor boligen ligger. Den skat trækker vi fra den danske. Så du betaler ikke dobbelt. Der er ingen grundskyld i Danmark af en bolig i udlandet. Alle beløb viser vi i danske kroner."
 niveau2 = "Den danske skat regner vi af det grundlag, der står på din forskudsopgørelse. For en bolig i Sverige regner vi selv den svenske fastighetsavgift ud af taxeringsvärdet, med det loft der gælder i Sverige. For andre lande skriver du selv den årlige skat. Vi trækker den fra den danske skat, men højst så den danske skat bliver nul. Beløb i fremmed valuta regner vi om med Nationalbankens kurs, og kursen står fast. Boligens værdi følger inflationen."
 niveau3 = "Ejendomsskatteloven § 3, stk. 2: ejendomsværdiskat af ejerboliger og fritidsboliger i udlandet for personer med fuld skattepligt. § 14: grundlaget er 80 pct. af en sammenlignelig udenlandsk vurdering, ellers handelsværdien (indekseret købspris, eller 80 pct. af en dokumenteret eller skønnet værdi). Satser og nedslag efter §§ 22–25 som i Danmark. § 27: skat betalt til den fremmede stat og beregnet af ejendommens værdi fradrages i ejendomsværdiskatten for samme ejendom, højst skatten; grundskatter og afgifter ved overdragelse og belåning er ikke omfattet. Sverige: kommunal fastighetsavgift efter lag (2007:1398), en fast procent af taxeringsvärdet med et loft pr. bostadsbyggnad. Kursen er Danmarks Nationalbanks officielle kurs på hentedatoen (forenkling)."
+
+[[emne]]
+id = "salg"
+titel = "Salg og flytning"
+inventar = ["Salg og flytning: provenu, købsomkostninger, leje og ældrecheck"]
+registerposter = ["bolig.salg.*", "tinglysning.*"]
+advarsler = ["SALG_FRITIDSBOLIG_SKAT", "SALG_GAELD_STOERRE", "SALG_AELDRECHECK", "SALG_1998_MISTES"]
+niveau1 = "Du kan vælge at sælge en bolig i et bestemt år. Det, du får ud af salget, når gælden er betalt, sætter vi ind på din opsparing året efter. Du vælger, om pengene skal bruges i dit faste beløb, eller om de skal stå urørt. Bagefter kan du købe en ny bolig, leje eller ingen af delene. Gevinsten ved at sælge det hus, du bor i, er skattefri."
+niveau2 = "Det, du får ud af salget, er salgsprisen minus salgsomkostningerne, lånene og den skat, staten har lånt dig. Salgsprisen er som standard boligens værdi det år. Salgsomkostningerne er som standard en fast procent af prisen, som er et typisk niveau. Du kan skrive dine egne tal. Køber du en ny bolig, betaler du prisen og afgiften for at tinglyse skødet og nye lån af din opsparing. En leje er en boligudgift og ændrer ikke dit faste beløb. Pengene fra salget tæller med i din formue, så du kan miste ældrechecken."
+niveau3 = "Provenu = salgspris − salgsomkostninger − restgæld − indefrosset gæld (ESL § 59, stk. 1: indefrosne lån forfalder ved ejerskifte). Salget sker ved salgsårets udgang; provenuet indsættes i bankens lag året efter, i planen eller urørt (013). Gevinst ved salg af en helårsbolig er skattefri efter ejendomsavancebeskatningslovens § 8; gevinst på en fritidsbolig er ikke regnet med (forbehold). Køb: købspris + tinglysningsafgift af skøde (tinglysningsafgiftsloven § 4) og af pant for nye lån (§ 5) − nye lån, trukket i købsåret. Et køb giver ikke 1998-nedslaget (ESL § 23, stk. 2). Provenuet er likvid formue efter lov om social pension § 72 d og indgår i ældrecheckens formuegrænse. Den indefrosne gæld ved salget regnes uden pensionistnedslagets loft på årets indefrysning (forenkling)."
