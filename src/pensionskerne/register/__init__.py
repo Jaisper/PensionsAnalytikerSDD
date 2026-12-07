@@ -104,6 +104,12 @@ def _poster(aar: int) -> dict[str, Registerpost]:
 
 
 @lru_cache(maxsize=None)
+def boligstrategier() -> tuple[dict, ...]:
+    """Boligstrategierne og deres søgetrin (feature 014i, `boligstrategier.toml`)."""
+    return tuple(_laes("boligstrategier.toml")["strategi"])
+
+
+@lru_cache(maxsize=None)
 def forenklinger() -> tuple[Forenkling, ...]:
     return tuple(Forenkling(**p) for p in _laes("forenklinger.toml")["forenkling"])
 
