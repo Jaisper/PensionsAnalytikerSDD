@@ -295,6 +295,15 @@ betydning = "Du får lidt mindre ud af lånet end vist, og gælden kan vokse lid
 kilde = "Feature 014d, research-014d R601 og R603"
 
 [[forenkling]]
+id = "omlaegning_uden_omkostninger"
+omfang = "markeret"
+titel = "Omlægning uden omkostninger"
+beskrivelse = "Når et lån lægges om, beholder vi restgælden, renten og bidraget. Gebyrer, kurtage, kursskæring og tinglysningsafgift er ikke med."
+begrundelse = "Omkostningerne er forskellige fra institut til institut og fra dag til dag, og pantet kan ofte overføres uden afgift."
+betydning = "Omlægningen koster lidt mere end vist, og renten på det nye lån kan være en anden."
+kilde = "Feature 014i, research-014i R801"
+
+[[forenkling]]
 id = "andel_foelger_inflation"
 omfang = "markeret"
 titel = "Andelsbolig: værdi og boligafgift følger priserne"

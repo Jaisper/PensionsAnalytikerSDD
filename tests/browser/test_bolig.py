@@ -557,3 +557,47 @@ def test_andelsbolig(side):
     side.set_viewport_size({"width": 360, "height": 800})
     side.wait_for_function("() => document.documentElement.scrollWidth <= 360", timeout=5000)
     assert side.fejl == []
+
+
+def test_laanestrategier(side):
+    """014i T807: "Sammenlign lånestrategier" i "Dine boliger" viser fire kort med tal, robusthed og "Anvend".
+    Pyodide = CPython, under 10 s (SC-005), axe og 360 px. "Anvend" lægger strategien ind og finder planen igen."""
+    til_opsparingstrinnet(side)
+    side.fill("#bank", "300.000")
+    side.click("#naeste")
+    bid = tilfoej_hus(side, "3.500.000")
+    side.click(f"#{bid}-tilfoej-laan")
+    lid = side.evaluate("tilstand.boliger[0].laan[0].id")
+    side.fill(f"#{bid}-{lid}-restgaeld", "1.200.000")
+    side.fill(f"#{bid}-{lid}-rente_pct", "4")
+    side.fill(f"#{bid}-{lid}-bidrag_pct", "0,7")
+    side.fill(f"#{bid}-{lid}-restloebetid_aar", "25")
+    assert side.locator(f"#{bid}-{lid}-omlaegning_aar").count() == 1        # omlægningen i lånets felter
+    til_resultat_fra_bolig(side)
+    side.wait_for_function("() => document.body.dataset.plan === 'klar'", timeout=120_000)
+    side.click("#bolig-panel-knap")
+    assert side.locator("#laanestrategier").is_visible()
+    start = time.monotonic()
+    side.click("#laanestrategier-knap")
+    side.wait_for_function("(n) => document.querySelectorAll('.strategi-kort').length === n", arg=4, timeout=30_000)
+    assert time.monotonic() - start < 10
+    g = json.dumps(side.evaluate("tilstand.aktuelleSvar"))
+    assert side.evaluate("tilstand.boligstrategier.data") == app.boligstrategier(g, IDAG)["data"]
+    tekst = side.inner_text("#laanestrategier")
+    for t in ("Behold lånene", "Afdragsfri fra pension", "Nedsparing i friværdien", "Indfri med frie midler", "★", "Robust"):
+        assert t in tekst
+    assert axe_fejl(side) == []
+    side.set_viewport_size({"width": 360, "height": 800})
+    side.wait_for_function("() => document.documentElement.scrollWidth <= 360", timeout=5000)
+    side.set_viewport_size({"width": 1280, "height": 900})
+    bedste = side.evaluate("tilstand.boligstrategier.data.bedste")
+    navn = side.evaluate("tilstand.boligstrategier.data.strategier.find((s) => s.id === tilstand.boligstrategier.data.bedste).navn")
+    assert bedste != "behold"
+    side.click(f"button[aria-label='Anvend {navn.lower()}']")
+    assert "er lagt ind i dine lån" in side.inner_text("#laanestrategier-resultat")
+    side.wait_for_function("(g) => tilstand.planer && JSON.stringify(tilstand.planer.egen) !== g "
+                           "&& document.body.dataset.plan === 'klar'", arg=g, timeout=120_000)
+    efter = side.evaluate("tilstand.planer.egen")
+    foer = json.loads(g)
+    assert efter["boliger"][0]["laan"] != foer["boliger"][0]["laan"] or efter["person"]["opsparing"] != foer["person"]["opsparing"]
+    assert side.fejl == []

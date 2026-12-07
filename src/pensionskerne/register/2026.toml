@@ -1019,3 +1019,18 @@ vaerdi = 0.60
 enhed = "brok"
 kilde = "Institutternes praksis for nedsparingslån: typisk højst 60 pct. af værdien inkl. tilskrevne renter (Finanstilsynet 2022; Bolius, 'Pensionist: Sådan får du et lån i din friværdi')"
 status = "sekundaer"
+
+# ── 014i: omlægning ──────────────────────────────────────────────────────────────────────────────────
+[[post]]
+id = "bolig.realkredit.loebetid_maks_aar"
+vaerdi = 30
+enhed = "aar"
+kilde = "Lov om realkreditlån og realkreditobligationer m.v. § 3: løbetid højst 30 år for lån til ejerboliger; Finans Danmark, 'Lånegrænser, løbetider og afdragsfrihed' (finansdanmark.dk)"
+status = "sekundaer"
+
+[[post]]
+id = "bolig.realkredit.afdragsfri_maks_aar"
+vaerdi = 10
+enhed = "aar"
+kilde = "Lov om realkreditlån og realkreditobligationer m.v. § 5; Finans Danmark: afdragsfrihed i højst 10 år for ejerboliger til helårsbrug (undtagen SDO/SDRO-lån inden for 75 pct., som ikke er med, research-014i R801)"
+status = "sekundaer"

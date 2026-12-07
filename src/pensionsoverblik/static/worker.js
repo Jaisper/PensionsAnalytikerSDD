@@ -31,6 +31,8 @@ def kald(op, *args):
         svar = app.scenarie(*args)
     elif op == "rentestress":
         svar = app.rentestress(args[0], args[1])
+    elif op == "boligstrategier":
+        svar = app.boligstrategier(args[0], args[1])
     elif op == "forsikringer":
         svar = app.forsikringer(*args)
     elif op == "pdf":

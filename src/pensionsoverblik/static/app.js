@@ -615,6 +615,10 @@ function laanFelter(b) {
         felt("restloebetid_aar", "Restløbetid (år)", "Antal år, til lånet er betalt ud.", tal("restloebetid_aar", "alder"))),
       renteRaekke,
       raekke(felt("afdragsfri_til_aar", "Afdragsfri til og med år (valgfrit)", "Fx 2030. Tomt, hvis du betaler afdrag nu.", tal("afdragsfri_til_aar", "alder"))),
+      ...(["fast", "variabel"].includes(l.type) ? [raekke(  // 014i: omlægning til et nyt lån
+        felt("omlaegning_aar", "Lægges om i år (valgfrit)", "Et nyt lån med samme restgæld, rente og bidrag. Tomt: ingen omlægning.", tal("omlaegning_aar", "alder")),
+        felt("omlaegning_loebetid_aar", "Ny løbetid (år)", "Højst 30 år.", tal("omlaegning_loebetid_aar", "alder")),
+        felt("omlaegning_afdragsfri_aar", "Heraf afdragsfri (år)", "Højst 10 år.", tal("omlaegning_afdragsfri_aar", "alder")))] : []),
       el("div", { class: "laan-kort__fod" }, fjern));
   });
   const tilfoej = el("button", { type: "button", class: "knap knap--sekundaer", id: `${b.id}-tilfoej-laan`, tekst: "+ Tilføj lån" });
@@ -634,7 +638,10 @@ function laanSvar(l, b) {
     rente_pct: beloeb(l.rente_pct), bidrag_pct: beloeb(l.bidrag_pct) ?? 0,
     restloebetid_aar: ned ? null : beloeb(l.restloebetid_aar), afdragsfri_til_aar: ned ? null : beloeb(l.afdragsfri_til_aar),
     ...(ny ? { optaget_aar: beloeb(l.optaget_aar), provenu_i_plan: l.provenu_i_plan !== false } : {}),
-    ...(ned ? { udbetaling_aar: beloeb(l.udbetaling_aar), udbetaling_antal_aar: beloeb(l.udbetaling_antal_aar) } : {}) };
+    ...(ned ? { udbetaling_aar: beloeb(l.udbetaling_aar), udbetaling_antal_aar: beloeb(l.udbetaling_antal_aar) } : {}),
+    // 014i: omlægning af et realkreditlån
+    ...(["fast", "variabel"].includes(l.type) && beloeb(l.omlaegning_aar) != null ? { omlaegning_aar: beloeb(l.omlaegning_aar),
+      omlaegning_loebetid_aar: beloeb(l.omlaegning_loebetid_aar), omlaegning_afdragsfri_aar: beloeb(l.omlaegning_afdragsfri_aar) ?? 0 } : {}) };
 }
 
 function boligSvar(b) {
@@ -1464,6 +1471,7 @@ function tegnBoligPanel(v) {
     ? [el("ul", { class: "advarsler", style: "padding:0;list-style:none;margin:0" }, b.advarsler.map((a) => advarselEl(a)))] : []));
   tegnBoliggrafer(b);
   tegnRentestress();
+  tegnLaanestrategier();  // 014i
   if (fokus) $(`[data-salg="${fokus}"]`)?.focus();  // bevar fokus, når panelet tegnes igen efter et nyt salgsår
 }
 
@@ -1628,6 +1636,124 @@ function tegnRentestress() {
     + `Som ${x.efter.alder}-årig går ca. ${kr(x.efter.maaned)} kr. om måneden til boligen i stedet for ${kr(x.foer.maaned)} kr., `
     + `og der er ca. ${kr(x.efter.tilbage)} kr. tilbage efter boligudgifter i stedet for ${kr(x.foer.tilbage)} kr. `
     + "Rentefradraget er regnet med. I dagens kroner.";
+}
+
+/* 014i: lånestrategier for helårsboligen med den nuværende plan (research-014i). Regnes, når borgeren beder om
+   det. Resultatet gælder kun de svar, det er regnet med; ændres planen, forsvinder det. */
+let strategiNr = 0;
+
+function harStrategiBolig(svar) {
+  return (svar?.boliger ?? []).some((b) => b.anvendelse === "helaar" && (b.land ?? "DK") === "DK"
+    && !["leje", "andel"].includes(b.type) && (b.laan ?? []).some((l) => ["fast", "variabel"].includes(l.type)
+      && l.optaget_aar == null && (l.restgaeld ?? 0) > 0));
+}
+
+async function regnLaanestrategier() {
+  const nr = ++strategiNr;
+  const svar = JSON.stringify(tilstand.aktuelleSvar);
+  const knap = $("#laanestrategier-knap");
+  knap.disabled = true;
+  const ud = $("#laanestrategier-resultat");
+  delete ud.dataset.noegle;
+  ud.replaceChildren(el("p", { tekst: "Sammenligner lånestrategier …" }));
+  try {
+    const r = await kald("boligstrategier", svar, idag());
+    if (nr !== strategiNr) return;
+    tilstand.boligstrategier = r.ok ? { svar, data: r.data } : { svar, fejl: r.fejl.besked };
+  } catch {
+    if (nr === strategiNr) tilstand.boligstrategier = { svar, fejl: "Kunne ikke sammenligne lige nu" };
+  } finally {
+    if (nr === strategiNr) knap.disabled = false;
+  }
+  tegnLaanestrategier();
+}
+
+function strategiTekst(s) {
+  const a = s.aendring;
+  const [omlagt] = Object.values(a.laan).filter((x) => x.omlaegning_aar);
+  if (omlagt) return `Læg lånet om i ${omlagt.omlaegning_aar} til et nyt lån på ${omlagt.omlaegning_loebetid_aar} år, `
+    + `heraf ${omlagt.omlaegning_afdragsfri_aar} år uden afdrag.`;
+  const [ny] = a.nye_laan;
+  if (ny) return `Nedsparingslån fra ${ny.optaget_aar}: ${kr(ny.udbetaling_aar)} kr. om året i ${ny.udbetaling_antal_aar} år, `
+    + "i dagens kroner. Renterne lægges til gælden.";
+  const brugt = Object.values(a.opsparing).length ? tilstand.aktuelleSvar.person.opsparing
+    .reduce((sum, x) => sum + (x.id in a.opsparing ? x.saldo - a.opsparing[x.id] : 0), 0) : 0;
+  if (brugt > 0) return `Betal ${kr(brugt)} kr. af på lånet nu med din bankopsparing.`;
+  return "Ingen ændring af lånene.";
+}
+
+function tegnLaanestrategier() {
+  const boks = $("#laanestrategier");
+  boks.hidden = !harStrategiBolig(tilstand.aktuelleSvar) || tilstand.hvem !== "dig";  // regnet for dig
+  const d = tilstand.boligstrategier;
+  const ud = $("#laanestrategier-resultat");
+  if (boks.hidden || !d || d.svar !== JSON.stringify(tilstand.aktuelleSvar)) {
+    if (!$("#laanestrategier-knap").disabled) { ud.replaceChildren(); delete ud.dataset.noegle; }
+    return;
+  }
+  const n = tilstand.niveau ?? gemtNiveau();
+  if (ud.dataset.noegle === d.svar + n) return;  // samme resultat: fold-ud bevarer sin tilstand
+  ud.dataset.noegle = d.svar + n;
+  if (d.fejl) { ud.replaceChildren(el("p", { class: "tl-fejl", role: "alert", tekst: d.fejl })); return; }
+  const md = (x) => `${kr(x)} kr.`;
+  const fortegn = (x) => (x > 0 ? `+${kr(x)} kr.` : x < 0 ? `−${kr(-x)} kr.` : "0 kr.");
+  const kort = d.data.strategier.map((s) => {
+    const bedst = s.id === d.data.bedste;
+    const titel = el("h4", { tekst: bedst ? `★ ${s.navn} (bedst)` : s.navn });
+    if (!s.mulig) {
+      return el("li", { class: "strategi-kort" }, titel, el("p", { tekst: `Ikke mulig: ${s.aarsag}.` }));
+    }
+    const linjer = [
+      ["Om måneden efter skat og bolig", md(s.maaned)],
+      ...(s.id === "behold" ? [] : [["Forskel til at beholde lånene", `${fortegn(s.forskel)} om måneden`]]),
+      ["Største ydelse pr. måned som pensionist", md(s.stoerste_ydelse_maaned)],
+      ...(s.frivaerdi_85 != null ? [["Friværdi som 85-årig", md(s.frivaerdi_85)], ["Restgæld som 85-årig", md(s.restgaeld_85)]] : []),
+      ["Robust", s.robust ? "✓ Ja" : `⚠ Nej, gælden kan komme over grænsen i ${s.ikke_robust_aar}, hvis boligpriserne udvikler sig dårligt`],
+    ];
+    const knap = s.id === "behold" ? null : el("button", { type: "button", class: `knap ${bedst ? "knap--primaer" : "knap--sekundaer"}`,
+      tekst: "Anvend", "aria-label": `Anvend ${s.navn.toLowerCase()}` });
+    knap?.addEventListener("click", () => anvendStrategi(s, d.data.bolig_id));
+    return el("li", { class: `strategi-kort${bedst ? " strategi-kort--bedst" : ""}` }, titel,
+      el("p", { tekst: strategiTekst(s) }),
+      el("dl", {}, linjer.flatMap(([dt, dd]) => [el("dt", { tekst: dt }), el("dd", { tekst: dd })])), knap);
+  });
+  const e = emne("boligstrategier");
+  ud.replaceChildren(
+    el("p", { tekst: d.data.bedste === "behold" ? "Det giver mest at beholde dine lån, som de er."
+      : `Mest giver ${d.data.strategier.find((s) => s.id === d.data.bedste)?.navn.toLowerCase() ?? "ingen"}. Alle tal er i dagens kroner.` }),
+    el("ul", { class: "strategi-liste" }, kort),
+    ...(e ? [el("details", { class: "laes" }, el("summary", { tekst: "Sådan har vi sammenlignet" }),
+      el("div", { class: "laes__tekst" }, ...afsnit(e[n],
+        n === "niveau3" ? `Afprøvet: ${kr(d.data.evalueret)} kombinationer. Samme input giver samme svar.` : null)))] : []));
+}
+
+/* "Anvend": strategiens ændring i guidens felter og i svarene. Bagefter finder vi den bedste plan igen (trin 2). */
+function anvendStrategi(s, boligId) {
+  const g = tilstand.boliger.find((b) => b.id === boligId);
+  if (!g) return;
+  const a = s.aendring;
+  const tekst = (v) => (v == null ? "" : String(Math.round(v * 100) / 100).replace(".", ","));  // guidens talformat
+  g.laan = (g.laan ?? []).filter((l) => !a.fjern_laan.includes(l.id));
+  for (const l of g.laan) for (const [k, v] of Object.entries(a.laan[l.id] ?? {})) l[k] = tekst(v);
+  for (const n of a.nye_laan) {
+    g.laan.push({ id: n.id, type: n.type, restgaeld: "", rente_pct: tekst(n.rente_pct), bidrag_pct: tekst(n.bidrag_pct),
+      restloebetid_aar: "", afdragsfri_til_aar: "", optaget_aar: tekst(n.optaget_aar), udbetaling_aar: tekst(n.udbetaling_aar),
+      udbetaling_antal_aar: tekst(n.udbetaling_antal_aar), provenu_i_plan: n.provenu_i_plan });
+  }
+  for (const [id, saldo] of Object.entries(a.opsparing)) {
+    const f = $(`#${id}`);
+    if (f) f.value = String(Math.round(saldo));
+  }
+  tegnBoliger();
+  tilstand.aktuelleSvar.boliger = tilstand.boliger.map(boligSvar);
+  tilstand.aktuelleSvar.person.opsparing = opsparingSvar();
+  tilstand.boligstrategier = null;
+  tilstand.planer = null;
+  const ud = $("#laanestrategier-resultat");
+  delete ud.dataset.noegle;
+  ud.replaceChildren(el("p", { tekst: `${s.navn} er lagt ind i dine lån. Planen for din pension er fundet igen med den.` }));
+  tilstand.soegIgen = true;
+  genberegn();
 }
 
 /* Boligernes egne diagrammer (produktejer 2026-12-02): boligudgiften pr. måned stablet og friværdien over tid,
@@ -3529,6 +3655,7 @@ function vaelgFane(hvem, fokus = false) {
 function forbind() {
   startMotor();
   $("#optimer-knap").addEventListener("click", findBedstePlanKnap);
+  $("#laanestrategier-knap").addEventListener("click", regnLaanestrategier);  // 014i
   $("#egne-valg").addEventListener("change", grundlagFraGuide);  // 036
   $("#motor-igen").addEventListener("click", () => { startMotor(); hentKommuner(); });
   hentKommuner();

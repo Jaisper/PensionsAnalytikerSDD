@@ -570,6 +570,67 @@ def rentestress(guide_json: str, idag: str) -> dict:
     return _ok(svar)
 
 
+def boligstrategier(guide_json: str, idag: str) -> dict:
+    """Lånestrategier for helårsboligen (feature 014i) med din nuværende plan. Pr. strategi: målet (kr./md., dagens
+    kroner, afrundet som hovedtallet), forskellen til "behold", største ydelse (kr./md.), friværdi og restgæld ved
+    85 år, robusthed og ændringen i guidens form (`aendring`), som "Anvend" lægger ind. Uden helårsbolig med
+    realkreditlån er listen tom."""
+    from pensionskerne.boligstrategi import sammenlign
+    from pensionskerne.husstand import partner_fra
+
+    try:
+        data, dato = _data(guide_json, idag)
+        hus = _husstand(data, dato)
+        if hus is None:
+            profil, antagelser = til_kerne(data)
+        else:
+            profil_a, antagelser_a, profil_b, antagelser_b, h = hus
+            profil, antagelser = replace(profil_a, partner=partner_fra(h.b, profil_b, antagelser_b)), antagelser_a
+        r = sammenlign(profil, antagelser, _satsaar(), dato)
+    except UgyldigtInput as e:
+        return _fejl("ugyldigt_input", e.besked, e.felt)
+    if r.bolig_id is None:
+        return _ok({"bolig_id": None, "strategier": [], "bedste": None, "evalueret": 0})
+    foer = next(b for b in profil.boliger if b.id == r.bolig_id)
+    strategier = []
+    for s in r.strategier:
+        d = {"id": s.id, "navn": s.navn, "mulig": s.mulig, "aarsag": s.aarsag, "kandidater": s.kandidater}
+        if s.mulig:
+            d |= {
+                "maaned": int(round(s.maaned, -2)), "forskel": s.forskel,
+                "stoerste_ydelse_maaned": int(round(s.stoerste_ydelse / 12, -2)),
+                "frivaerdi_85": None if s.frivaerdi_85 is None else int(round(s.frivaerdi_85, -3)),
+                "restgaeld_85": None if s.restgaeld_85 is None else int(round(s.restgaeld_85, -3)),
+                "robust": s.robust, "ikke_robust_aar": s.ikke_robust_aar,
+                "aendring": _strategiaendring(foer, next(b for b in s.profil.boliger if b.id == r.bolig_id),
+                                              profil.opsparing, s.profil.opsparing),
+            }
+        strategier.append(d)
+    return _ok({"bolig_id": r.bolig_id, "strategier": strategier, "bedste": r.bedste, "evalueret": r.evalueret})
+
+
+def _strategiaendring(foer, efter, opsparing_foer, opsparing_efter) -> dict:
+    """En strategis ændring i guidens form (014i): felter pr. eksisterende lån, nye og fjernede lån og nye saldi."""
+    gamle = {l.id: l for l in foer.laan}
+    felter = {"restgaeld": "restgaeld", "omlaegning_aar": "omlaegning_aar",
+              "omlaegning_loebetid_aar": "omlaegning_loebetid_aar", "omlaegning_afdragsfri_aar": "omlaegning_afdragsfri_aar"}
+    laan, nye = {}, []
+    for l in efter.laan:
+        if l.id in gamle:
+            ae = {g: getattr(l, k) for k, g in felter.items() if getattr(l, k) != getattr(gamle[l.id], k)}
+            if ae:
+                laan[l.id] = ae
+        else:
+            nye.append({"id": l.id, "type": l.type, "rente_pct": round(l.rente * 100, 4),
+                        "bidrag_pct": round(l.bidragssats * 100, 4), "optaget_aar": l.optaget_aar,
+                        "udbetaling_aar": l.udbetaling_aar, "udbetaling_antal_aar": l.udbetaling_antal_aar,
+                        "provenu_i_plan": l.provenu_i_plan})
+    fjern = [i for i in gamle if i not in {l.id for l in efter.laan}]
+    saldo = {a.id: a.saldo for a in opsparing_efter}
+    opsparing = {a.id: saldo[a.id] for a in opsparing_foer if saldo.get(a.id) != a.saldo}
+    return {"laan": laan, "nye_laan": nye, "fjern_laan": fjern, "opsparing": opsparing}
+
+
 def optimer(guide_json: str, idag: str, fremdrift=None, hvem: str = "dig") -> dict:
     """Find bedste plan (feature 007). Beløb er det faste beløb hele perioden (kr./md., dagens
     kroner), afrundet som hovedtallet. `plan` er forslaget — eller den nuværende plan, hvis

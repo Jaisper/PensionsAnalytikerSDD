@@ -246,6 +246,10 @@ def _laan(liste: list, bolig_felt: str) -> tuple[Laan, ...]:
             provenu_i_plan=bool(l.get("provenu_i_plan", True)),
             udbetaling_aar=_tal(l.get("udbetaling_aar"), f"{felt}.udbetaling_aar", None),
             udbetaling_antal_aar=_heltal(l.get("udbetaling_antal_aar"), f"{felt}.udbetaling_antal_aar"),
+            # 014i: omlægning
+            omlaegning_aar=_heltal(l.get("omlaegning_aar"), f"{felt}.omlaegning_aar"),
+            omlaegning_loebetid_aar=_heltal(l.get("omlaegning_loebetid_aar"), f"{felt}.omlaegning_loebetid_aar"),
+            omlaegning_afdragsfri_aar=_heltal(l.get("omlaegning_afdragsfri_aar"), f"{felt}.omlaegning_afdragsfri_aar") or 0,
         ))
     return tuple(laan)
 

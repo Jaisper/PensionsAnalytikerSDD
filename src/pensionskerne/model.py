@@ -114,6 +114,11 @@ class Laan:
     provenu_i_plan: bool = True
     udbetaling_aar: float | None = None
     udbetaling_antal_aar: int | None = None
+    # 014i: omlægning. Fra 1. januar i `omlaegning_aar` er lånet et nyt lån med samme restgæld, rente og bidrag, en ny
+    # løbetid og `omlaegning_afdragsfri_aar` års afdragsfrihed (research-014i R801).
+    omlaegning_aar: int | None = None
+    omlaegning_loebetid_aar: int | None = None
+    omlaegning_afdragsfri_aar: int = 0
 
 
 @dataclass(frozen=True)
