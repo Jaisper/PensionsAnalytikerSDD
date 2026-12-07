@@ -211,6 +211,7 @@ def _boliger(liste: list, hvem: str) -> tuple[Bolig, ...]:
             salgsomkostninger=valgfri("salgsomkostninger"), provenu_i_plan=bool(b.get("provenu_i_plan", True)),
             husleje_maaned=valgfri("husleje_maaned"), koebsaar=_heltal(b.get("koebsaar"), f"{felt}.koebsaar"),
             koebspris=valgfri("koebspris"), areal_m2=valgfri("areal_m2"),  # 014f
+            boligafgift_maaned=valgfri("boligafgift_maaned"),  # 014h
         ))
     return tuple(boliger)
 
