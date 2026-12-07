@@ -201,6 +201,7 @@ async function hentKommuner() {
     const liste = await kald("kommuner");
     $("#kommuneliste").replaceChildren(...liste.map((k) => el("option", { value: k.navn })));
   } catch { /* feltet virker stadig som fri tekst */ }
+  try { tilstand.laen = await kald("laen"); } catch { /* 014g: uden listen kan kun Riket vælges */ }
 }
 
 function visTrin(n, fokus = true) {
@@ -488,6 +489,15 @@ function andelFelter(b, tal, pct, koeb) {
   ];
 }
 
+/* 014g T314: länet for en bolig i Sverige. Riket sendes som intet län. */
+function laenValg(b) {
+  const liste = tilstand.laen ?? [{ kode: "00", navn: "Riket" }];
+  return el("select", {}, ...liste.map((l) => {
+    const v = l.kode === "00" ? "" : l.kode;
+    return el("option", { value: v, selected: (b.laen ?? "") === v, tekst: l.kode === "00" ? "Hele Sverige (ved ikke)" : l.navn });
+  }));
+}
+
 /* 014g: en bolig i Sverige eller et andet land. Grundlaget for den danske skat står i kroner på forskudsopgørelsen;
    værdi, lokal skat og lån er i boligens valuta. Der er ingen grundskyld, kommune eller indefrysning. */
 function udlandFelter(b, anvendelse, afkryds, tal, pct) {
@@ -507,6 +517,8 @@ function udlandFelter(b, anvendelse, afkryds, tal, pct) {
       "Det beløb, din danske skat af boligen regnes af. Det står på din forskudsopgørelse ved boligen. For hele boligen.", tal("ejendomsvaerdi")),
     b.land === "SE" ? boligFelt(b, "taxeringsvaerdi", "Taxeringsvärde (SEK)",
       "Står på den svenske fastighetstaxering. Vi regner den svenske fastighetsavgift ud af det.", tal("taxeringsvaerdi")) : null,
+    b.land === "SE" ? boligFelt(b, "laen", "Län (valgfrit)",  // 014g T314: prisudviklingen fra SCB
+      "Bruges, hvis du vælger historisk prisudvikling. Ved du det ikke, bruger vi hele Sverige.", laenValg(b)) : null,
     b.land === "andet" ? boligFelt(b, "lokal_skat_aar", `Ejendomsskat i landet om året (${v}, valgfrit)`,
       "Den skat af boligen, du betaler i landet. Den trækkes fra den danske skat. Ikke afgifter ved køb og lån.", tal("lokal_skat_aar")) : null,
     boligFelt(b, "erhvervet_senest_1998", "Jeg har ejet boligen siden 1. juli 1998 eller før", "Så får du et nedslag i ejendomsværdiskatten.", afkryds),
@@ -661,7 +673,8 @@ function boligSvar(b) {
     boligafgift_maaned: b.type === "andel" ? valgfri("boligafgift_maaned") : null,  // 014h
     koebsaar: valgfri("koebsaar"), koebspris: valgfri("koebspris"),
     land: b.land ?? "DK", ...(udland(b) ? { valuta: b.valuta, taxeringsvaerdi: valgfri("taxeringsvaerdi"),
-      lokal_skat_aar: valgfri("lokal_skat_aar"), dbo_fritaget: !!b.dbo_fritaget } : {}) };
+      lokal_skat_aar: valgfri("lokal_skat_aar"), dbo_fritaget: !!b.dbo_fritaget,
+      laen: b.land === "SE" ? (b.laen || null) : null } : {}) };
 }
 
 /* Feature 042: en ratepension delt op i 2–3 forløb, hvert med andel (%), start og antal år. Kernen udfolder dem
@@ -1483,7 +1496,7 @@ function tegnBoligPanel(v) {
 /* 014g: hvilket prisforløb boligen bruger, med årsagen, når historisk ikke kan bruges (ingen stille fallback),
    og en info-knap med forklaringen fra kataloget (emnet "boligpris"). */
 const PRISFORLOEB_AARSAG = {
-  land_uden_data: (p) => `Der er ingen historiske boligpriser for ${p.land === "SE" ? "Sverige" : "landet"} endnu, så boligen følger inflationen.`,
+  land_uden_data: () => "Vi har kun historiske boligpriser for Danmark og Sverige, så boligen følger inflationen.",
   andelsbolig: () => "Der er ingen historiske priser for andelsboliger, så boligen følger inflationen.",
 };
 function prisforloebEl(x) {

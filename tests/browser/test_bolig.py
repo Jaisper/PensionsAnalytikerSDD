@@ -281,6 +281,8 @@ def test_boliger_i_udlandet(side):
     side.fill(f"#{se}-ejendomsvaerdi", "1.500.000")
     side.fill(f"#{se}-taxeringsvaerdi", "1.000.000")
     side.fill(f"#{se}-vaerdi", "2.500.000")
+    assert side.locator(f"#{se}-laen option").count() == 21            # 014g T314: Riket og 20 län fra SCB
+    side.select_option(f"#{se}-laen", "12")
     side.click(f"#{se}-tilfoej-laan")
     assert "(SEK)" in side.inner_text(f"label[for='{se}-l1-restgaeld']")
     side.fill(f"#{se}-l1-restgaeld", "500.000")
@@ -323,10 +325,12 @@ def test_boliger_i_udlandet(side):
     assert knap.get_attribute("aria-expanded") == "true"
     assert "som priserne i øvrigt" in side.locator("[data-prisforloeb] .kort__forklaring").first.inner_text()
 
-    side.select_option("#boligpris", "historisk")        # ingen stille fallback for boliger i udlandet
+    side.select_option("#boligpris", "historisk")        # ingen stille fallback for andre lande
     side.wait_for_selector("[data-prisforloeb-aarsag='land_uden_data']", timeout=60000)
-    assert side.locator("[data-prisforloeb-aarsag='land_uden_data']").count() == 2
-    assert "Sverige" in side.locator("[data-prisforloeb-aarsag]").first.inner_text()
+    assert side.locator("[data-prisforloeb-aarsag='land_uden_data']").count() == 1     # kun det andet land
+    assert "Danmark og Sverige" in side.inner_text("[data-prisforloeb-aarsag]")
+    assert side.locator("[data-prisforloeb='historisk']", has_text="Historisk for Sydsverige").count() == 1
+    assert "SCB" in side.inner_text("[data-prisgraf] figcaption")
 
     g = json.dumps(side.evaluate("tilstand.aktuelleSvar"))
     b = side.evaluate("([g, d]) => kald('beregn', g, d)", [g, IDAG])
