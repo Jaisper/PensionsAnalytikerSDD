@@ -48,6 +48,7 @@ inventar = [
   "Salg og flytning: provenu, købsomkostninger, leje og ældrecheck",
   "Lejebolig og boligydelse: husleje, areal, husstandsindkomst og formuetillæg",
   "Lån i friværdien: tillægslån, nedsparingslån, belåningsgrænser og arven",
+  "Andelsbolig: andelsværdi, boligafgift, banklån og salg",
 ]
 
 [[emne]]
@@ -713,3 +714,13 @@ advarsler = ["FRIVAERDI_FORBEHOLD"]
 niveau1 = "Du kan låne i dit hus og bruge pengene som pension. Med et tillægslån får du pengene på én gang. Så betaler du af. Med et nedsparingslån får du et beløb hvert år. Du betaler ikke af. Renten lægges oven i gælden. Gælden betales, når huset sælges. Så er der mindre til arven."
 niveau2 = "Pengene fra lånet sætter vi ind på din opsparing i de år, du får dem. Du vælger, om de skal bruges i dit faste beløb eller stå urørt. Vi trækker tinglysningsafgiften fra. Renterne giver fradrag i skatten, også på et nedsparingslån, hvor de lægges til gælden. Gælden må ikke blive for stor i forhold til boligens værdi. Grænsen er lavere for et nedsparingslån, fordi gælden vokser med renterne."
 niveau3 = "Tillægslån: et realkreditlån eller banklån optaget i et valgt år, regnet som lånene i 014b; al gæld i boligen højst realkreditgrænsen for helårs- og fritidsboliger (lov om realkreditlån og realkreditobligationer § 5 og bekendtgørelsen om lånegrænser). Nedsparingslån: et fast beløb primo året i et antal år; renter og bidrag af gælden tilskrives årligt; gælden højst institutternes grænse for nedsparing, også med renterne, til planens slutning eller salget. Tilskrevne renter giver fradrag i tilskrivningsåret (ligningslovens § 5, stk. 1; Skatterådet). Pantafgift efter tinglysningsafgiftslovens § 5. Pengene er likvid formue på opsparingen. Ved salg indfries gælden (014c). Gebyrer og kursskæring er ikke med (forenkling)."
+
+[[emne]]
+id = "andelsbolig"
+titel = "Andelsbolig"
+inventar = ["Andelsbolig: andelsværdi, boligafgift, banklån og salg"]
+registerposter = []
+advarsler = ["ANDEL_FORBEHOLD"]
+niveau1 = "Bor du i en andelsbolig, betaler du boligafgift til foreningen hver måned. Vi regner den med i dine udgifter til bolig. Du betaler ikke selv boligskat. Det gør foreningen. Andelen er værd det, foreningen har fastsat. Den kan du sælge for."
+niveau2 = "Boligafgiften og andelens værdi følger priserne. Lån i andelen er banklån, og renterne giver fradrag. Du kan også låne mere i andelen. Sælger du, regner vi uden omkostninger, hvis du ikke skriver dem. Andelen tæller ikke med i formuen, når vi regner din ældrecheck."
+niveau3 = "Andelshaveren betaler hverken ejendomsværdiskat eller grundskyld; foreningen betaler grundskylden over boligafgiften (Skatteministeriet, svar om L 107 2020/21). Andelens pris har et loft (andelsboligloven § 5), så værdien følger inflationen uden områdeindeks. Boligafgiften er en boligudgift uden fradrag. Andelsboliglån er banklån med pant i andelsboligbogen; pantafgift efter tinglysningsafgiftslovens § 5; ingen skødeafgift og ingen lovbestemt belåningsgrænse. Gevinst ved salg er skattefri (ejendomsavancebeskatningslovens § 8, stk. 3). Andelsbeviset er ikke likvid formue (lov om social pension § 14 b, stk. 2). Boligydelse til andelshavere gives som lån (lov om individuel boligstøtte § 31) og er ikke med."

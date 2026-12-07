@@ -130,8 +130,8 @@ hentedato og tabel-id (Princip II). Ingen kald med borgerens data under kørsel 
   for huse, 0,5 % for lejligheder), vist og kan ændres; standard slået til.** (produktejer 2026-12-01, som foreslået)
 - Q: Rente på variabelt forrentede lån frem i tiden. → A: **borgerens nuværende
   rente fast (antagelse) plus et scenarie med +2 procentpoint fra næste rentetilpasning.** (produktejer 2026-12-01, som foreslået)
-- [NEEDS CLARIFICATION (014h, P3): Andelsbolig: tæller andelsværdien som likvid formue i
-  ældrechecken? Afgør 014h.]
+- Q: Andelsbolig: tæller andelsværdien som likvid formue i ældrechecken? → A: **Nej.** Listen over likvid
+  formue i lov om social pension § 14 b, stk. 2 er udtømmende og nævner ikke andelsbeviset (research-014h R704a).
 - Q: Flere boliger, type og land? → A: Ja. Borgeren kan tilføje en helårsbolig og flere
   fritidsboliger, vælge type og land og angive ejerandel, også sameje med andre end partneren
   (014g, FR-001).
@@ -198,6 +198,14 @@ hentedato og tabel-id (Princip II). Ingen kald med borgerens data under kørsel 
 - Q: Hvor går pengene hen? → A: **Borgeren vælger, standard i planen** (som salgsprovenuet, 014c).
 - Q: Renten? → A: **Borgeren skriver rente og bidrag** (ingen standardrente).
   (produktejer 2026-12-06, alle som foreslået)
+
+### Session 2026-12-07 (014h)
+
+- Q: Andelens værdi frem i tiden? → A: **Følger inflationen** (maksimalpris; intet områdeindeks).
+- Q: Boligafgiften? → A: **Borgeren skriver den pr. måned.** Den er en boligudgift uden fradrag og følger inflationen.
+- Q: Lån i andelen? → A: **Banklån og tillægslån**, ingen nedsparingslån og ingen belåningsgrænse (forbehold).
+- Q: Salgsomkostninger? → A: **0 kr. som standard**; borgeren kan skrive sine egne.
+  (produktejer 2026-12-07, alle som foreslået)
 
 ## Boligværdi og prisudvikling (014e)
 

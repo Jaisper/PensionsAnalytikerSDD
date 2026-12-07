@@ -873,7 +873,21 @@ Boligkortet viser "Penge fra lån" og "Renter lagt til gælden". Gebyrer, kurtag
 regnet med (forenklingen<!-- teknisk --> `frivaerdilaan_uden_gebyrer`<!-- /teknisk -->). Bankens
 kreditvurdering vises som forudsætning.
 
-Boligskatterne, ydelsen på lånene og huslejen ændrer **ikke** hovedtallet. Det er stadig det faste beløb efter skat. Et salg eller et lån i friværdien kan ændre det, når pengene bruges i udbetalingen, og boligydelsen hæver det. Under hovedtallet står
+**Andelsbolig (014h)**: En andelshaver angiver andelens værdi og boligafgiften pr. måned.
+- Andelshaveren betaler ikke ejendomsværdiskat. Foreningen betaler grundskylden, og den ligger i boligafgiften
+  (Skatteministeriet). Der er derfor ingen boligskat, nedslag, skatterabat eller indefrysning.
+- Boligafgiften er en boligudgift uden fradrag. Den følger inflationen.
+- Andelens pris har et loft (andelsboligloven § 5), og foreningen fastsætter værdien. Værdien følger derfor
+  inflationen, også når historisk prisudvikling er valgt (forenklingen<!-- teknisk --> `andel_foelger_inflation`<!-- /teknisk -->).
+- Lån i andelen er banklån med fradrag for renterne. Et tillægslån (014d) kan optages uden belåningsgrænse, for
+  loven har ingen. Pantafgiften er som for andre lån. Nedsparingslån kan ikke vælges.
+- Ved salg er gevinsten skattefri (ejendomsavancebeskatningsloven § 8, stk. 3). Salgsomkostningerne er 0 kr.,
+  medmindre borgeren skriver andet. Ved køb af en andel er der ingen skødeafgift.
+- Andelen tæller ikke som likvid formue i ældrechecken (lov om social pension § 14 b, stk. 2).
+- Boligydelse til andelshavere gives som lån (lov om individuel boligstøtte § 31). Den er ikke regnet med og
+  vises som forbehold sammen med foreningens økonomi.
+
+Boligskatterne, ydelsen på lånene, huslejen og boligafgiften ændrer **ikke** hovedtallet. Det er stadig det faste beløb efter skat. Et salg eller et lån i friværdien kan ændre det, når pengene bruges i udbetalingen, og boligydelsen hæver det. Under hovedtallet står
 "heraf til bolig" og "tilbage efter boligudgifter" for det første år med det faste beløb. Boligerne har deres
 egen sektion med to diagrammer (boligudgift pr. måned og friværdi og gæld) og et kort pr. bolig med hele
 opdelingen pr. måned og år for år. Friværdien tæller ikke som likvid
@@ -1080,7 +1094,7 @@ build af siden, alle browsertests og først derefter udgivelse. Fejler en test, 
 
 ### 13.1 Forenklinger
 
-Forenklingsregistret<!-- teknisk --> ([`forenklinger.toml`](../src/pensionskerne/register/forenklinger.toml))<!-- /teknisk --> har 32
+Forenklingsregistret<!-- teknisk --> ([`forenklinger.toml`](../src/pensionskerne/register/forenklinger.toml))<!-- /teknisk --> har 33
 forenklinger med begrundelse og betydning for resultatet. Seks gælder altid, de øvrige kun i de år,
 kernen markerer dem, og de vises ved resultatet. Blandt de vigtigste:
 

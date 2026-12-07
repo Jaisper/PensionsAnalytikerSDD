@@ -293,3 +293,12 @@ beskrivelse = "Når du låner i din friværdi, trækker vi kun tinglysningsafgif
 begrundelse = "Gebyrer og kurser er forskellige fra institut til institut og fra dag til dag."
 betydning = "Du får lidt mindre ud af lånet end vist, og gælden kan vokse lidt hurtigere, når renterne lægges til hver måned."
 kilde = "Feature 014d, research-014d R601 og R603"
+
+[[forenkling]]
+id = "andel_foelger_inflation"
+omfang = "markeret"
+titel = "Andelsbolig: værdi og boligafgift følger priserne"
+beskrivelse = "Vi regner med, at andelens værdi og boligafgiften stiger med priserne. Foreningen fastsætter dem selv."
+begrundelse = "Andelens pris har et loft, og foreningen fastsætter værdien. Boligafgiften afhænger af foreningens lån og udgifter. Vi kender ikke foreningens planer."
+betydning = "Hæver foreningen boligafgiften mere end priserne, er dine boligudgifter højere end vist. Andelens værdi kan også falde, hvis foreningen sænker den."
+kilde = "Feature 014h, research-014h R702"

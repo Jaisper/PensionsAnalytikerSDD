@@ -518,3 +518,42 @@ def test_laan_i_frivaerdien(side):
     side.set_viewport_size({"width": 360, "height": 800})
     side.wait_for_function("() => document.documentElement.scrollWidth <= 360", timeout=5000)
     assert side.fejl == []
+
+
+def test_andelsbolig(side):
+    """014h T706: "Andelsbolig" i "Tilføj bolig" med andelens værdi, boligafgift og banklån. Ingen
+    boligskattefelter. Boligkortet viser boligafgiften. Pyodide = CPython, axe og 360 px."""
+    til_boligtrinnet(side)
+    side.select_option("#ny-bolig-type", "andel")
+    side.click("#tilfoej-bolig")
+    bid = side.evaluate("tilstand.boliger.at(-1).id")
+    assert side.evaluate("document.activeElement.id") == f"{bid}-ejendomsvaerdi"
+    assert side.locator(f"#{bid}-grundvaerdi").count() == 0 and side.locator(f"#{bid}-skatterabat").count() == 0
+    side.fill(f"#{bid}-ejendomsvaerdi", "1.500.000")
+    side.click("#naeste")                                                  # boligafgiften mangler
+    side.wait_for_selector(f'[data-felt~="boliger[{bid}].boligafgift_maaned"] .felt__fejl')
+    side.fill(f"#{bid}-boligafgift_maaned", "5.000")
+    side.click(f"#{bid}-tilfoej-laan")
+    lid = side.evaluate("tilstand.boliger[0].laan[0].id")
+    typer = side.eval_on_selector(f"#{bid}-{lid}-type", "s => [...s.options].map(o => o.value)")
+    assert typer == ["bank", "tillaeg"]
+    side.fill(f"#{bid}-{lid}-restgaeld", "300.000")
+    side.fill(f"#{bid}-{lid}-rente_pct", "5")
+    side.fill(f"#{bid}-{lid}-restloebetid_aar", "20")
+    assert axe_fejl(side) == []
+    til_resultat_fra_bolig(side)
+    s = side.evaluate("tilstand.aktuelleSvar.boliger[0]")
+    assert (s["type"], s["ejendomsvaerdi"], s["boligafgift_maaned"], s["laan"][0]["type"]) == ("andel", 1500000, 5000, "bank")
+    g = json.dumps(side.evaluate("tilstand.aktuelleSvar"))
+    b = side.evaluate("([g, d]) => kald('beregn', g, d)", [g, IDAG])
+    c = app.beregn(g, IDAG)
+    assert b["data"]["hovedtal"] == c["data"]["hovedtal"]
+    assert b["data"]["boliger"]["liste"][0]["poster"] == c["data"]["boliger"]["liste"][0]["poster"]
+    side.click("#bolig-panel-knap")
+    kort = side.inner_text("#boliger-panel .bolig-kort")
+    assert "Boligafgift" in kort and "Ejendomsværdiskat" not in kort
+    assert side.locator("#bolig-advarsler li", has_text="foreningens regnskab").count() == 1
+    assert axe_fejl(side) == []
+    side.set_viewport_size({"width": 360, "height": 800})
+    side.wait_for_function("() => document.documentElement.scrollWidth <= 360", timeout=5000)
+    assert side.fejl == []

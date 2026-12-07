@@ -17,7 +17,7 @@ from .register.opslag import Regelopslag
 ORDNINGSTYPER = ("ratepension", "livsvarig", "aldersopsparing", "kapitalpension")
 UDBETALINGSFORMER = ("engangs", "portioner", "ratepension", "livsvarig")
 AKTIVTYPER = ("bank", "depot", "ask")  # feature 013 og 013b
-BOLIGTYPER = ("parcelhus", "raekkehus", "ejerlejlighed", "sommerhus", "leje")  # feature 014a; leje 014f
+BOLIGTYPER = ("parcelhus", "raekkehus", "ejerlejlighed", "sommerhus", "leje", "andel")  # 014a; leje 014f; andel 014h
 # 014b: rimelige spænd for lån (ikke lov): satser højst 20 % og løbetid 1–40 år.
 LAAN_SATS_MAKS, LAAN_AAR_MAKS = 0.20, 40
 # Planens slutning (040): borgerens eget valg inden for et rimeligt spænd (ikke en lovregel).
@@ -158,6 +158,7 @@ def valider(profil: Pensionsprofil, antagelser: Antagelser, satsaar: int, beregn
         bolig_ids.add(bolig.id)
         if bolig.type not in BOLIGTYPER:
             raise UgyldigtInput(f"{felt}.type", f"Ukendt boligtype: {bolig.type}")
+        _bolig_andel(bolig, felt)
         _bolig_land(bolig, felt)
         _bolig_leje(bolig, felt)
         _bolig_salg(bolig, felt, beregningsdato.year)
@@ -261,6 +262,30 @@ def _frivaerdilaan(bolig, laan, lf: str, i_aar: int) -> None:
     if laan.optaget_aar is not None:
         if not max(i_aar, bolig.koebsaar or i_aar) <= laan.optaget_aar <= (bolig.salgsaar or laan.optaget_aar):
             raise UgyldigtInput(f"{lf}.optaget_aar", "Lånet skal optages i år eller senere, mens du ejer boligen")
+
+
+def _bolig_andel(bolig, felt: str) -> None:
+    """Andelsbolig (feature 014h, research-014h): en dansk helårsbolig uden boligskat (foreningen betaler
+    grundskylden) og kun med banklån (ingen realkredit og ingen nedsparingslån). Boligafgift kun for en andel."""
+    _ikke_negativ(f"{felt}.boligafgift_maaned", bolig.boligafgift_maaned)
+    if bolig.type != "andel":
+        if bolig.boligafgift_maaned:
+            raise UgyldigtInput(f"{felt}.boligafgift_maaned", "Boligafgift hører til en andelsbolig")
+        return
+    if bolig.land != DANMARK:
+        raise UgyldigtInput(f"{felt}.land", "En andelsbolig ligger i Danmark")
+    if bolig.anvendelse != "helaar":
+        raise UgyldigtInput(f"{felt}.anvendelse", "En andelsbolig er din helårsbolig")
+    for navn, tekst in (("grundvaerdi", "En andelsbolig har ingen grundværdi. Foreningen betaler grundskylden"),
+                        ("erhvervet_senest_1998", "1998-nedslaget gælder ikke en andelsbolig"),
+                        ("skatterabat", "En andelsbolig har ingen ejendomsværdiskat og dermed ingen skatterabat"),
+                        ("indefrysning_aar", "En andelsbolig har ingen boligskat at indefryse"),
+                        ("indefrosset_gaeld", "En andelsbolig har ingen boligskat at indefryse")):
+        if getattr(bolig, navn):
+            raise UgyldigtInput(f"{felt}.{navn}", tekst)
+    for laan in bolig.laan:
+        if laan.type != "bank":
+            raise UgyldigtInput(f"{felt}.laan[{laan.id}].type", "Lån i en andelsbolig er banklån")
 
 
 def _bolig_leje(bolig, felt: str) -> None:
