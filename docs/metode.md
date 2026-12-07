@@ -856,7 +856,24 @@ ejere (§ 31) er ikke regnet med og vises som forudsætning. Forenklinger<!-- te
 `boligydelse_husleje_uden_forbrug` og `boligydelse_formue_likvid`<!-- /teknisk -->: huslejen uden tillæg
 for vand og vedligeholdelse, og formuen er den likvide formue.
 
-Boligskatterne, ydelsen på lånene og huslejen ændrer **ikke** hovedtallet. Det er stadig det faste beløb efter skat. Et salg kan ændre det, når provenuet bruges i udbetalingen, og boligydelsen hæver det. Under hovedtallet står
+**Lån i friværdien (014d<!-- teknisk -->, `laan.py`, `nedsparingsplan`<!-- /teknisk -->)**: En ejer kan låne
+i friværdien på to måder:
+- **Tillægslån**: et nyt lån (fast, variabelt eller afdragsfrit) med et beløb i dagens kroner og et
+  optagelsesår. Lånet starter i det år, og ydelsen er en boligudgift som for andre lån. Al gæld i boligen
+  må ikke komme over 80 % af værdien for en helårsbolig og 75 % for en fritidsbolig (realkreditloven § 5).
+- **Nedsparingslån**: banken udbetaler et beløb om året i et antal år. Der betales intet undervejs.
+  Renter og bidrag lægges til gælden én gang om året, og gælden indfries ved salg. Gælden med renterne må
+  ikke komme over 60 % af værdien i noget år (typisk grænse i bankerne).
+
+Pengene minus tinglysningsafgiften af pantet sættes ind på opsparingen i det år, de udbetales. Borgeren
+vælger, om de bruges i det faste beløb (standard) eller står urørt, som for opsparing (013). Renter og
+bidrag er renteudgifter med fradrag i det år, de betales eller lægges til gælden (ligningsloven § 5,
+stk. 1). Grænserne regnes mod boligens forventede værdi. Et lån over grænsen afvises ved lånets felt.
+Boligkortet viser "Penge fra lån" og "Renter lagt til gælden". Gebyrer, kurtage og kursskæring er ikke
+regnet med (forenklingen<!-- teknisk --> `frivaerdilaan_uden_gebyrer`<!-- /teknisk -->). Bankens
+kreditvurdering vises som forudsætning.
+
+Boligskatterne, ydelsen på lånene og huslejen ændrer **ikke** hovedtallet. Det er stadig det faste beløb efter skat. Et salg eller et lån i friværdien kan ændre det, når pengene bruges i udbetalingen, og boligydelsen hæver det. Under hovedtallet står
 "heraf til bolig" og "tilbage efter boligudgifter" for det første år med det faste beløb. Boligerne har deres
 egen sektion med to diagrammer (boligudgift pr. måned og friværdi og gæld) og et kort pr. bolig med hele
 opdelingen pr. måned og år for år. Friværdien tæller ikke som likvid
@@ -1063,7 +1080,7 @@ build af siden, alle browsertests og først derefter udgivelse. Fejler en test, 
 
 ### 13.1 Forenklinger
 
-Forenklingsregistret<!-- teknisk --> ([`forenklinger.toml`](../src/pensionskerne/register/forenklinger.toml))<!-- /teknisk --> har 31
+Forenklingsregistret<!-- teknisk --> ([`forenklinger.toml`](../src/pensionskerne/register/forenklinger.toml))<!-- /teknisk --> har 32
 forenklinger med begrundelse og betydning for resultatet. Seks gælder altid, de øvrige kun i de år,
 kernen markerer dem, og de vises ved resultatet. Blandt de vigtigste:
 

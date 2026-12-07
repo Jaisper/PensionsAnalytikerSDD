@@ -14,7 +14,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 TERMINER = {"fast": 4, "variabel": 4, "bank": 12}
-LAANETYPER = tuple(TERMINER)
+LAANETYPER = (*TERMINER, "nedsparing")  # 014d: nedsparingslån har ingen terminer
 # T112: rentestigningen i scenariet sker fra år nummer 2, altså næste år (forenklingen
 # `laan_rentestigning_fra_naeste_aar`).
 RENTESTIGNING_FRA_AAR = 2
@@ -26,10 +26,12 @@ class LaanAar:
     bidrag: float
     afdrag: float
     restgaeld: float    # ved årets udgang
+    tilskrevet: float = 0.0   # 014d: renter og bidrag lagt til gælden (nedsparingslån); betales ikke
+    udbetalt: float = 0.0     # 014d: årets udbetaling fra et nedsparingslån
 
     @property
     def ydelse(self) -> float:
-        return self.rente + self.bidrag + self.afdrag
+        return self.rente + self.bidrag + self.afdrag - self.tilskrevet
 
 
 def _annuitet(restgaeld: float, r: float, n: int) -> float:
@@ -74,4 +76,20 @@ def laaneplan(restgaeld: float, rente: float, bidragssats: float, restloebetid_a
         if termin >= n_i_alt:
             gaeld = 0.0 if abs(gaeld) < 1e-6 else gaeld
         plan.append(LaanAar(aarets[0], aarets[1], aarets[2], gaeld))
+    return plan
+
+
+def nedsparingsplan(udbetaling: float, rente: float, bidragssats: float, antal_udbetalinger: int,
+                    antal_aar: int) -> list[LaanAar]:
+    """Et nedsparingslån (014d, research-014d R601): `udbetaling` primo hvert af de første `antal_udbetalinger`
+    år; renter og bidrag af gælden efter udbetalingen lægges til gælden ved årets udgang (modelvalg: årlig
+    tilskrivning). Der betales ingen ydelse; gælden indfries ved salg."""
+    gaeld = 0.0
+    plan = []
+    for nr in range(antal_aar):
+        ud = udbetaling if nr < antal_udbetalinger else 0.0
+        gaeld += ud
+        r, b = gaeld * rente, gaeld * bidragssats
+        gaeld += r + b
+        plan.append(LaanAar(r, b, 0.0, gaeld, tilskrevet=r + b, udbetalt=ud))
     return plan
