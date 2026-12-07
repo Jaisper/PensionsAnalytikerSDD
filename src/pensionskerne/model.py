@@ -17,7 +17,7 @@ Ordningstype = Literal["ratepension", "livsvarig", "aldersopsparing", "kapitalpe
 Aktivtype = Literal["bank", "depot", "ask"]
 AKTIVLAG = ("bank", "depot", "ask")
 # Feature 014a: boliger. `anvendelse` styrer pensionistnedslaget (ESL § 25): "fritid" giver det lille nedslag.
-Boligtype = Literal["parcelhus", "raekkehus", "ejerlejlighed", "sommerhus", "leje"]  # leje: 014f
+Boligtype = Literal["parcelhus", "raekkehus", "ejerlejlighed", "sommerhus", "leje", "andel"]  # leje 014f, andel 014h
 Boliganvendelse = Literal["helaar", "fritid"]
 Kildetype = Literal[
     "ratepension", "livsvarig", "grundbeloeb", "pensionstillaeg", "atp", "aeldrecheck", "mediecheck", "loen",
@@ -152,6 +152,8 @@ class Bolig:
     koebspris: float | None = None
     # 014f: lejeboligens (type "leje") eller lejen efter salget areal i m²; `ejerandel` er da andelen af huslejen.
     areal_m2: float | None = None
+    # 014h: andelsbolig (type "andel"): `ejendomsvaerdi` er andelsværdien; boligafgiften pr. måned i dagens kroner.
+    boligafgift_maaned: float | None = None
 
 
 @dataclass(frozen=True)
@@ -340,6 +342,7 @@ class BoligAar:
     provenu: float = 0.0
     koebt: float = 0.0
     husleje: float = 0.0
+    boligafgift: float = 0.0        # 014h: andelsboligens boligafgift i året
     # 014d: renter og bidrag lagt til gælden (nedsparingslån; ikke betalt) og årets penge fra lån i friværdien.
     tilskrevet: float = 0.0
     laanepenge: float = 0.0
@@ -400,7 +403,7 @@ class Aarsresultat:
     def boligudgift(self) -> float:
         """Årets boligudgifter: boligskat, ydelse på lån (014b) og husleje efter et salg (014c). Trækkes ikke fra det
         faste beløb."""
-        return sum(b.betalt + b.ydelse + b.husleje for b in self.boliger)
+        return sum(b.betalt + b.ydelse + b.husleje + b.boligafgift for b in self.boliger)
 
     @property
     def nettokapitalindkomst(self) -> float:

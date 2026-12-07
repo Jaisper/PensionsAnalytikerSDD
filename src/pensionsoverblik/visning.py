@@ -136,7 +136,8 @@ def _boliger(res: Fremskrivning, advarsler: list[dict]) -> dict | None:
                 ("rente_bidrag", "Rente og bidrag", lambda b: b.rente + b.bidrag),
                 ("tilskrevet", "Renter lagt til gælden", lambda b: -b.tilskrevet),                 # 014d
                 ("afdrag", "Afdrag", lambda b: b.afdrag),
-                ("husleje", "Husleje", lambda b: b.husleje))],                                 # 014c
+                ("husleje", "Husleje", lambda b: b.husleje),                                   # 014c
+                ("boligafgift", "Boligafgift", lambda b: b.boligafgift))],                     # 014h
         })
     # 014f: boligydelsen pr. måned (din andel). Den er med i det faste beløb; boligpanelet viser den ved huslejen.
     ydelse = [sum(k.brutto for k in a.kilder if k.type == "boligydelse") * a.realfaktor / MAANEDER for a in res.aar]
