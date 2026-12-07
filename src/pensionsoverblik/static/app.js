@@ -23,7 +23,7 @@ const TYPER = {
 
 /* Feature 014a: boliger. Typen styrer 1998-nedslaget (ESL § 24 gælder ikke ejerlejligheder). */
 const BOLIGTYPER = { parcelhus: "Villa/parcelhus", raekkehus: "Rækkehus", ejerlejlighed: "Ejerlejlighed", sommerhus: "Sommerhus/fritidshus",
-  leje: "Lejebolig" };  // leje: 014f
+  andel: "Andelsbolig", leje: "Lejebolig" };  // leje: 014f; andel: 014h
 const BOLIGLANDE = { DK: "Danmark", SE: "Sverige", andet: "Andet land" };  // 014g
 const UDLANDSVALUTAER = { EUR: "Euro (EUR)", NOK: "Norske kroner (NOK)", GBP: "Britiske pund (GBP)", USD: "Amerikanske dollar (USD)",
   CHF: "Schweiziske franc (CHF)", SEK: "Svenske kroner (SEK)" };
@@ -267,7 +267,12 @@ function validerTrin(n) {
         if (!beloeb(b.areal_m2)) { visFejl(`boliger[${b.id}].areal_m2`, "Skriv boligens areal."); return false; }
         continue;
       }
-      if (beloeb(b.ejendomsvaerdi) === null) { visFejl(`boliger[${b.id}].ejendomsvaerdi`, "Skriv ejendomsværdien."); return false; }
+      if (beloeb(b.ejendomsvaerdi) === null) {
+        visFejl(`boliger[${b.id}].ejendomsvaerdi`, b.type === "andel" ? "Skriv andelens værdi." : "Skriv ejendomsværdien."); return false;
+      }
+      if (b.type === "andel" && beloeb(b.boligafgift_maaned) === null) {  // 014h
+        visFejl(`boliger[${b.id}].boligafgift_maaned`, "Skriv boligafgiften pr. måned."); return false;
+      }
       for (const l of b.laan ?? []) {  // 014b; 014d: tillægs- og nedsparingslån har deres egne felter
         const krav = l.type === "nedsparing"
           ? [["optaget_aar", "optaget_aar", "Skriv året for den første udbetaling."], ["udbetaling_aar", "udbetaling_aar", "Skriv beløbet om året."],
@@ -384,13 +389,13 @@ function tegnOrdningsliste(rod, liste, saetListe, nyType) {
    ejerandelene fordeler skatten på dig og din partner. Fejl fra kernen vises ved feltet. */
 function tilfoejBolig(type, land = "DK") {
   const id = `b${tilstand.naesteBid++}`;
-  if (type === "leje") land = "DK";  // 014f
-  const helaar = type !== "sommerhus" && land === "DK" && !tilstand.boliger.some((b) => b.anvendelse === "helaar");
+  if (type === "leje" || type === "andel") land = "DK";  // 014f, 014h: en dansk helårsbolig
+  const helaar = type === "andel" || (type !== "sommerhus" && land === "DK" && !tilstand.boliger.some((b) => b.anvendelse === "helaar"));
   tilstand.boliger.push({ id, type, anvendelse: helaar ? "helaar" : "fritid", navn: "", ejendomsvaerdi: "", grundvaerdi: "",
     kommune: "", erhvervet_senest_1998: false, ejerandel_pct: fuldPartner() ? 50 : 100, ejerandel_partner_pct: fuldPartner() ? 50 : 0,
     vaerdi: "", skatterabat: "", indefrysning_aar: "", indefrosset_gaeld: "", laan: [],
     land, valuta: { DK: "DKK", SE: "SEK" }[land] ?? "EUR", taxeringsvaerdi: "", lokal_skat_aar: "", dbo_fritaget: false,  // 014g
-    husleje_maaned: "", areal_m2: "" });  // 014f
+    husleje_maaned: "", areal_m2: "", boligafgift_maaned: "" });  // 014f, 014h
   tegnBoliger();
   $(`#${id}-${type === "leje" ? "husleje_maaned" : "ejendomsvaerdi"}`).focus();
 }
@@ -429,7 +434,7 @@ function tegnBoliger() {
       boligFelt(b, "koebsaar", "Købsår", "Det år, du køber boligen. Lånene herunder optages ved købet.", tal("koebsaar")),
       boligFelt(b, "koebspris", "Købspris (kr., i dagens kroner)", "Prisen betales af din opsparing sammen med tinglysningsafgiften, minus nye lån.", tal("koebspris")),
     ] : [];
-    const felter = b.type === "leje" ? lejeFelter(b, tal, pct) : udland(b) ? udlandFelter(b, anvendelse, afkryds, tal, pct) : [...koeb, 
+    const felter = b.type === "leje" ? lejeFelter(b, tal, pct) : b.type === "andel" ? andelFelter(b, tal, pct, koeb) : udland(b) ? udlandFelter(b, anvendelse, afkryds, tal, pct) : [...koeb, 
       boligFelt(b, "anvendelse", "Hvordan bruger du boligen?", "Du kan kun have én helårsbolig. Et sommerhus er en fritidsbolig.", anvendelse),
       boligFelt(b, "navn", "Navn (valgfrit)", null, el("input", { value: b.navn ?? "", placeholder: BOLIGTYPER[b.type] })),
       boligFelt(b, "ejendomsvaerdi", "Offentlig ejendomsværdi (kr.)",
@@ -466,6 +471,20 @@ function lejeFelter(b, tal, pct) {
     boligFelt(b, "areal_m2", "Areal (m²)", AREAL_HJAELP, tal("areal_m2")),
     fuldPartner() || erPar() ? boligFelt(b, "ejerandel_pct", "Din andel af huslejen (%)", "Typisk 50, hvis I deler huslejen.", pct("ejerandel_pct")) : null,
     fuldPartner() ? boligFelt(b, "ejerandel_partner_pct", "Din partners andel af huslejen (%)", "I to tilsammen højst 100 %.", pct("ejerandel_partner_pct")) : null,
+  ];
+}
+
+/* 014h: en andelsbolig. Ingen boligskat (foreningen betaler grundskylden); andelens værdi og boligafgiften følger
+   priserne. Lån i andelen er banklån. */
+function andelFelter(b, tal, pct, koeb) {
+  return [...koeb,
+    boligFelt(b, "navn", "Navn (valgfrit)", null, el("input", { value: b.navn ?? "", placeholder: BOLIGTYPER.andel })),
+    boligFelt(b, "ejendomsvaerdi", "Andelens værdi (kr.)",
+      "Det, du kan sælge andelen for i dag: andelsværdien fra foreningens seneste generalforsamling plus dine forbedringer.", tal("ejendomsvaerdi")),
+    boligFelt(b, "boligafgift_maaned", "Boligafgift pr. måned (kr.)",
+      "Den boligafgift, du betaler til foreningen hver måned. Den står på din opkrævning. Foreningens grundskyld er med i den.", tal("boligafgift_maaned")),
+    boligFelt(b, "ejerandel_pct", "Din andel (%)", fuldPartner() ? null : "100, hvis andelen er din alene.", pct("ejerandel_pct")),
+    fuldPartner() ? boligFelt(b, "ejerandel_partner_pct", "Din partners andel (%)", "I to tilsammen højst 100 %.", pct("ejerandel_partner_pct")) : null,
   ];
 }
 
@@ -526,7 +545,8 @@ function salgFelter(b) {
   const felter = [
     boligFelt(b, "salgsaar", "Salgsår", "Vi regner med, at boligen sælges ved udgangen af året.", tal("salgsaar", "alder")),
     boligFelt(b, "salgspris", `Salgspris (${valutaKort(b)}, valgfri)`, "I dagens kroner. Tomt: boligens værdi det år.", tal("salgspris")),
-    boligFelt(b, "salgsomkostninger", `Salgsomkostninger (${valutaKort(b)}, valgfri)`, "Mægler, annoncer og andet. Tomt: et typisk beløb, ca. 4 % af prisen.", tal("salgsomkostninger")),
+    boligFelt(b, "salgsomkostninger", `Salgsomkostninger (${valutaKort(b)}, valgfri)`, b.type === "andel"
+      ? "Gebyrer til foreningen og administratoren. Tomt: 0 kr." : "Mægler, annoncer og andet. Tomt: et typisk beløb, ca. 4 % af prisen.", tal("salgsomkostninger")),
     boligFelt(b, "provenu_i_plan", "Brug pengene fra salget i mit faste beløb", "Ellers står de urørt på din opsparing. De tæller med i din formue i begge tilfælde.", iPlan),
     boligFelt(b, "efter", "Bagefter", null, efter),
     b.efter === "leje" ? boligFelt(b, "husleje_maaned", "Husleje pr. måned (kr.)", `I dagens kroner, uden varme, vand og el. Den står under det faste beløb som en boligudgift.`, tal("husleje_maaned")) : null,
@@ -551,7 +571,8 @@ function laanFelter(b) {
         hjaelp ? el("p", { class: "felt__hjaelp", id: `${id}-hjaelp`, tekst: hjaelp }) : null);
     };
     const tal = (navn, cls = "beloeb") => el("input", { inputmode: "numeric", class: cls, value: l[navn] ?? "" });
-    const type = el("select", {}, ...Object.entries(LAANETYPER).map(([k, t]) => el("option", { value: k, selected: l.type === k, tekst: t })));
+    const typer = Object.entries(LAANETYPER).filter(([k]) => b.type !== "andel" || k === "bank" || k === "tillaeg");  // 014h: banklån
+    const type = el("select", {}, ...typer.map(([k, t]) => el("option", { value: k, selected: l.type === k, tekst: t })));
     type.addEventListener("change", () => { l.type = type.value; tegnIgen(`#${b.id}-${l.id}-type`); });  // 014d: felterne afhænger af typen
     const iPlan = el("input", { type: "checkbox", checked: l.provenu_i_plan !== false });
     iPlan.addEventListener("change", () => { l.provenu_i_plan = iPlan.checked; });
@@ -580,7 +601,8 @@ function laanFelter(b) {
     }
     if (l.type === "tillaeg") {  // 014d: et nyt lån i friværdien fra et år
       return el("fieldset", { class: "laan-kort" }, legend,
-        raekke(felt("type", "Type", "Et nyt lån med pant i boligen. Al gæld må højst være 80 % af værdien (75 % for et sommerhus).", type)),
+        raekke(felt("type", "Type", b.type === "andel" ? "Et nyt banklån med pant i andelen. Banken afgør, hvor meget du kan låne."
+          : "Et nyt lån med pant i boligen. Al gæld må højst være 80 % af værdien (75 % for et sommerhus).", type)),
         raekke(felt("restgaeld", "Beløb, du låner (kr.)", "I dagens kroner.", tal("restgaeld"), "restgaeld"),
           felt("optaget_aar", "Lånes i år", "Fx 2030.", tal("optaget_aar", "alder"))),
         raekke(felt("restloebetid_aar", "Løbetid (år)", "Antal år, til lånet er betalt ud.", tal("restloebetid_aar", "alder")),
@@ -598,16 +620,17 @@ function laanFelter(b) {
   const tilfoej = el("button", { type: "button", class: "knap knap--sekundaer", id: `${b.id}-tilfoej-laan`, tekst: "+ Tilføj lån" });
   tilfoej.addEventListener("click", () => {
     const id = `l${b.laan.reduce((m, l) => Math.max(m, +String(l.id).slice(1) || 0), 0) + 1}`;
-    b.laan.push({ id, type: "fast", restgaeld: "", rente_pct: "", bidrag_pct: "", restloebetid_aar: "", afdragsfri_til_aar: "" });
+    b.laan.push({ id, type: b.type === "andel" ? "bank" : "fast", restgaeld: "", rente_pct: "", bidrag_pct: "", restloebetid_aar: "", afdragsfri_til_aar: "" });
     tegnIgen(`#${b.id}-${id}-restgaeld`);
   });
   return el("div", { class: "opdeling" }, el("h4", { tekst: "Lån i boligen" }), ...kort, el("div", { class: "opdeling__knapper" }, tilfoej));
 }
 
-function laanSvar(l) {
+function laanSvar(l, b) {
   const ned = l.type === "nedsparing";  // 014d: et tillægslån er et fastforrentet lån med et optagelsesår
   const ny = ned || l.type === "tillaeg";
-  return { id: l.id, type: l.type === "tillaeg" ? "fast" : l.type, restgaeld: ned ? 0 : beloeb(l.restgaeld),
+  // 014h: et tillægslån i en andel er et banklån
+  return { id: l.id, type: l.type === "tillaeg" ? (b?.type === "andel" ? "bank" : "fast") : l.type, restgaeld: ned ? 0 : beloeb(l.restgaeld),
     rente_pct: beloeb(l.rente_pct), bidrag_pct: beloeb(l.bidrag_pct) ?? 0,
     restloebetid_aar: ned ? null : beloeb(l.restloebetid_aar), afdragsfri_til_aar: ned ? null : beloeb(l.afdragsfri_til_aar),
     ...(ny ? { optaget_aar: beloeb(l.optaget_aar), provenu_i_plan: l.provenu_i_plan !== false } : {}),
@@ -621,13 +644,14 @@ function boligSvar(b) {
     erhvervet_senest_1998: !!b.erhvervet_senest_1998,
     ejerandel_pct: beloeb(b.ejerandel_pct) ?? 100, ejerandel_partner_pct: fuldPartner() ? beloeb(b.ejerandel_partner_pct) ?? 0 : 0,
     vaerdi: valgfri("vaerdi"), skatterabat: valgfri("skatterabat"), indefrysning_aar: valgfri("indefrysning_aar"),
-    indefrosset_gaeld: valgfri("indefrosset_gaeld"), laan: (b.laan ?? []).map(laanSvar),
+    indefrosset_gaeld: valgfri("indefrosset_gaeld"), laan: (b.laan ?? []).map((l) => laanSvar(l, b)),
     // 014g: land og valuta; Danmark sender kun landet
     // 014c: salg og køb
     salgsaar: valgfri("salgsaar"), salgspris: valgfri("salgspris"), salgsomkostninger: valgfri("salgsomkostninger"),
     provenu_i_plan: b.provenu_i_plan !== false,
     husleje_maaned: b.type === "leje" || b.efter === "leje" ? valgfri("husleje_maaned") : null,
     areal_m2: b.type === "leje" || b.efter === "leje" ? valgfri("areal_m2") : null,  // 014f
+    boligafgift_maaned: b.type === "andel" ? valgfri("boligafgift_maaned") : null,  // 014h
     koebsaar: valgfri("koebsaar"), koebspris: valgfri("koebspris"),
     land: b.land ?? "DK", ...(udland(b) ? { valuta: b.valuta, taxeringsvaerdi: valgfri("taxeringsvaerdi"),
       lokal_skat_aar: valgfri("lokal_skat_aar"), dbo_fritaget: !!b.dbo_fritaget } : {}) };

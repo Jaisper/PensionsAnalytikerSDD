@@ -137,7 +137,7 @@ def test_boligkortet_har_fuld_opdeling_pr_maaned():
     poster = b["poster"]
     navne = [p["noegle"] for p in poster]
     assert navne == ["ejendomsvaerdiskat", "nedslag", "modregnet", "udenlandsk_skat", "grundskyld", "skatterabat",
-                     "indefrosset", "rente_bidrag", "tilskrevet", "afdrag", "husleje"]   # 014g og 014c: 0 uden udland og leje
+                     "indefrosset", "rente_bidrag", "tilskrevet", "afdrag", "husleje", "boligafgift"]   # 014g og 014c: 0 uden udland og leje
     i_alt = sum(p["maaned"][i] for p in poster)
     assert i_alt == pytest.approx(b["skat_maaned"][i] + b["ydelse_maaned"][i])
     assert next(p for p in poster if p["noegle"] == "nedslag")["maaned"][i] < 0
@@ -312,3 +312,30 @@ def test_frivaerdilaan_vises_ved_boligen():
     # Over grænsen: fejlen står ved lånets felt
     r = app.beregn(json.dumps(med(GUIDE, {**HUS, "laan": [{**NEDSPARING, "udbetaling_aar": 900000}]})), IDAG)
     assert r["fejl"]["felt"] == "boliger[hus].laan[n].udbetaling_aar"
+
+
+ANDELSBOLIG = {"id": "andel", "type": "andel", "anvendelse": "helaar", "navn": "Andelen", "ejendomsvaerdi": 1500000,
+               "boligafgift_maaned": 5000, "ejerandel_pct": 100,
+               "laan": [{"id": "l", "type": "bank", "restgaeld": 300000, "rente_pct": 5, "restloebetid_aar": 20}]}
+
+
+def test_andelsbolig_oversaettes():
+    """014h T704: andelsværdien, boligafgiften og banklånet fra guiden."""
+    profil, _ = til_kerne(med(GUIDE, ANDELSBOLIG))
+    b, = profil.boliger
+    assert (b.type, b.ejendomsvaerdi, b.boligafgift_maaned, b.grundvaerdi, b.laan[0].type) == (
+        "andel", 1500000, 5000, 0, "bank")
+
+
+def test_andelsbolig_vises_med_boligafgift_og_uden_boligskat():
+    """014h T704: posten "Boligafgift" pr. måned; ingen boligskat; forbeholdet om foreningen."""
+    v = app.beregn(json.dumps(med(GUIDE, ANDELSBOLIG)), IDAG)["data"]
+    x, = v["boliger"]["liste"]
+    afgift = next(p for p in x["poster"] if p["noegle"] == "boligafgift")
+    assert afgift["titel"] == "Boligafgift" and afgift["maaned"][0] == pytest.approx(5000, rel=0.01)
+    assert max(x["skat_maaned"]) == 0
+    for i in range(len(v["boliger"]["aldre"])):
+        assert sum(p["maaned"][i] for p in x["poster"]) == pytest.approx(
+            x["ydelse_maaned"][i] + afgift["maaned"][i], abs=0.01)
+    koder = {a["kode"] for a in v["boliger"]["advarsler"]}
+    assert "ANDEL_FORBEHOLD" in koder and "BOLIG_RABAT_UKENDT" not in koder

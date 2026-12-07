@@ -108,6 +108,7 @@ ADVARSLER: dict[str, dict[str, str]] = {
     "SALG_1998_MISTES": {"placering": "bolig", "ikon": "≈", "titel": "1998-nedslaget følger ikke med"},  # 014c
     "BOLIGYDELSE_FORBEHOLD": {"placering": "bolig", "ikon": "≈", "titel": "Boligydelse"},  # 014f
     "FRIVAERDI_FORBEHOLD": {"placering": "bolig", "ikon": "≈", "titel": "Lån i friværdien"},  # 014d
+    "ANDEL_FORBEHOLD": {"placering": "bolig", "ikon": "≈", "titel": "Andelsbolig"},  # 014h
     "OMLAEGNING_KRAEVER_OVERFOERSEL": {"placering": "generel", "ikon": "≈", "titel": "Omlægning af kapitalpension"},
 }
 
