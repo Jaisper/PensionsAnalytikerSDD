@@ -21,7 +21,7 @@ def test_hver_visning_har_et_laesevejledningsemne():
 
 def test_hvert_kort_har_mindst_et_emne():
     kort = {k for e in katalog()["emner"] for k in e.get("kort", [])}
-    assert set(KORT) | {"engangsbeloeb"} <= kort
+    assert set(KORT) | {"engangsbeloeb", "boligpris"} <= kort  # 014g: info-knappen ved boligens prisforløb
 
 
 def test_ordlisten_har_tre_niveauer_klarsprog_og_ingen_beloeb():

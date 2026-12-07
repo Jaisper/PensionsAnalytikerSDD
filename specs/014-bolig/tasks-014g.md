@@ -24,3 +24,21 @@ Test først (Princip IV). Plan: [plan-014g.md](plan-014g.md).
 - [x] T308 Forklaringer og forenklinger; metodesiden.
 - [x] T309 Brugerflade: land i "Tilføj bolig", felterne pr. land, titel "Land · Type", lån i
   valuta. Browsertest, axe, 360 px, Pyodide = CPython.
+
+## Trin 3: rettelser i visningen (2026-12-07)
+
+Baggrund: en svensk fritidsbolig viste samme friværdi som 64- og 90-årig. Det er korrekt (forenkling
+`udland_foelger_inflation`, dagens kroner), men stod ingen steder.
+
+- [x] T310 `visning._prisforloeb`: pr. bolig type (historisk/inflation), område og årsag (`valgt`,
+  `land_uden_data`, `andelsbolig`). Ingen stille fallback, når historisk er valgt. Ingen kerneændring.
+- [x] T311 Boligkortet: "i dagens kroner" ved friværdi og boligudgift, "Prisforløb: …" med info-knap
+  (emnet `boligpris`, nu med `kort`), fremtidige friværdier afrundet til hele tusinder (Princip V).
+  App-test og browsertest; axe og 360 px.
+
+## Trin 4: historisk prisudvikling for Sverige (P2)
+
+- [ ] T312 Research: SCB-tabeller (fastighetsprisindex pr. län, småhus og fritidshus; KPI), licens.
+- [ ] T313 Hent ved build, register med kilde, hentedato og tabel-id; län på svenske boliger.
+- [ ] T314 `boligpris.py` pr. land; `_prisforloeb` for SE; forenklinger. Snapshot-, fallback- og
+  egenskabstest; danske golden cases uændrede.
