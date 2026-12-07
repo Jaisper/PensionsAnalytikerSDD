@@ -570,6 +570,73 @@ def rentestress(guide_json: str, idag: str) -> dict:
     return _ok(svar)
 
 
+def ung(svar_json: str, idag: str) -> dict:
+    """Ung, rente-på-rente (feature U08). Input: fødselsår og -måned ("ÅÅÅÅ-MM"), beløb pr. måned, horisont,
+    scenarie for folkepensionsalderen og evt. bankrente i %. Alle beløb i dagens kroner, afrundet til hele kroner."""
+    from pensionskerne.opsparing import Horisont, NIVEAUER, u as ung_post, ung as kerne_ung
+
+    try:
+        data = json.loads(svar_json)
+        dato = date.fromisoformat(idag)
+        try:
+            aar, maaned = (int(x) for x in str(data.get("foedt") or "").split("-"))
+            foedt = date(aar, maaned, 1)
+        except ValueError:
+            raise UgyldigtInput("foedt", "Skriv år og måned, du er født")
+        try:
+            beloeb = float(data.get("maaned_beloeb") or 0)
+            bank = data.get("bankrente_pct")
+            bankrente = None if bank in (None, "") else float(bank) / 100
+        except (TypeError, ValueError):
+            raise UgyldigtInput("maaned_beloeb", "Skriv et beløb i kroner")
+        h = data.get("horisont") or {}
+        horisont = Horisont(str(h.get("type") or "pension"), None if h.get("vaerdi") in (None, "") else float(h["vaerdi"]))
+        scenarie = "anbefaling" if data.get("scenarie") == "anbefaling" else "gaeldende"
+        r = kerne_ung(foedt, dato, beloeb, horisont, _satsaar(), scenarie, bankrente)
+        if r.henvis:
+            return _ok({"henvis": True, "forloeb": None})
+        anden = None
+        if horisont.type in ("pension", "tidligste"):
+            a = kerne_ung(foedt, dato, beloeb, horisont, _satsaar(), "anbefaling" if scenarie == "gaeldende" else "gaeldende",
+                          bankrente)
+            anden = {"slutalder": a.slutalder, "forskel": round(r.forloeb["forventet"][-1].saldo - a.forloeb["forventet"][-1].saldo)}
+    except UgyldigtInput as e:
+        return _fejl("ugyldigt_input", e.besked, e.felt)
+    alder0 = r.alder_maaneder / 12
+    forloeb = {n: {"alder": [round(alder0 + p.maaned / 12, 2) for p in r.forloeb[n]],
+                   "indbetalt": [round(p.indbetalt) for p in r.forloeb[n]],
+                   "afkast": [round(p.saldo) - round(p.indbetalt) for p in r.forloeb[n]],
+                   "samlet": [round(p.saldo) for p in r.forloeb[n]]} for n in NIVEAUER}
+    saet = register.post(_satsaar(), "raadet.saet")
+    fp_kilde = register.ung_poster()["fp.folkepensionsalder.forventet" if scenarie == "gaeldende"
+                                     else "fp.folkepensionsalder.anbefaling"].kilde
+    rund = lambda x: None if x is None else round(x)  # noqa: E731
+    s = r.sammenligninger
+    k = r.aktivklasser
+    param = ung_post("ung.sammenligning")
+    return _ok({
+        "henvis": False,
+        "horisont": {"folkepensionsalder": r.folkepensionsalder, "status": r.status, "scenarie": scenarie,
+                     "anden_folkepensionsalder": r.anden_folkepensionsalder, "tidligste_udbetaling": r.tidligste_udbetaling,
+                     "slutalder": round(r.slutalder, 2), "maaneder": r.maaneder, "alder": round(alder0, 2),
+                     "kilde": fp_kilde if r.status == "forventet" else register.post(_satsaar(), "fp.folkepensionsalder").kilde},
+        "afkast": {"pr_aar": {n: round(r.afkast_pr_aar[n], 4) for n in NIVEAUER}, "kilde": saet.kilde,
+                   "dato": saet.vaerdi["udgivet"]},
+        "forloeb": forloeb,
+        "sammenligninger": {"afkast": rund(s["afkast"]), "udskydelse": rund(s["udskydelse"]),
+                            "foerste_10": rund(s["foerste_10"]), "en_krone": round(s["en_krone"], 2),
+                            "omkostning": rund(s["omkostning"]), "udskydelse_aar": param["udskydelse_aar"],
+                            "omkostning_sats": param["omkostning"], "beloeb": beloeb},
+        "kommission": anden,
+        "aktivklasser": {"horisonter": k.horisonter, "bankrente": ung_post("ung.bankrente") if bankrente is None else bankrente,
+                         "klasser": [{"id": n, "saldo": [round(x) for x in v["saldo"]],
+                                      "daarligt_aar": [round(x) for x in v["daarligt_aar"]],
+                                      "real_aar_1": round(v["real_aar_1"], 4), "sigma": round(v["sigma"], 4)}
+                                     for n, v in k.klasser.items()]},
+        "flag": list(r.flag),
+    })
+
+
 def boligstrategier(guide_json: str, idag: str) -> dict:
     """Lånestrategier for helårsboligen (feature 014i) med din nuværende plan. Pr. strategi: målet (kr./md., dagens
     kroner, afrundet som hovedtallet), forskellen til "behold", største ydelse (kr./md.), friværdi og restgæld ved

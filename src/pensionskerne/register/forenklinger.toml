@@ -311,3 +311,12 @@ beskrivelse = "Vi regner med, at andelens værdi og boligafgiften stiger med pri
 begrundelse = "Andelens pris har et loft, og foreningen fastsætter værdien. Boligafgiften afhænger af foreningens lån og udgifter. Vi kender ikke foreningens planer."
 betydning = "Hæver foreningen boligafgiften mere end priserne, er dine boligudgifter højere end vist. Andelens værdi kan også falde, hvis foreningen sænker den."
 kilde = "Feature 014h, research-014h R702"
+
+[[forenkling]]
+id = "ung_aarlige_stier_fordelt_paa_maaneder"
+omfang = "markeret"
+titel = "Årets afkast fordelt jævnt på månederne"
+beskrivelse = "Afkastet er regnet for hvert år. Vi fordeler det jævnt på årets måneder, så hver månedlig indbetaling får sin del af året."
+begrundelse = "Rådet for Afkastforventninger giver forventningerne pr. år."
+betydning = "Ingen betydning for det samlede billede. Et rigtigt depot svinger fra måned til måned."
+kilde = "Feature U08, research R2"
