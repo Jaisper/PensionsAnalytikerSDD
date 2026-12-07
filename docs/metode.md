@@ -887,6 +887,25 @@ kreditvurdering vises som forudsætning.
 - Boligydelse til andelshavere gives som lån (lov om individuel boligstøtte § 31). Den er ikke regnet med og
   vises som forbehold sammen med foreningens økonomi.
 
+**Lånestrategier (014i)**: Under "Dine boliger" kan borgeren sammenligne måder at bruge lånet i helårsboligen på.
+Strategierne regnes med borgerens nuværende plan. "Anvend" lægger strategien ind, og så finder "Find bedste plan"
+pensionsplanen igen.
+- **Behold lånene** er sammenligningsgrundlaget.
+- **Afdragsfri fra pension**: lånet lægges om det år, borgeren går på pension. Det nye lån har samme restgæld,
+  rente og bidrag, en løbetid på højst 30 år og højst 10 års afdragsfrihed (lov om realkreditlån §§ 3 og 5).
+  Al gæld skal være inden for 80 % af værdien. Gebyrer og kurtage er ikke med (forenklingen<!-- teknisk -->
+  `omlaegning_uden_omkostninger`<!-- /teknisk -->).
+- **Nedsparing i friværdien**: et nedsparingslån (014d) med det nuværende låns rente og bidrag, i trin for beløb
+  og startår.
+- **Indfri med frie midler**: bankopsparing betaler af på lånet nu, de dyreste lån først. Det kan give
+  ældrecheck, fordi den likvide formue falder.
+
+Målet er det faste beløb efter skat og boligudgifter. En strategi må ikke give en dybere negativ buffer. Den er
+robust, når gælden holder sig under grænsen (80 %, eller 60 % med nedsparing) i det lave prisforløb. Den bedste
+robuste strategi er markeret. Strategierne og søgetrinene står i<!-- teknisk --> `boligstrategier.toml`<!-- /teknisk --> registret.
+Det er information, ikke rådgivning: et nyt lån eller en omlægning kræver godkendelse hos realkreditinstituttet
+eller banken.
+
 Boligskatterne, ydelsen på lånene, huslejen og boligafgiften ændrer **ikke** hovedtallet. Det er stadig det faste beløb efter skat. Et salg eller et lån i friværdien kan ændre det, når pengene bruges i udbetalingen, og boligydelsen hæver det. Under hovedtallet står
 "heraf til bolig" og "tilbage efter boligudgifter" for det første år med det faste beløb. Boligerne har deres
 egen sektion med to diagrammer (boligudgift pr. måned og friværdi og gæld) og et kort pr. bolig med hele
@@ -1094,7 +1113,7 @@ build af siden, alle browsertests og først derefter udgivelse. Fejler en test, 
 
 ### 13.1 Forenklinger
 
-Forenklingsregistret<!-- teknisk --> ([`forenklinger.toml`](../src/pensionskerne/register/forenklinger.toml))<!-- /teknisk --> har 33
+Forenklingsregistret<!-- teknisk --> ([`forenklinger.toml`](../src/pensionskerne/register/forenklinger.toml))<!-- /teknisk --> har 34
 forenklinger med begrundelse og betydning for resultatet. Seks gælder altid, de øvrige kun i de år,
 kernen markerer dem, og de vises ved resultatet. Blandt de vigtigste:
 

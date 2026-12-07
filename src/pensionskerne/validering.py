@@ -196,6 +196,8 @@ def valider(profil: Pensionsprofil, antagelser: Antagelser, satsaar: int, beregn
             if laan.afdragsfri_til_aar is not None and not beregningsdato.year <= laan.afdragsfri_til_aar <= sidste:
                 raise UgyldigtInput(f"{lf}.afdragsfri_til_aar",
                                     f"Afdragsfriheden skal slutte mellem {beregningsdato.year} og {sidste}")
+            if laan.omlaegning_aar is not None:  # 014i
+                _omlaegning(laan, lf, beregningsdato.year, sidste, o)
 
     if not 0 <= antagelser.folkepension_opsaettelse_aar <= o.v("opsat.maks_aar"):
         raise UgyldigtInput(
@@ -262,6 +264,21 @@ def _frivaerdilaan(bolig, laan, lf: str, i_aar: int) -> None:
     if laan.optaget_aar is not None:
         if not max(i_aar, bolig.koebsaar or i_aar) <= laan.optaget_aar <= (bolig.salgsaar or laan.optaget_aar):
             raise UgyldigtInput(f"{lf}.optaget_aar", "Lånet skal optages i år eller senere, mens du ejer boligen")
+
+
+def _omlaegning(laan, lf: str, i_aar: int, sidste: int, o: Regelopslag) -> None:
+    """Omlægning (014i, research-014i R801): et realkreditlån, i år eller senere og før lånets sidste år, med højst
+    registrets løbetid og afdragsfrihed for en ejerbolig."""
+    if laan.type not in ("fast", "variabel"):
+        raise UgyldigtInput(f"{lf}.type", "Kun et realkreditlån kan lægges om")
+    if not i_aar <= laan.omlaegning_aar <= sidste:
+        raise UgyldigtInput(f"{lf}.omlaegning_aar", f"Lånet skal lægges om mellem {i_aar} og {sidste}")
+    loebetid = o.v("bolig.realkredit.loebetid_maks_aar")
+    if laan.omlaegning_loebetid_aar is None or not 1 <= laan.omlaegning_loebetid_aar <= loebetid:
+        raise UgyldigtInput(f"{lf}.omlaegning_loebetid_aar", f"Skriv en løbetid mellem 1 og {loebetid} år")
+    fri = min(o.v("bolig.realkredit.afdragsfri_maks_aar"), laan.omlaegning_loebetid_aar)
+    if not 0 <= laan.omlaegning_afdragsfri_aar <= fri:
+        raise UgyldigtInput(f"{lf}.omlaegning_afdragsfri_aar", f"Afdragsfriheden kan højst være {fri} år")
 
 
 def _bolig_andel(bolig, felt: str) -> None:
