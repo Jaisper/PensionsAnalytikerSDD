@@ -162,6 +162,35 @@ def boligpriser() -> Boligpriser:
 
 
 @dataclass(frozen=True)
+class BoligpriserSE:
+    """Boligpriser i Sverige fra SCB (feature 014g, research-014g R307, `boligpriser_se.toml`)."""
+    laen: dict[str, str]                                     # länkode → navn ("00" = Riket)
+    fritid_regioner: dict[str, str]                          # fritidshusregion → navn
+    fritid_region: dict[str, str]                            # län → fritidshusregion, hvor den er hele län
+    kpi: dict[int, float]                                    # år → KPI (årsgennemsnit, 1980 = 100)
+    serier: dict[str, dict[str, list[tuple[int, float]]]]    # "smaahus"/"fritid" → område → [(år, indeks)]
+    hentet: str
+    status: str
+    kilder: dict[str, str]
+
+    def navn(self, kategori: str, omraade: str) -> str:
+        return (self.laen if kategori == "smaahus" else self.fritid_regioner)[omraade]
+
+
+@lru_cache(maxsize=None)
+def boligpriser_se() -> BoligpriserSE:
+    data = _laes("boligpriser_se.toml")
+    return BoligpriserSE(
+        laen=dict(data["laen"]), fritid_regioner=dict(data["fritid_regioner"]),
+        fritid_region=dict(data["fritid_region"]), kpi={int(a): float(v) for a, v in data["kpi"]},
+        serier={k: {omr: [(int(a), float(v)) for a, v in serie] for omr, serie in data[k].items()}
+                for k in ("smaahus", "fritid")},
+        hentet=data["hentet"], status=data["status"],
+        kilder={"smaahus": data["kilde_smaahus"], "fritid": data["kilde_fritid"], "kpi": data["kilde_kpi"]},
+    )
+
+
+@dataclass(frozen=True)
 class Valutakurser:
     """Nationalbankens officielle kurser i kroner pr. enhed (feature 014g, FR-012)."""
     kurser: dict[str, float]

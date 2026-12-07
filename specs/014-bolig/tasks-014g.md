@@ -38,7 +38,7 @@ Baggrund: en svensk fritidsbolig viste samme friværdi som 64- og 90-årig. Det 
 
 ## Trin 4: historisk prisudvikling for Sverige (P2)
 
-- [ ] T312 Research: SCB-tabeller (fastighetsprisindex pr. län, småhus og fritidshus; KPI), licens.
-- [ ] T313 Hent ved build, register med kilde, hentedato og tabel-id; län på svenske boliger.
-- [ ] T314 `boligpris.py` pr. land; `_prisforloeb` for SE; forenklinger. Snapshot-, fallback- og
+- [x] T312 Research: SCB-tabeller (fastighetsprisindex pr. län, småhus og fritidshus; KPI), licens.
+- [x] T313 Hent ved build, register med kilde, hentedato og tabel-id; län på svenske boliger.
+- [x] T314 `boligpris.py` pr. land; `_prisforloeb` for SE; forenklinger. Snapshot-, fallback- og
   egenskabstest; danske golden cases uændrede.

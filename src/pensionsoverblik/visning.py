@@ -178,8 +178,14 @@ def _prisudvikling(p) -> dict | None:
     if p is None:
         return None
     foerste = p.serie[min(p.serie)]
-    b = register.boligpriser()
-    return {"hentet": b.hentet, "kilde": "Danmarks Statistik, EJ56 (ejendomssalg) og PRIS8 (forbrugerprisindeks)",
+    if p.land == "SE":   # 014g
+        b = register.boligpriser_se()
+        tabel = "FastpiPSLanAr" if p.kategori == "smaahus" else "FastpiFritidRegAr"
+        hentet, kilde = b.hentet, f"SCB, {tabel} (fastighetsprisindex) og KPI (konsumentprisindex)"
+    else:
+        hentet = register.boligpriser().hentet
+        kilde = "Danmarks Statistik, EJ56 (ejendomssalg) og PRIS8 (forbrugerprisindeks)"
+    return {"hentet": hentet, "kilde": kilde,
             "omraade_navn": p.omraade_navn, "aarsag": p.aarsag, "fra": p.fra, "til": p.til,
             "forventet": p.forventet, "sigma": p.sigma,
             "serie": [[aar, round(v / foerste * 100, 1)] for aar, v in sorted(p.serie.items())]}
@@ -216,6 +222,10 @@ def _satser(res: Fremskrivning) -> list[dict]:
                            "kilde": kommuner.kilde, "status": kommuner.status})
         elif id.startswith("boligpriser."):  # 014e: tabeller fra Danmarks Statistik
             b = register.boligpriser()
+            satser.append({"id": id, "vaerdi": None, "enhed": "tabel", "kilde": b.kilder[id.split(".", 1)[1]],
+                           "status": b.status})
+        elif id.startswith("boligpriser_se."):  # 014g: tabeller fra SCB
+            b = register.boligpriser_se()
             satser.append({"id": id, "vaerdi": None, "enhed": "tabel", "kilde": b.kilder[id.split(".", 1)[1]],
                            "status": b.status})
         elif id == "valuta.kurser":  # 014g: Nationalbankens kurser

@@ -25,7 +25,7 @@ from .regler.aktier import aktieindkomst_skat, ask_skat
 from .regler.ejendomsskat import boligskat, indefrosset_gaeld, indefrysning
 from .regler.boligsalg import koebsomkostninger, pantafgift, provenu, salgsomkostninger
 from .regler.boligydelse import boligudgift, boligydelse, formuetillaeg
-from .regler.udland import DANMARK, lokal_skat
+from .regler.udland import DANMARK, SVERIGE, lokal_skat
 from .regler.loen import ligningsmaessige_fradrag, pension_af_loen
 from .regler.folkepension import (
     folkepensionsalder, foerste_aar_andel, indtaegtsgrundlag, pensionstillaeg, tillaegsregel,
@@ -818,11 +818,17 @@ def beregn(
                 "kraftigt efter 1993, blandt andet fordi renten faldt. Det kan ikke gentages på samme måde.",
                 registerposter=("boligpriser.ej56", "boligpriser.pris8")))
             for bolig in profil.boliger:
-                p = prisudvikling.get(bolig.id)   # 014g: boliger i udlandet følger inflationen
-                if p and p.aarsag:
+                p = prisudvikling.get(bolig.id)   # 014g: andre lande end Danmark og Sverige følger inflationen
+                if p and p.aarsag == "ikke_pr_laen":
                     advarsler.append(Advarsel(
                         "BOLIGPRIS_FAA_HANDLER",
-                        f"Der er for få handler i din landsdel til {bolig.navn or bolig.id}. Vi bruger i stedet "
+                        f"SCB opgør ikke priserne på fritidshuse for dit län. Til {bolig.navn or bolig.id} bruger vi "
+                        f"i stedet priserne for {p.omraade_navn}. Usikkerheden er stor."))
+                elif p and p.aarsag:
+                    omraade = "dit län" if p.land == SVERIGE else "din landsdel"
+                    advarsler.append(Advarsel(
+                        "BOLIGPRIS_FAA_HANDLER",
+                        f"Der er for få handler i {omraade} til {bolig.navn or bolig.id}. Vi bruger i stedet "
                         f"priserne for {p.omraade_navn}. Usikkerheden er stor."))
         # 014c: salg og køb. Konsekvenserne vises som advarsler ved boligen (US4, FR-008).
         def aeldrecheck_i(alder: int) -> float:
@@ -1128,10 +1134,16 @@ def _boligperiode(bolig, foedselsaar: int, alder_nu: int, tabel_slut: int) -> tu
 
 
 def _prisforloeb(bolig, profil: Pensionsprofil, antagelser: Antagelser, samlet: Regelopslag):
-    """Områdets prisudvikling (014e; kun danske boliger, 014g) og hele boligens værdi t år fra i dag pr. niveau.
-    Udgangspunktet er borgerens skøn, ellers købsprisen for en købt bolig (014c), ellers ejendomsværdien."""
-    p = (boligpris.prisudvikling(bolig.kommune or profil.kommune, bolig.type, antagelser.boligpris_vindue, samlet)
-         if antagelser.boligpris == "historisk" and bolig.land == DANMARK and bolig.type != "andel" else None)
+    """Områdets prisudvikling (014e; Danmark og Sverige, 014g) og hele boligens værdi t år fra i dag pr. niveau.
+    Andre lande og andelsboliger følger inflationen. Udgangspunktet er borgerens skøn, ellers købsprisen for en
+    købt bolig (014c), ellers ejendomsværdien. For Sverige måles den reale vækst mod svensk KPI, mens værdien
+    regnes om med fast kurs og den valgte inflation (forenkling `udland_svensk_real_vaekst`)."""
+    p = None
+    if antagelser.boligpris == "historisk" and bolig.type != "andel":
+        if bolig.land == DANMARK:
+            p = boligpris.prisudvikling(bolig.kommune or profil.kommune, bolig.type, antagelser.boligpris_vindue, samlet)
+        elif bolig.land == SVERIGE:
+            p = boligpris.prisudvikling_se(bolig.laen, bolig.type, antagelser.boligpris_vindue, samlet)
     real = (lambda t, niveau: boligpris.vaekstfaktor(p, t, niveau)) if p else (lambda t, niveau: 1.0)
     kurs = samlet.valutakurs(bolig.valuta)
     grund = (bolig.vaerdi * kurs if bolig.vaerdi is not None
@@ -1446,7 +1458,10 @@ def _med_boliger(profil: Pensionsprofil, aar: list[Aarsresultat], alder_nu: int,
             o.marker("forenkling:salg_indefrosset_forud")
         if i == 0 and any(b.land != DANMARK for b in profil.boliger):
             o.marker("forenkling:udland_kurs_fast")
+        if i == 0 and any(b.land != DANMARK and not (historisk and b.land == SVERIGE) for b in profil.boliger):
             o.marker("forenkling:udland_foelger_inflation")
+        if i == 0 and historisk and any(b.land == SVERIGE for b in profil.boliger):
+            o.marker("forenkling:udland_svensk_real_vaekst")
         ud.append(replace(a, boliger=tuple(pr_bolig.get(a.alder, ())), sporing=tuple(o.brugt), flag=tuple(o.flag)))
     for o in aarets_opslag.values():
         samlet.overtag(o)

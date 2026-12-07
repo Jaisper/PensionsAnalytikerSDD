@@ -100,6 +100,11 @@ def kommuner() -> list[dict]:
     return sorted(({"noegle": k, "navn": v} for k, v in navne.items()), key=lambda k: k["navn"].casefold())
 
 
+def laen() -> list[dict]:
+    """Län i Sverige til boligens prisudvikling (014g), Riket først, som SCB opgør dem."""
+    return [{"kode": k, "navn": v} for k, v in register.boligpriser_se().laen.items()]
+
+
 def _data(guide_json: str, idag: str) -> tuple[dict, date]:
     try:
         data = json.loads(guide_json)
