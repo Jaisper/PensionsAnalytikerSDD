@@ -997,3 +997,25 @@ vaerdi = 0.20
 enhed = "brok"
 kilde = "LBK nr. 995 af 01/07/2025 § 8 a, stk. 1, nr. 3: 20 pct. af formuen herudover"
 status = "verificeret"
+
+# ── 014d: belåning af friværdien ─────────────────────────────────────────────────────────────────────
+[[post]]
+id = "bolig.belaaning.helaar"
+vaerdi = 0.80
+enhed = "brok"
+kilde = "Lov om realkreditlån og realkreditobligationer m.v. § 5 og bekendtgørelsen om lånegrænser: 80 pct. af værdien for ejerboliger til helårsbrug; Finans Danmark, 'Lånegrænser, løbetider og afdragsfrihed' (finansdanmark.dk). Institutterne afgør i den enkelte sag, om rammen kan bruges"
+status = "sekundaer"
+
+[[post]]
+id = "bolig.belaaning.fritid"
+vaerdi = 0.75
+enhed = "brok"
+kilde = "Lov om realkreditlån og realkreditobligationer m.v. § 5 og bekendtgørelsen om lånegrænser; Finans Danmark: 75 pct. for fritidshuse uden erhvervsmæssig udlejning (finansdanmark.dk)"
+status = "sekundaer"
+
+[[post]]
+id = "bolig.belaaning.nedsparing"
+vaerdi = 0.60
+enhed = "brok"
+kilde = "Institutternes praksis for nedsparingslån: typisk højst 60 pct. af værdien inkl. tilskrevne renter (Finanstilsynet 2022; Bolius, 'Pensionist: Sådan får du et lån i din friværdi')"
+status = "sekundaer"

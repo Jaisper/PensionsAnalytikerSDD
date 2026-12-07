@@ -121,6 +121,7 @@ def _boliger(res: Fremskrivning, advarsler: list[dict]) -> dict | None:
             # 014c: provenuet i salgsåret, det, købet koster af opsparingen i købsåret, og husleje pr. måned
             "provenu": serie(lambda b: b.provenu), "koebt": serie(lambda b: b.koebt),
             "husleje_maaned": serie(lambda b: b.husleje / MAANEDER),
+            "laanepenge": serie(lambda b: b.laanepenge),  # 014d: penge fra lån i friværdien i året (før afgift)
             # Fuld opdeling pr. måned (produktejer 2026-12-02): skatten før nedslag, nedslagene og rabatten som
             # minus, grundskyld, det indefrosne som minus, rente og bidrag og afdrag. Summen er boligudgiften.
             "poster": [{"noegle": n, "titel": t, "maaned": serie(lambda b, f=f: f(b) / MAANEDER)} for n, t, f in (
@@ -133,6 +134,7 @@ def _boliger(res: Fremskrivning, advarsler: list[dict]) -> dict | None:
                 ("skatterabat", "Skatterabat", lambda b: -b.skatterabat),
                 ("indefrosset", "Indefrosset (lånt af staten)", lambda b: -b.indefrosset),
                 ("rente_bidrag", "Rente og bidrag", lambda b: b.rente + b.bidrag),
+                ("tilskrevet", "Renter lagt til gælden", lambda b: -b.tilskrevet),                 # 014d
                 ("afdrag", "Afdrag", lambda b: b.afdrag),
                 ("husleje", "Husleje", lambda b: b.husleje))],                                 # 014c
         })

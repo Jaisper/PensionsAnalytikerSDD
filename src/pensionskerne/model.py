@@ -104,9 +104,16 @@ class Laan:
     restgaeld: float
     rente: float                        # pålydende rente pr. år (brøk)
     restloebetid_aar: int
-    type: str = "fast"                  # "fast" | "variabel" | "bank"
+    type: str = "fast"                  # "fast" | "variabel" | "bank" | "nedsparing" (014d)
     bidragssats: float = 0.0            # bidrag pr. år af restgælden (brøk)
     afdragsfri_til_aar: int | None = None
+    # 014d: lån i friværdien. Et lån med `optaget_aar` optages det år (beløbet i dagens kroner), og pengene går til
+    # opsparingen: i planen eller urørt. Et nedsparingslån udbetaler `udbetaling_aar` om året (dagens kroner ved
+    # start, derefter fast) i `udbetaling_antal_aar` år; renter og bidrag lægges til gælden.
+    optaget_aar: int | None = None
+    provenu_i_plan: bool = True
+    udbetaling_aar: float | None = None
+    udbetaling_antal_aar: int | None = None
 
 
 @dataclass(frozen=True)
@@ -333,10 +340,13 @@ class BoligAar:
     provenu: float = 0.0
     koebt: float = 0.0
     husleje: float = 0.0
+    # 014d: renter og bidrag lagt til gælden (nedsparingslån; ikke betalt) og årets penge fra lån i friværdien.
+    tilskrevet: float = 0.0
+    laanepenge: float = 0.0
 
     @property
     def ydelse(self) -> float:
-        return self.rente + self.bidrag + self.afdrag
+        return self.rente + self.bidrag + self.afdrag - self.tilskrevet
 
 
 @dataclass(frozen=True)

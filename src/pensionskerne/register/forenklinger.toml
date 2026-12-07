@@ -284,3 +284,12 @@ beskrivelse = "Til boligydelsen lægger vi en del af formuen til indkomsten. Vi 
 begrundelse = "Udbetaling Danmark medregner flere slags formue, fx en bil eller et sommerhus. Vi kender kun opsparingen."
 betydning = "Har I anden formue, kan boligydelsen være mindre end vist."
 kilde = "Feature 014f, research-014f R503"
+
+[[forenkling]]
+id = "frivaerdilaan_uden_gebyrer"
+omfang = "markeret"
+titel = "Lån i friværdien uden gebyrer og kursskæring"
+beskrivelse = "Når du låner i din friværdi, trækker vi kun tinglysningsafgiften fra pengene. Gebyrer, kurtage og kursskæring er ikke med. Renterne på et nedsparingslån lægger vi til gælden én gang om året."
+begrundelse = "Gebyrer og kurser er forskellige fra institut til institut og fra dag til dag."
+betydning = "Du får lidt mindre ud af lånet end vist, og gælden kan vokse lidt hurtigere, når renterne lægges til hver måned."
+kilde = "Feature 014d, research-014d R601 og R603"

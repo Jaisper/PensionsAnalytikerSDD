@@ -190,6 +190,15 @@ hentedato og tabel-id (Princip II). Ingen kald med borgerens data under kørsel 
   indkomst og formue, fordelt efter andelen af huslejen (standard 50/50).
   (produktejer 2026-12-06, alle som foreslået)
 
+### Session 2026-12-06 (014d)
+
+- Q: Hvilke lån i friværdien? → A: **Tillægslån og nedsparingslån.**
+- Q: Belåningsgrænse? → A: **60 % for nedsparingslån (inkl. tilskrevne renter); 80 % (helårs) og 75 %
+  (fritid) for tillægslån** (realkreditgrænsen).
+- Q: Hvor går pengene hen? → A: **Borgeren vælger, standard i planen** (som salgsprovenuet, 014c).
+- Q: Renten? → A: **Borgeren skriver rente og bidrag** (ingen standardrente).
+  (produktejer 2026-12-06, alle som foreslået)
+
 ## Boligværdi og prisudvikling (014e)
 
 Metoden skal være deterministisk, forklarlig og må ikke love, at historien gentager sig.

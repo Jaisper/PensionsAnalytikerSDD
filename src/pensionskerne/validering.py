@@ -188,7 +188,8 @@ def valider(profil: Pensionsprofil, antagelser: Antagelser, satsaar: int, beregn
             for navn in ("rente", "bidragssats"):
                 if not 0 <= getattr(laan, navn) <= LAAN_SATS_MAKS:
                     raise UgyldigtInput(f"{lf}.{navn}", "Skriv en sats mellem 0 og 20 %")
-            if not 1 <= laan.restloebetid_aar <= LAAN_AAR_MAKS:
+            _frivaerdilaan(bolig, laan, lf, beregningsdato.year)  # 014d
+            if laan.type != "nedsparing" and not 1 <= laan.restloebetid_aar <= LAAN_AAR_MAKS:
                 raise UgyldigtInput(f"{lf}.restloebetid_aar", f"Skriv en restløbetid mellem 1 og {LAAN_AAR_MAKS} år")
             sidste = beregningsdato.year + laan.restloebetid_aar - 1
             if laan.afdragsfri_til_aar is not None and not beregningsdato.year <= laan.afdragsfri_til_aar <= sidste:
@@ -243,6 +244,23 @@ def _bolig_land(bolig, felt: str) -> None:
         raise UgyldigtInput(f"{felt}.valuta", f"Ukendt valuta: {bolig.valuta}")
     for navn in ("taxeringsvaerdi", "lokal_skat_aar"):
         _ikke_negativ(f"{felt}.{navn}", getattr(bolig, navn))
+
+
+def _frivaerdilaan(bolig, laan, lf: str, i_aar: int) -> None:
+    """Lån i friværdien (feature 014d): optagelsesåret i boligens periode; et nedsparingslån er nyt og har beløb
+    pr. år og antal år. Belåningsgrænserne tjekkes i fremskrivningen mod boligens værdi."""
+    if laan.type == "nedsparing":
+        if laan.optaget_aar is None:
+            raise UgyldigtInput(f"{lf}.optaget_aar", "Skriv det år, udbetalingerne starter")
+        if laan.restgaeld:
+            raise UgyldigtInput(f"{lf}.restgaeld", "Et nedsparingslån starter uden gæld")
+        if not laan.udbetaling_aar or laan.udbetaling_aar <= 0:
+            raise UgyldigtInput(f"{lf}.udbetaling_aar", "Skriv beløbet, du vil have udbetalt om året")
+        if not laan.udbetaling_antal_aar or laan.udbetaling_antal_aar < 1:
+            raise UgyldigtInput(f"{lf}.udbetaling_antal_aar", "Skriv, hvor mange år du vil have udbetalinger")
+    if laan.optaget_aar is not None:
+        if not max(i_aar, bolig.koebsaar or i_aar) <= laan.optaget_aar <= (bolig.salgsaar or laan.optaget_aar):
+            raise UgyldigtInput(f"{lf}.optaget_aar", "Lånet skal optages i år eller senere, mens du ejer boligen")
 
 
 def _bolig_leje(bolig, felt: str) -> None:

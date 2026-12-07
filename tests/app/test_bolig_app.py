@@ -137,7 +137,7 @@ def test_boligkortet_har_fuld_opdeling_pr_maaned():
     poster = b["poster"]
     navne = [p["noegle"] for p in poster]
     assert navne == ["ejendomsvaerdiskat", "nedslag", "modregnet", "udenlandsk_skat", "grundskyld", "skatterabat",
-                     "indefrosset", "rente_bidrag", "afdrag", "husleje"]   # 014g og 014c: 0 uden udland og leje
+                     "indefrosset", "rente_bidrag", "tilskrevet", "afdrag", "husleje"]   # 014g og 014c: 0 uden udland og leje
     i_alt = sum(p["maaned"][i] for p in poster)
     assert i_alt == pytest.approx(b["skat_maaned"][i] + b["ydelse_maaned"][i])
     assert next(p for p in poster if p["noegle"] == "nedslag")["maaned"][i] < 0
@@ -281,3 +281,34 @@ def test_boligydelse_er_et_kort_og_vises_ved_boligen():
     assert "BOLIGYDELSE_FORBEHOLD" in {a["kode"] for a in b["advarsler"]}
     kort = {k["noegle"] for k in v["kort"]}
     assert "boligydelse" in kort
+
+
+TILLAEGSLAAN = {"id": "t", "type": "fast", "restgaeld": 400000, "rente_pct": 4, "bidrag_pct": 0.5,
+                "restloebetid_aar": 20, "optaget_aar": 2028, "provenu_i_plan": False}
+NEDSPARING = {"id": "n", "type": "nedsparing", "rente_pct": 5, "bidrag_pct": 1, "optaget_aar": 2027,
+              "udbetaling_aar": 60000, "udbetaling_antal_aar": 5}
+
+
+def test_frivaerdilaan_oversaettes():
+    """014d T606: tillægslån og nedsparingslån fra guiden."""
+    profil, _ = til_kerne(med(GUIDE, {**HUS, "laan": [TILLAEGSLAAN, NEDSPARING]}))
+    t, n = profil.boliger[0].laan
+    assert (t.type, t.restgaeld, t.optaget_aar, t.provenu_i_plan) == ("fast", 400000, 2028, False)
+    assert (n.type, n.restgaeld, n.udbetaling_aar, n.udbetaling_antal_aar, n.optaget_aar) == ("nedsparing", 0, 60000, 5, 2027)
+    assert n.rente == pytest.approx(0.05)
+
+
+def test_frivaerdilaan_vises_ved_boligen():
+    """014d T606: posten "Renter lagt til gælden" og pengene fra lånet pr. år; posterne summer til boligudgiften."""
+    v = app.beregn(json.dumps(med(GUIDE, {**HUS, "laan": [NEDSPARING]})), IDAG)["data"]
+    x, = v["boliger"]["liste"]
+    tilskrevet = next(p for p in x["poster"] if p["noegle"] == "tilskrevet")
+    assert tilskrevet["titel"] == "Renter lagt til gælden" and min(tilskrevet["maaned"]) < 0
+    assert max(x["laanepenge"]) == pytest.approx(60000 / 1.02, rel=0.01)   # i dagens kroner (2 % inflation, 1 år ude)
+    for i in range(len(v["boliger"]["aldre"])):
+        assert sum(p["maaned"][i] for p in x["poster"]) == pytest.approx(
+            x["skat_maaned"][i] + x["ydelse_maaned"][i] + x["husleje_maaned"][i], abs=0.01)
+    assert "FRIVAERDI_FORBEHOLD" in {a["kode"] for a in v["boliger"]["advarsler"]}
+    # Over grænsen: fejlen står ved lånets felt
+    r = app.beregn(json.dumps(med(GUIDE, {**HUS, "laan": [{**NEDSPARING, "udbetaling_aar": 900000}]})), IDAG)
+    assert r["fejl"]["felt"] == "boliger[hus].laan[n].udbetaling_aar"

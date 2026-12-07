@@ -21,8 +21,13 @@ def salgsomkostninger(salgspris: float, eget: float | None, o: Regelopslag) -> f
     return eget if eget is not None else salgspris * o.v("bolig.salg.omkostninger_andel")
 
 
+def pantafgift(beloeb: float, o: Regelopslag) -> float:
+    """Tinglysningsafgift af pant for et nyt lån (tinglysningsafgiftsloven § 5; også lån i friværdien, 014d)."""
+    return o.v("tinglysning.pant.fast") + o.v("tinglysning.pant.sats") * beloeb
+
+
 def koebsomkostninger(koebspris: float, nye_laan: Iterable[float], o: Regelopslag) -> float:
     afgift = o.v("tinglysning.skoede.fast") + o.v("tinglysning.skoede.sats") * koebspris
     for laan in nye_laan:
-        afgift += o.v("tinglysning.pant.fast") + o.v("tinglysning.pant.sats") * laan
+        afgift += pantafgift(laan, o)
     return afgift
