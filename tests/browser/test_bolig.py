@@ -310,6 +310,23 @@ def test_boliger_i_udlandet(side):
     assert side.locator(".bolig-kort dt").get_by_text("Skat i udlandet", exact=True).count() == 2
     assert side.locator(".bolig-kort dt", has_text="Fradrag for skat i udlandet").count() == 2
     assert side.locator("#bolig-advarsler li", has_text="Grundlaget for en bolig i udlandet").count() == 2
+    # 014g del 1: prisforløbet og "i dagens kroner" på kortet, fremtidige friværdier i hele tusinder
+    assert side.locator("[data-prisforloeb='inflation']").count() == 2
+    assert side.locator("[data-prisforloeb-aarsag]").count() == 0        # inflation er valgt: ingen årsag
+    dt = side.locator(".bolig-kort dt", has_text="Friværdi som")
+    assert all(t.endswith("i dagens kroner") for t in dt.all_inner_texts())
+    assert side.locator(".bolig-kort p", has_text="i dagens kroner:").count() == 2
+    for t in side.locator(".bolig-kort dt:has-text('Friværdi som') + dd").all_inner_texts()[1::2]:  # slutalderen
+        assert t.replace(" ", " ").endswith(".000 kr."), t
+    knap = side.locator("[data-prisforloeb] .info-knap").first
+    knap.click()
+    assert knap.get_attribute("aria-expanded") == "true"
+    assert "som priserne i øvrigt" in side.locator("[data-prisforloeb] .kort__forklaring").first.inner_text()
+
+    side.select_option("#boligpris", "historisk")        # ingen stille fallback for boliger i udlandet
+    side.wait_for_selector("[data-prisforloeb-aarsag='land_uden_data']", timeout=60000)
+    assert side.locator("[data-prisforloeb-aarsag='land_uden_data']").count() == 2
+    assert "Sverige" in side.locator("[data-prisforloeb-aarsag]").first.inner_text()
 
     g = json.dumps(side.evaluate("tilstand.aktuelleSvar"))
     b = side.evaluate("([g, d]) => kald('beregn', g, d)", [g, IDAG])

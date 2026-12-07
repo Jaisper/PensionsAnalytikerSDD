@@ -1428,6 +1428,8 @@ function tegnBoligPanel(v) {
   // Fuld opdeling (produktejer 2026-12-02) i det første år med det faste beløb, ellers i dag.
   const iNu = Math.max(0, b.aldre.indexOf(v.hovedtal.fra_alder));
   const md = (x) => `${kr(x)} kr.`;
+  // 014g (Princip V): fremtidige værdier og friværdier afrundes til hele tusinder; dagens (første år) står præcist.
+  const mdV = (x, i) => (i > 0 ? `${kr(Math.round(x / 1000) * 1000)} kr.` : md(x));
   const fokus = document.activeElement?.dataset?.salg;
   visBoligprisValg();
   (tilstand.prisgrafer ?? []).forEach((g) => g.destroy());
@@ -1445,8 +1447,9 @@ function tegnBoligPanel(v) {
     const boligydelse = lejer && iYd >= 0
       ? [[`Boligydelse som ${b.aldre[iYd]}-årig (med i dit faste beløb)`, md(ydelse[iYd])]] : [];
     const status = leje ? boligydelse : [
-      [`Friværdi som ${b.aldre[iNu]}-årig`, md(x.frivaerdi[iNu])], [`Friværdi som ${slutAlder}-årig`, md(x.frivaerdi[iSlut])],
-      ...(spaend ? [[`Friværdi som ${slutAlder}-årig, lavt og højt bud`, `${md(x.frivaerdi_lav[iSlut])} – ${md(x.frivaerdi_hoej[iSlut])}`]] : []),
+      [`Friværdi som ${b.aldre[iNu]}-årig, i dagens kroner`, mdV(x.frivaerdi[iNu], iNu)],
+      [`Friværdi som ${slutAlder}-årig, i dagens kroner`, mdV(x.frivaerdi[iSlut], iSlut)],
+      ...(spaend ? [[`Friværdi som ${slutAlder}-årig, lavt og højt bud, i dagens kroner`, `${mdV(x.frivaerdi_lav[iSlut], iSlut)} – ${mdV(x.frivaerdi_hoej[iSlut], iSlut)}`]] : []),
       ...(x.restgaeld[iNu] > 0 ? [[`Restgæld som ${b.aldre[iNu]}-årig`, md(x.restgaeld[iNu])], [`Restgæld som ${slutAlder}-årig`, md(x.restgaeld[iSlut])]] : []),
       ...(x.indefrosset_gaeld[iSlut] > 0 ? [[`Indefrosset skat som ${slutAlder}-årig`, md(x.indefrosset_gaeld[iSlut])]] : []),
       ...boligydelse,
@@ -1459,11 +1462,13 @@ function tegnBoligPanel(v) {
         el("thead", {}, el("tr", {}, ...["Alder", ...poster.map((p) => p.titel), "I alt pr. md.", "Restgæld", "Friværdi",
           ...(spaend ? ["Friværdi, lavt bud", "Friværdi, højt bud"] : [])].map((t) => el("th", { scope: "col", tekst: t })))),
         el("tbody", {}, b.aldre.map((alder, i) => el("tr", {}, el("th", { scope: "row", tekst: `${alder} år` }),
-          ...[...poster.map((p) => p.maaned[i]), i_alt(i), x.restgaeld[i], x.frivaerdi[i],
-            ...(spaend ? [x.frivaerdi_lav[i], x.frivaerdi_hoej[i]] : [])].map((y) => el("td", { tekst: kr(y) }))))))));
+          ...[...poster.map((p) => p.maaned[i]), i_alt(i), x.restgaeld[i]].map((y) => el("td", { tekst: kr(y) })),
+          ...[x.frivaerdi[i], ...(spaend ? [x.frivaerdi_lav[i], x.frivaerdi_hoej[i]] : [])]
+            .map((y) => el("td", { tekst: mdV(y, i).replace(" kr.", "") }))))))));
     return el("article", { class: "bolig-kort" },
       el("h4", { tekst: `${boligtitel(g)}${x.ejerandel < 1 ? ` · ejerandel ${Math.round(x.ejerandel * 100)} %` : ""}` }),
-      el("p", { class: "felt__hjaelp", tekst: `Pr. måned som ${b.aldre[iNu]}-årig:` }), dl(opdeling), status.length ? dl(status) : null, leje ? null : salgsaarEl(x.id, g, b, slutAlder),
+      leje ? null : prisforloebEl(x),
+      el("p", { class: "felt__hjaelp", tekst: `Pr. måned som ${b.aldre[iNu]}-årig, i dagens kroner:` }), dl(opdeling), status.length ? dl(status) : null, leje ? null : salgsaarEl(x.id, g, b, slutAlder),
       ...(b.valuta?.pr_bolig?.[x.id] ? [kursEl(b.valuta, b.valuta.pr_bolig[x.id])] : []), tabel,
       ...(x.prisudvikling ? [prisudviklingEl(x.prisudvikling, boligtitel(g))] : []));
   }));
@@ -1473,6 +1478,29 @@ function tegnBoligPanel(v) {
   tegnRentestress();
   tegnLaanestrategier();  // 014i
   if (fokus) $(`[data-salg="${fokus}"]`)?.focus();  // bevar fokus, når panelet tegnes igen efter et nyt salgsår
+}
+
+/* 014g: hvilket prisforløb boligen bruger, med årsagen, når historisk ikke kan bruges (ingen stille fallback),
+   og en info-knap med forklaringen fra kataloget (emnet "boligpris"). */
+const PRISFORLOEB_AARSAG = {
+  land_uden_data: (p) => `Der er ingen historiske boligpriser for ${p.land === "SE" ? "Sverige" : "landet"} endnu, så boligen følger inflationen.`,
+  andelsbolig: () => "Der er ingen historiske priser for andelsboliger, så boligen følger inflationen.",
+};
+function prisforloebEl(x) {
+  const p = x.prisforloeb;
+  if (!p) return null;
+  const id = `prisforloeb-info-${x.id}`;
+  const tekst = p.type === "historisk" ? `Historisk for ${p.omraade_navn}` : "Følger inflationen";
+  const e = emne("boligpris");
+  const info = el("button", { type: "button", class: "info-knap", "aria-expanded": "false", "aria-controls": id,
+    "aria-label": "Hvad betyder prisforløbet?", tekst: "i" });
+  const boks = el("div", { class: "kort__forklaring", id, hidden: true, "data-kort-forklaring": "boligpris" },
+    el("p", { tekst: e ? e[tilstand.niveau ?? gemtNiveau()] : "" }));
+  info.addEventListener("click", () => { const aaben = info.getAttribute("aria-expanded") === "true"; info.setAttribute("aria-expanded", String(!aaben)); boks.hidden = aaben; });
+  return el("div", { class: "bolig-prisforloeb", "data-prisforloeb": p.type },
+    el("p", {}, el("strong", { tekst: "Prisforløb: " }), tekst, " ", info),
+    PRISFORLOEB_AARSAG[p.aarsag] ? el("p", { class: "felt__hjaelp", "data-prisforloeb-aarsag": p.aarsag, tekst: PRISFORLOEB_AARSAG[p.aarsag](p) }) : null,
+    boks);
 }
 
 /* 014d: penge fra lån i friværdien, i dagens kroner. Et år, eller et beløb om året i en periode. */
