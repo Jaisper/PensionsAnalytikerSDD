@@ -1,0 +1,32 @@
+# Boligstrategier (feature 014i, FR-002; research-014i R804). Strategierne og deres søgetrin er data, ikke kode.
+# Søgetrinene er modelparametre, ikke lov (Princip II gælder satser fra lovgivningen). Grænserne for lånene står
+# i satsregistret (bolig.belaaning.*, bolig.realkredit.*). Rækkefølgen er visningens; "behold" er referencen.
+
+[[strategi]]
+id = "behold"
+navn = "Behold lånene"
+greb = []
+
+[[strategi]]
+id = "afdragsfri_pension"
+navn = "Afdragsfri fra pension"
+greb = ["omlaegning"]
+# Omlægning i det år, du går på pension. Løbetid 0 = lånets resterende løbetid; afdragsfriheden er højst
+# registrets (bolig.realkredit.afdragsfri_maks_aar) og højst løbetiden.
+loebetid_aar = [0, 30]
+
+[[strategi]]
+id = "nedsparing"
+navn = "Nedsparing i friværdien"
+greb = ["nedsparing"]
+# Beløb om året i dagens kroner, start i år efter pensionen og antal år med udbetalinger.
+beloeb_aar = [25000, 50000, 75000, 100000, 125000, 150000, 200000]
+start_efter_pension_aar = [0, 5, 10]
+antal_aar = [10]
+
+[[strategi]]
+id = "indfri"
+navn = "Indfri med frie midler"
+greb = ["ekstraordinaert_afdrag"]
+# Andel af det mulige beløb: din bankopsparing, dog højst gælden.
+andele = [0.25, 0.5, 0.75, 1.0]

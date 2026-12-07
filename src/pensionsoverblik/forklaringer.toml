@@ -49,6 +49,7 @@ inventar = [
   "Lejebolig og boligydelse: husleje, areal, husstandsindkomst og formuetillæg",
   "Lån i friværdien: tillægslån, nedsparingslån, belåningsgrænser og arven",
   "Andelsbolig: andelsværdi, boligafgift, banklån og salg",
+    "Lånestrategier for boligen: afdragsfri fra pension, nedsparing og indfri med frie midler",
 ]
 
 [[emne]]
@@ -724,3 +725,13 @@ advarsler = ["ANDEL_FORBEHOLD"]
 niveau1 = "Bor du i en andelsbolig, betaler du boligafgift til foreningen hver måned. Vi regner den med i dine udgifter til bolig. Du betaler ikke selv boligskat. Det gør foreningen. Andelen er værd det, foreningen har fastsat. Den kan du sælge for."
 niveau2 = "Boligafgiften og andelens værdi følger priserne. Lån i andelen er banklån, og renterne giver fradrag. Du kan også låne mere i andelen. Sælger du, regner vi uden omkostninger, hvis du ikke skriver dem. Andelen tæller ikke med i formuen, når vi regner din ældrecheck."
 niveau3 = "Andelshaveren betaler hverken ejendomsværdiskat eller grundskyld; foreningen betaler grundskylden over boligafgiften (Skatteministeriet, svar om L 107 2020/21). Andelens pris har et loft (andelsboligloven § 5), så værdien følger inflationen uden områdeindeks. Boligafgiften er en boligudgift uden fradrag. Andelsboliglån er banklån med pant i andelsboligbogen; pantafgift efter tinglysningsafgiftslovens § 5; ingen skødeafgift og ingen lovbestemt belåningsgrænse. Gevinst ved salg er skattefri (ejendomsavancebeskatningslovens § 8, stk. 3). Andelsbeviset er ikke likvid formue (lov om social pension § 14 b, stk. 2). Boligydelse til andelshavere gives som lån (lov om individuel boligstøtte § 31) og er ikke med."
+
+[[emne]]
+id = "boligstrategier"
+titel = "Lånestrategier for boligen"
+inventar = ["Lånestrategier for boligen: afdragsfri fra pension, nedsparing og indfri med frie midler"]
+registerposter = ["bolig.realkredit.afdragsfri_maks_aar", "bolig.realkredit.loebetid_maks_aar", "bolig.belaaning.helaar", "bolig.belaaning.nedsparing"]
+advarsler = ["OMLAEGNING_FORBEHOLD"]
+niveau1 = "Vi kan prøve nogle måder at bruge dit boliglån på. Du kan lægge lånet om, så du ikke betaler af i de første år som pensionist. Du kan låne lidt hvert år i huset. Eller du kan betale af på lånet med penge fra banken. Vi viser, hvad hver måde giver dig om måneden. Det er ikke rådgivning. Banken skal sige ja."
+niveau2 = "Vi regner hver strategi med din plan, som den er nu. Afdragsfri fra pension lægger lånet om det år, du går på pension. Ydelsen falder i de afdragsfrie år og stiger bagefter. Nedsparing giver dig penge fra huset hvert år, og renterne lægges til gælden. Pengene er et lån og ikke indkomst, så de mindsker ikke din folkepension. Indfri bruger penge fra banken til at betale af på lånet. Det kan give ældrecheck, fordi din formue bliver mindre. En strategi er robust, når gælden også holder sig under grænsen, hvis boligpriserne udvikler sig dårligt. Når du har valgt en strategi, finder vi den bedste plan for din pension igen."
+niveau3 = "Strategierne og søgetrinene står i boligstrategier.toml (data, ikke kode). Hver kandidat er en fuld beregning med borgerens nuværende pensionsplan; målet er det faste beløb efter skat og boligudgifter (maal_niveau), og værnene fra Find bedste plan gælder. Omlægning: nyt lån med samme restgæld, rente og bidrag, løbetid og afdragsfrihed højst registrets grænser (lov om realkreditlån §§ 3 og 5; Finans Danmark), al gæld inden for realkreditgrænsen; omkostninger er ikke med. Nedsparing: det nuværende låns rente og bidrag, gælden inden for grænsen for nedsparing inkl. renter (institutternes praksis), renterne fradrag (LL § 5). Indfri: kun bankopsparing (ingen skat ved hævning), højst forrentede lån først, kurs pari uden kursgevinst. Robust: gælden under grænsen i det lave prisforløb (014e) i alle år. Kun helårsboligen."

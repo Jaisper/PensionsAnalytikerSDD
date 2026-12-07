@@ -620,6 +620,14 @@
                 </div>
                 <div id="boliger-liste" class="boliger-liste"></div>
                 <p class="graf-forklaring" id="bolig-rentestress" hidden></p>
+                <!-- 014i: lånestrategier for helårsboligen med den nuværende plan. "Anvend" lægger strategien ind og
+                     finder den bedste plan igen. Kort i stedet for en bred tabel, så intet ruller vandret ved 360 px. -->
+                <section class="laanestrategier" id="laanestrategier" aria-labelledby="laanestrategier-titel" hidden>
+                  <h3 id="laanestrategier-titel">Lånestrategier</h3>
+                  <p class="felt__hjaelp">Vi prøver nogle måder at bruge lånet i din helårsbolig på: afdragsfri fra pension, nedsparing i friværdien og at betale af med din bankopsparing. Vi regner dem med din plan, som den er nu. Det er information, ikke rådgivning. Et nyt lån eller en omlægning kræver godkendelse hos dit realkreditinstitut eller din bank.</p>
+                  <button type="button" class="knap knap--sekundaer" id="laanestrategier-knap">Sammenlign lånestrategier</button>
+                  <div id="laanestrategier-resultat" aria-live="polite"></div>
+                </section>
                 <div id="bolig-advarsler" class="advarsler"></div>
               </div>
             </section>

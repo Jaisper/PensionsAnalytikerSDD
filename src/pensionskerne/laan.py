@@ -41,11 +41,15 @@ def _annuitet(restgaeld: float, r: float, n: int) -> float:
 
 
 def laaneplan(restgaeld: float, rente: float, bidragssats: float, restloebetid_aar: int, afdragsfri_aar: int,
-              type_: str, antal_aar: int, rentetillaeg: float = 0.0, tillaeg_fra_aar: int = 1) -> list[LaanAar]:
+              type_: str, antal_aar: int, rentetillaeg: float = 0.0, tillaeg_fra_aar: int = 1,
+              omlaeg_nr: int | None = None, omlaeg_loebetid: int = 0, omlaeg_fri: int = 0) -> list[LaanAar]:
     """`antal_aar` år fra i dag. `afdragsfri_aar` er antallet af år fra i dag med kun rente og bidrag.
 
     `rentetillaeg` lægges til renten fra år nummer `tillaeg_fra_aar` (1 = første år), som ved en
-    rentetilpasning: ydelsen regnes om som en ny annuitet over de resterende terminer (014b T112)."""
+    rentetilpasning: ydelsen regnes om som en ny annuitet over de resterende terminer (014b T112).
+
+    014i: fra år nummer `omlaeg_nr` er lånet omlagt: samme restgæld, `omlaeg_loebetid` års løbetid og
+    `omlaeg_fri` års afdragsfrihed, derefter en ny annuitet (research-014i R801)."""
     t = TERMINER[type_]
     r, b = rente / t, bidragssats / t
     n_i_alt = max(0, restloebetid_aar) * t
@@ -57,6 +61,8 @@ def laaneplan(restgaeld: float, rente: float, bidragssats: float, restloebetid_a
     for nr in range(1, antal_aar + 1):
         if rentetillaeg and nr == tillaeg_fra_aar:
             r, ydelse = (rente + rentetillaeg) / t, None  # ny annuitet fra næste termin med afdrag
+        if nr == omlaeg_nr and gaeld > 0:
+            n_i_alt, fri, ydelse = termin + omlaeg_loebetid * t, termin + omlaeg_fri * t, None
         aarets = [0.0, 0.0, 0.0]
         for _ in range(t):
             if gaeld <= 0 or termin >= n_i_alt:
