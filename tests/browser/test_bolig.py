@@ -581,8 +581,9 @@ def test_andelsbolig(side):
 
 
 def test_laanestrategier(side):
-    """014i T807: "Sammenlign lånestrategier" i "Dine boliger" viser fire kort med tal, robusthed og "Anvend".
-    Pyodide = CPython, under 10 s (SC-005), axe og 360 px. "Anvend" lægger strategien ind og finder planen igen."""
+    """014i T807: "Sammenlign lånestrategier" i "Dine boliger" viser et kort pr. strategi med tal, robusthed og "Anvend".
+    Pyodide = CPython, under 10 s (SC-005), axe og 360 px. "Anvend" lægger strategien ind og finder planen igen.
+    Revision 2026-12-08 (T811): otte kort med tilbuddet på et prioritetslån, og lånbarheden ved hvert nyt lån."""
     til_opsparingstrinnet(side)
     side.fill("#bank", "300.000")
     side.click("#naeste")
@@ -594,18 +595,23 @@ def test_laanestrategier(side):
     side.fill(f"#{bid}-{lid}-bidrag_pct", "0,7")
     side.fill(f"#{bid}-{lid}-restloebetid_aar", "25")
     assert side.locator(f"#{bid}-{lid}-omlaegning_aar").count() == 1        # omlægningen i lånets felter
+    side.fill(f"#{bid}-prioritet_rente_pct", "4,5")                         # 014i FR-013: et tilbud
+    side.fill(f"#{bid}-prioritet_loebetid_aar", "20")
+    side.fill(f"#{bid}-prioritet_gebyr", "15.000")
     til_resultat_fra_bolig(side)
     side.wait_for_function("() => document.body.dataset.plan === 'klar'", timeout=120_000)
     side.click("#bolig-panel-knap")
     assert side.locator("#laanestrategier").is_visible()
     start = time.monotonic()
     side.click("#laanestrategier-knap")
-    side.wait_for_function("(n) => document.querySelectorAll('.strategi-kort').length === n", arg=4, timeout=30_000)
+    side.wait_for_function("(n) => document.querySelectorAll('.strategi-kort').length === n", arg=8, timeout=30_000)
     assert time.monotonic() - start < 10
     g = json.dumps(side.evaluate("tilstand.aktuelleSvar"))
     assert side.evaluate("tilstand.boligstrategier.data") == app.boligstrategier(g, IDAG)["data"]
     tekst = side.inner_text("#laanestrategier")
-    for t in ("Behold lånene", "Afdragsfri fra pension", "Nedsparing i friværdien", "Indfri med frie midler", "★", "Robust"):
+    for t in ("Behold lånene", "Afdragsfri fra pension", "Nedsparing i friværdien", "Indfri med frie midler",
+              "Afdragsfri før du stopper", "Pensionistlån til grundskylden", "Betal boligskatten",
+              "Prioritetslån i stedet for realkredit", "★", "Robust", "Kan du få lånet?", "gange din indkomst"):
         assert t in tekst
     assert axe_fejl(side) == []
     side.set_viewport_size({"width": 360, "height": 800})

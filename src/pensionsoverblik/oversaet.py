@@ -11,6 +11,7 @@ from typing import Any
 from pensionskerne import (
     Aktiv, Antagelser, Bolig, Delordning, Laan, Forbrugsprofil, Loen, Ordning, Partner, PartnerIndkomst, Pensionsprofil, UgyldigtInput,
 )
+from pensionskerne.model import Prioritetstilbud
 
 # Partnerens indkomst indtastes som ét årsbeløb og bruges for alle kalenderår.
 PARTNER_AAR = range(2000, 2101)
@@ -202,11 +203,12 @@ def _boliger(liste: list, hvem: str) -> tuple[Bolig, ...]:
             erhvervet_senest_1998=bool(b.get("erhvervet_senest_1998", False)), ejerandel=andel,
             skatterabat=valgfri("skatterabat"), indefrysning_aar=valgfri("indefrysning_aar"),
             indefrosset_gaeld=valgfri("indefrosset_gaeld"), vaerdi=valgfri("vaerdi"),
-            laan=_laan(b.get("laan") or [], felt),
             # 014k: boligskattegælden i tre dele, pensionistlån og fravalg af indefrysning
             indefrosset_gaeld_gammel=valgfri("indefrosset_gaeld_gammel"),
             pensionistlaan_gaeld=valgfri("pensionistlaan_gaeld"), pensionistlaan=bool(b.get("pensionistlaan", False)),
             indefrysning_stop_aar=_heltal(b.get("indefrysning_stop_aar"), f"{felt}.indefrysning_stop_aar"),
+            laan=_laan(b.get("laan") or [], felt),
+            prioritetstilbud=_prioritetstilbud(b.get("prioritetstilbud"), felt),  # 014i FR-013
             # 014g: land og valuta; Sverige er altid i SEK, Danmark i kroner, andet land i den valgte valuta
             valuta=_valuta(b), taxeringsvaerdi=valgfri("taxeringsvaerdi"), lokal_skat_aar=valgfri("lokal_skat_aar"),
             dbo_fritaget=bool(b.get("dbo_fritaget", False)),
@@ -228,6 +230,18 @@ def _valuta(b: dict) -> str:
     if land == "SE":
         return "SEK"
     return str(b.get("valuta") or "DKK")
+
+
+def _prioritetstilbud(t: dict | None, bolig_felt: str) -> Prioritetstilbud | None:
+    """Et tilbud på et prioritetslån (014i FR-013). Uden rente er der intet tilbud. Renten står i % i guiden."""
+    felt = f"{bolig_felt}.prioritetstilbud"
+    if not t or _tal(t.get("rente_pct"), f"{felt}.rente", None) is None:
+        return None
+    return Prioritetstilbud(
+        rente=_tal(t["rente_pct"], f"{felt}.rente") / 100,
+        loebetid_aar=_heltal(_kraev(t, "loebetid_aar", f"{felt}.loebetid_aar"), f"{felt}.loebetid_aar"),
+        afdragsfri_aar=_heltal(t.get("afdragsfri_aar"), f"{felt}.afdragsfri_aar") or 0,
+        gebyr=_tal(t.get("gebyr"), f"{felt}.gebyr"), variabel=bool(t.get("variabel", True)))
 
 
 def _laan(liste: list, bolig_felt: str) -> tuple[Laan, ...]:

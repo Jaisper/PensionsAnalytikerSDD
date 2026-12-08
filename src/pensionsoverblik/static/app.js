@@ -28,7 +28,7 @@ const BOLIGLANDE = { DK: "Danmark", SE: "Sverige", andet: "Andet land" };  // 01
 const UDLANDSVALUTAER = { EUR: "Euro (EUR)", NOK: "Norske kroner (NOK)", GBP: "Britiske pund (GBP)", USD: "Amerikanske dollar (USD)",
   CHF: "Schweiziske franc (CHF)", SEK: "Svenske kroner (SEK)" };
 /* Feature 014b: lån i boligen. Realkreditlån betales i fire terminer, banklån i tolv (kernens laan.py). */
-const LAANETYPER = { fast: "Realkreditlån, fast rente", variabel: "Realkreditlån, variabel rente", bank: "Banklån",
+const LAANETYPER = { fast: "Realkreditlån, fast rente", variabel: "Realkreditlån, variabel rente", bank: "Banklån eller prioritetslån",
   tillaeg: "Tillægslån (nyt lån i friværdien)", nedsparing: "Nedsparingslån" };  // 014d
 
 const OPRETTET = {
@@ -396,6 +396,7 @@ function tilfoejBolig(type, land = "DK") {
     kommune: "", erhvervet_senest_1998: false, ejerandel_pct: fuldPartner() ? 50 : 100, ejerandel_partner_pct: fuldPartner() ? 50 : 0,
     vaerdi: "", skatterabat: "", indefrysning_aar: "", indefrosset_gaeld: "", laan: [],
     indefrosset_gaeld_gammel: "", pensionistlaan_gaeld: "", pensionistlaan: false, indefrysning_stop_aar: "",  // 014k
+    prioritet_rente_pct: "", prioritet_loebetid_aar: "", prioritet_afdragsfri_aar: "", prioritet_gebyr: "",  // 014i
     land, valuta: { DK: "DKK", SE: "SEK" }[land] ?? "EUR", taxeringsvaerdi: "", lokal_skat_aar: "", dbo_fritaget: false,  // 014g
     husleje_maaned: "", areal_m2: "", boligafgift_maaned: "" });  // 014f, 014h
   tegnBoliger();
@@ -453,6 +454,7 @@ function tegnBoliger() {
       boligFelt(b, "indefrysning_aar", "Indefrosset i år (kr., valgfrit)",
         "Den del af årets boligskat, staten låner dig. Den står på din forskudsopgørelse. Skriv 0, hvis du ikke har indefrysning.", tal("indefrysning_aar")),
       ...boligskatteGaeld(b, tal),
+      ...(b.anvendelse === "helaar" ? prioritetFelter(b, tal) : []),
     ];
     const fjern = el("button", { type: "button", class: "knap knap--tekst", "aria-label": `Fjern ${boligtitel(b).toLowerCase()} ${i + 1}`, tekst: "Fjern" });
     fjern.addEventListener("click", () => { tilstand.boliger = tilstand.boliger.filter((x) => x !== b); tegnBoliger(); $("#ny-bolig-type").focus(); });
@@ -477,6 +479,23 @@ function boligskatteGaeld(b, tal) {
       "Staten låner dig hele grundskylden, så længe der er friværdi i boligen. Lånet betales, når boligen sælges. Kun én bolig.", pl),
     boligFelt(b, "indefrysning_stop_aar", "Stop indefrysning fra år (valgfrit)",
       "Fra dette år betaler du stigningen i boligskatten i stedet for at låne den.", tal("indefrysning_stop_aar")),
+  ];
+}
+
+/* 014i FR-013: et tilbud på et prioritetslån, som strategien "prioritet" sammenligner med. Uden rente intet tilbud.
+   Ingen institutnavne: vilkårene er borgerens egne. */
+function prioritetFelter(b, tal) {
+  const felt = (navn, kerne, label, hjaelp) => {
+    const f = boligFelt(b, navn, label, hjaelp, tal(navn));
+    f.dataset.felt += ` boliger[${b.id}].prioritetstilbud.${kerne}`;
+    return f;
+  };
+  return [
+    felt("prioritet_rente_pct", "rente", "Tilbud på prioritetslån: rente (%, valgfrit)",
+      "Har du et tilbud fra din bank på et lån med pant i boligen i stedet for realkredit, kan vi sammenligne det. Renten er typisk variabel."),
+    felt("prioritet_loebetid_aar", "loebetid_aar", "Tilbuddets løbetid (år)", null),
+    felt("prioritet_afdragsfri_aar", "afdragsfri_aar", "Heraf afdragsfri (år, valgfrit)", null),
+    felt("prioritet_gebyr", "gebyr", "Gebyrer i alt (kr., valgfrit)", "Etablering, tinglysning og indfrielse af de gamle lån. De lægges til lånet."),
   ];
 }
 
@@ -684,6 +703,9 @@ function boligSvar(b) {
     indefrosset_gaeld: valgfri("indefrosset_gaeld"), laan: (b.laan ?? []).map((l) => laanSvar(l, b)),
     indefrosset_gaeld_gammel: valgfri("indefrosset_gaeld_gammel"), pensionistlaan_gaeld: valgfri("pensionistlaan_gaeld"),  // 014k
     pensionistlaan: !!b.pensionistlaan, indefrysning_stop_aar: valgfri("indefrysning_stop_aar"),
+    prioritetstilbud: valgfri("prioritet_rente_pct") == null ? null : { rente_pct: valgfri("prioritet_rente_pct"),  // 014i
+      loebetid_aar: valgfri("prioritet_loebetid_aar"), afdragsfri_aar: valgfri("prioritet_afdragsfri_aar") ?? 0,
+      gebyr: valgfri("prioritet_gebyr") ?? 0 },
     // 014g: land og valuta; Danmark sender kun landet
     // 014c: salg og køb
     salgsaar: valgfri("salgsaar"), salgspris: valgfri("salgspris"), salgsomkostninger: valgfri("salgsomkostninger"),
@@ -1731,6 +1753,16 @@ async function regnLaanestrategier() {
 
 function strategiTekst(s) {
   const a = s.aendring;
+  if (a.bolig?.pensionistlaan) return "Lån til grundskylden med pensionistlån fra folkepensionsalderen. Lånet og renten betales, når boligen sælges.";
+  const boligskat = "indefrysning_stop_aar" in (a.bolig ?? {}) || ["indefrosset_gaeld", "indefrosset_gaeld_gammel", "pensionistlaan_gaeld"].some((k) => k in (a.bolig ?? {}));
+  if (boligskat) {
+    const brugt = tilstand.aktuelleSvar.person.opsparing.reduce((sum, x) => sum + (x.id in a.opsparing ? x.saldo - a.opsparing[x.id] : 0), 0);
+    return [a.bolig.indefrysning_stop_aar ? `Stop indefrysningen fra ${a.bolig.indefrysning_stop_aar} og betal hele boligskatten.` : "",
+      brugt > 0 ? `Betal ${kr(brugt)} kr. af på boligskattegælden nu med din bankopsparing.` : ""].filter(Boolean).join(" ");
+  }
+  const [prioritet] = a.nye_laan.filter((n) => n.type === "bank" && n.optaget_aar == null);
+  if (prioritet) return `Læg lånene om til et prioritetslån på ${kr(prioritet.restgaeld)} kr. med ${String(prioritet.rente_pct).replace(".", ",")} % i rente `
+    + `og ${prioritet.restloebetid_aar} års løbetid${prioritet.afdragsfri_til_aar ? `, afdragsfri til og med ${prioritet.afdragsfri_til_aar}` : ""}.`;
   const [omlagt] = Object.values(a.laan).filter((x) => x.omlaegning_aar);
   if (omlagt) return `Læg lånet om i ${omlagt.omlaegning_aar} til et nyt lån på ${omlagt.omlaegning_loebetid_aar} år, `
     + `heraf ${omlagt.omlaegning_afdragsfri_aar} år uden afdrag.`;
@@ -1769,7 +1801,9 @@ function tegnLaanestrategier() {
       ...(s.id === "behold" ? [] : [["Forskel til at beholde lånene", `${fortegn(s.forskel)} om måneden`]]),
       ["Største ydelse pr. måned som pensionist", md(s.stoerste_ydelse_maaned)],
       ...(s.frivaerdi_85 != null ? [["Friværdi som 85-årig", md(s.frivaerdi_85)], ["Restgæld som 85-årig", md(s.restgaeld_85)]] : []),
-      ["Robust", s.robust ? "✓ Ja" : `⚠ Nej, gælden kan komme over grænsen i ${s.ikke_robust_aar}, hvis boligpriserne udvikler sig dårligt`],
+      ...(s.laanbarhed ? [["Kan du få lånet?", laanbarhedTekst(s.laanbarhed)]] : []),
+      ["Robust", s.robust ? "✓ Ja" : s.ikke_robust_aar ? `⚠ Nej, gælden kan komme over grænsen i ${s.ikke_robust_aar}, hvis boligpriserne udvikler sig dårligt`
+        : "⚠ Nej, lånet kan være svært at få"],
     ];
     const knap = s.id === "behold" ? null : el("button", { type: "button", class: `knap ${bedst ? "knap--primaer" : "knap--sekundaer"}`,
       tekst: "Anvend", "aria-label": `Anvend ${s.navn.toLowerCase()}` });
@@ -1788,6 +1822,19 @@ function tegnLaanestrategier() {
         n === "niveau3" ? `Afprøvet: ${kr(d.data.evalueret)} kombinationer. Samme input giver samme svar.` : null)))] : []));
 }
 
+/* 014i FR-012: lånbarhedsindikatoren i ord. Vejledende: instituttet vurderer hver sag for sig. */
+const LAANBARHED = { laanbar: "✓ Sandsynligvis", usikker: "? Usikkert", svaer: "⚠ Kan være svært",
+  sikkerhed: "✓ Sandsynligvis: et nedsparingslån vurderes på friværdien", uden_kreditvurdering: "✓ Ja, uden kreditvurdering, så længe der er friværdi" };
+function laanbarhedTekst(l) {
+  if (l.gaeldsfaktor === undefined) return LAANBARHED[l.status];
+  const gf = l.gaeldsfaktor == null ? "uden indkomst" : `gæld ${String(l.gaeldsfaktor).replace(".", ",")} gange din indkomst før skat`;
+  const typisk = `typisk højst ${String(l.graense).replace(".", ",")}${l.pensionist ? " for pensionister" : ""}`;
+  const raad = l.raadighed_maaned < 0 ? `ved en rente på ${String(l.stressrente_pct).replace(".", ",")} % mangler du ${kr(-l.raadighed_maaned)} kr. om måneden til boligen`
+    : `ved en rente på ${String(l.stressrente_pct).replace(".", ",")} % har du ${kr(l.raadighed_maaned)} kr. om måneden tilbage efter boligen`;
+  const alt = l.status === "svaer" ? " Pensionistlån og indefrysning kræver ingen kreditvurdering." : "";
+  return `${LAANBARHED[l.status]} i ${l.aar}: ${gf} (${typisk}), og ${raad}.${alt}`;
+}
+
 /* "Anvend": strategiens ændring i guidens felter og i svarene. Bagefter finder vi den bedste plan igen (trin 2). */
 function anvendStrategi(s, boligId) {
   const g = tilstand.boliger.find((b) => b.id === boligId);
@@ -1797,10 +1844,13 @@ function anvendStrategi(s, boligId) {
   g.laan = (g.laan ?? []).filter((l) => !a.fjern_laan.includes(l.id));
   for (const l of g.laan) for (const [k, v] of Object.entries(a.laan[l.id] ?? {})) l[k] = tekst(v);
   for (const n of a.nye_laan) {
-    g.laan.push({ id: n.id, type: n.type, restgaeld: "", rente_pct: tekst(n.rente_pct), bidrag_pct: tekst(n.bidrag_pct),
-      restloebetid_aar: "", afdragsfri_til_aar: "", optaget_aar: tekst(n.optaget_aar), udbetaling_aar: tekst(n.udbetaling_aar),
+    const prioritet = n.optaget_aar == null;  // 014i: prioritetslånet er et banklån fra i dag
+    g.laan.push({ id: n.id, type: n.type, restgaeld: prioritet ? String(Math.round(n.restgaeld)) : "", rente_pct: tekst(n.rente_pct),
+      bidrag_pct: tekst(n.bidrag_pct), restloebetid_aar: prioritet ? tekst(n.restloebetid_aar) : "",
+      afdragsfri_til_aar: prioritet ? tekst(n.afdragsfri_til_aar) : "", optaget_aar: tekst(n.optaget_aar), udbetaling_aar: tekst(n.udbetaling_aar),
       udbetaling_antal_aar: tekst(n.udbetaling_antal_aar), provenu_i_plan: n.provenu_i_plan });
   }
+  for (const [k, v] of Object.entries(a.bolig ?? {})) g[k] = typeof v === "boolean" ? v : v == null ? "" : String(Math.round(v));  // 014i
   for (const [id, saldo] of Object.entries(a.opsparing)) {
     const f = $(`#${id}`);
     if (f) f.value = String(Math.round(saldo));

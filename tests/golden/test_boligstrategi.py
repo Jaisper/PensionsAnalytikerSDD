@@ -74,8 +74,12 @@ def test_indfri_vinder_og_giver_aeldrecheck():
 
 
 def test_behold_vinder_ved_hoej_belaaning():
+    # Revision 2026-12-08 (spec-014i FR-014): pensionistlånet er kommet til som strategi. Det sænker boligudgiften fra
+    # folkepensionsalderen uden kreditvurdering og slår derfor "behold" her. Af lånestrategierne vinder "behold" stadig.
     r = regn(BEHOLD)
-    assert r.bedste == "behold"
+    assert r.bedste == "pensionistlaan"
+    laan = [x for x in r.strategier if x.id in ("afdragsfri_pension", "nedsparing", "indfri", "foer_stop") and x.mulig]
+    assert all(x.forskel <= 0 for x in laan)
     assert strategi(r, "afdragsfri_pension").forskel < 0
     assert not strategi(r, "indfri").mulig
     assert strategi(r, "nedsparing").forskel <= 0
