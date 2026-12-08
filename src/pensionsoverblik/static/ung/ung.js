@@ -77,9 +77,12 @@ const HORISONTER = {
 const heltal = (s) => s.replace(/[\s.]/g, "");  // 1.000 og 1 000 er tusind
 const decimaltal = (s) => s.trim().replace(/\s/g, "").replace(",", ".");
 
+/* Fødselsmåned som to rullelister (måned og år). type="month" virker dårligt i flere browsere. */
+const foedt = () => ($("#foedt-maaned").value && $("#foedt-aar").value ? `${$("#foedt-aar").value}-${$("#foedt-maaned").value}` : "");
+
 function svar() {
   return {
-    foedt: $("#foedt").value,
+    foedt: foedt(),
     maaned_beloeb: heltal($("#beloeb").value) || "0",
     horisont: HORISONTER[$("#horisont").value](),
     scenarie: $("#scenarie").value,
@@ -111,7 +114,7 @@ let graf = null;
 
 async function regn() {
   $("#horisont-alder-felt").hidden = $("#horisont").value !== "alder";
-  if (!$("#foedt").value) return;
+  if (!foedt()) return;
   const nr = ++taeller;
   document.body.dataset.ung = "regner";
   let r;
@@ -244,10 +247,12 @@ async function tegnForklaringer() {
 let ventetid = null;
 const senere = () => { clearTimeout(ventetid); ventetid = setTimeout(regn, 150); };
 ["#beloeb", "#horisont-alder", "#bankrente"].forEach((s) => $(s).addEventListener("input", senere));
-["#foedt", "#horisont", "#scenarie"].forEach((s) => $(s).addEventListener("change", regn));
+["#foedt-maaned", "#foedt-aar", "#horisont", "#scenarie"].forEach((s) => $(s).addEventListener("change", regn));
 $$("input[name=niveau]").forEach((i) => i.addEventListener("change", () => senest && !senest.henvis && tegn()));
 $("#ung-form").addEventListener("submit", (e) => { e.preventDefault(); regn(); });
-$("#foedt").max = idag().slice(0, 7);
+// Årene fra i år og 70 år tilbage, nyeste først. Ældre end 35 år får en henvisning til hovedappen.
+const iAar = Number(idag().slice(0, 4));
+$("#foedt-aar").append(...Array.from({ length: 71 }, (_, i) => el("option", { value: String(iAar - i), tekst: String(iAar - i) })));
 visMotor({ andel: 0 });
 tegnForklaringer();
 regn();
