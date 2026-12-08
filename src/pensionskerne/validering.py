@@ -206,6 +206,8 @@ def valider(profil: Pensionsprofil, antagelser: Antagelser, satsaar: int, beregn
                                     f"Afdragsfriheden skal slutte mellem {beregningsdato.year} og {sidste}")
             if laan.omlaegning_aar is not None:  # 014i
                 _omlaegning(laan, lf, beregningsdato.year, sidste, o)
+        if bolig.prioritetstilbud is not None:  # 014i FR-013
+            _prioritetstilbud(bolig.prioritetstilbud, f"{felt}.prioritetstilbud")
 
     if not 0 <= antagelser.folkepension_opsaettelse_aar <= o.v("opsat.maks_aar"):
         raise UgyldigtInput(
@@ -276,6 +278,17 @@ def _frivaerdilaan(bolig, laan, lf: str, i_aar: int) -> None:
     if laan.optaget_aar is not None:
         if not max(i_aar, bolig.koebsaar or i_aar) <= laan.optaget_aar <= (bolig.salgsaar or laan.optaget_aar):
             raise UgyldigtInput(f"{lf}.optaget_aar", "Lånet skal optages i år eller senere, mens du ejer boligen")
+
+
+def _prioritetstilbud(t, felt: str) -> None:
+    """Et tilbud på et prioritetslån (014i FR-013): rente, løbetid, afdragsfrihed inden for løbetiden og gebyrer."""
+    if not 0 <= t.rente <= LAAN_SATS_MAKS:
+        raise UgyldigtInput(f"{felt}.rente", "Skriv en sats mellem 0 og 20 %")
+    if not 1 <= t.loebetid_aar <= LAAN_AAR_MAKS:
+        raise UgyldigtInput(f"{felt}.loebetid_aar", f"Skriv en løbetid mellem 1 og {LAAN_AAR_MAKS} år")
+    if not 0 <= t.afdragsfri_aar <= t.loebetid_aar:
+        raise UgyldigtInput(f"{felt}.afdragsfri_aar", "Afdragsfriheden kan højst være lånets løbetid")
+    _ikke_negativ(f"{felt}.gebyr", t.gebyr)
 
 
 def _omlaegning(laan, lf: str, i_aar: int, sidste: int, o: Regelopslag) -> None:

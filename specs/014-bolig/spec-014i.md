@@ -4,15 +4,17 @@
 
 **Created**: 2026-12-05
 
-**Status**: Draft
+**Status**: Første version bygget (#70). Revideret 2026-12-08 (lånbarhed, prioritetslån, pensionistlån, indefrysning, optag før du stopper) og bygget samme dag (research-014i R805–R808)
 
 **Input**: "Forlænge eller omlægge evt. afdragsfrie lån, nedsparing osv. – altså en mere dedikeret
-boliglån-optimeringsdel."
+boliglån-optimeringsdel." Revideret 2026-12-08: "Realkreditlån eller prioritetslån" (debatindlæg om
+kreditværdighedsvurdering i stedet for murstensprincippet) og "Indefrysning bruges også af mange".
 
 **Grundlag**:
 - 014b (lån som cashflow år for år, negativ kapitalindkomst), 014d (belåning af friværdien),
   014e (boligprisforløb lav/forventet/høj), 014g (flere boliger)
 - 007/032 "Find bedste plan" (søger over start og varighed pr. ordning), 042 (opdelt ratepension)
+- 014k (indefrysningsgæld i tre dele, pensionistlån), 014c (salg)
 - 013 (trækstrategi som udskiftelig strategi), 010 (buffer uden lån), 015 (arvemål), 021 (næste
   krone: afdrag som alternativ)
 
@@ -37,7 +39,10 @@ fra.
 | **Under 60 %** | Ekstraordinært afdrag (fra kapitalpension, aldersopsparing eller frie midler) til belåningsgrad under 60 % før pensionsstart | Lavere bidrag; adgang til 30 års afdragsfrihed og nedsparingslån |
 | **Nedsparingslån / tillægslån** | Lån i friværdien som engangsbeløb eller årlige udbetalinger fra en valgt alder | Ikke indkomst: ingen modregning i pensionstillæg; fradrag for renter. Koster friværdi og arv |
 | **Indfri med opsparing** | Brug likvid opsparing til at nedbringe gæld | Lavere likvid formue kan give ældrecheck; lavere ydelse |
-| **Låntype** | Fast rente, F-kort, F3, F5 ved næste omlægning | Pris mod rente- og refinansieringsrisiko |
+| **Låntype** | Realkredit (fast rente, F-kort, F3, F5) eller **prioritetslån** (bankens individuelle rente, typisk variabel, ingen bidrag eller kurs) | Pris mod rente- og refinansieringsrisiko og fleksibilitet |
+| **Pensionistlån** | Lån til hele grundskylden fra folkepensionsalderen (014k) | Kræver friværdi, ingen kreditvurdering; lav rente uden fradrag |
+| **Indefrysning til/fra eller indfri** | Fravælg indefrysning et år, eller indfri boligskattegælden med opsparing | 2,16 % uden fradrag mod afkastet af pengene |
+| **Optag før du stopper** | Etablér nedsparingslån, tillægslån eller afdragsfrihed, mens der er lønindkomst | Gældsfaktor og rådighedsbeløb ser bedre ud med løn; samme lån kan blive afvist efter pension |
 | **Indefrysning** | Til eller fra pr. år (014a) | Likviditet nu mod rentebærende gæld og lavere provenu |
 
 ## Boligstrategier (første version)
@@ -50,9 +55,33 @@ fra.
 | `nedsparing` | Nedsparing i friværdien | Nedsparingslån med årlige udbetalinger fra en alder; beløb og alder søges i trin |
 | `indfri` | Indfri med opsparing | Restgæld (helt eller delvis) betales med kapitalpension eller frie midler |
 | `kombi` | Under 60 % + nedsparing | `under_60` efterfulgt af `nedsparing` |
+| `pensionistlaan` | Pensionistlån til grundskylden | Pensionistlån fra folkepensionsalderen; resten som `behold` |
+| `betal_boligskat` | Betal i stedet for at indefryse | Fravælg indefrysning fra et år og/eller indfri boligskattegælden med opsparing |
+| `foer_stop` | Afdragsfri før du stopper | Afdragsfri omlægning i året før stopalderen i stedet for efter (nedsparingslån vurderes på sikkerheden, R807) |
+| `prioritet` | Prioritetslån i stedet for realkredit | Omlægning til prioritetslån med borgerens tilbud (rente, gebyrer); vises kun, når et tilbud er tastet |
 
 Strategierne er data i registret (navn, greb, parametre og søgetrin), ikke kode, så nye kan
 tilføjes uden at ændre kernen (FR-002).
+
+## Lånbarhed: kan du få lånet?
+
+Strategierne må ikke kun respektere belåningsgrænser. Siden kravet om kreditværdighedsvurdering
+(god skik for boligkredit §§ 19–22) afgør låntagerens indkomst, om et lån kan bevilges, uanset
+friværdien. Det rammer især ældre: gældsfaktoren stiger, når lønnen falder bort.
+
+**Lånbarhedsindikator** pr. år og pr. strategi (vejledende, ikke en afgørelse):
+- **Gældsfaktor** = husstandens samlede gæld (boliglån, prioritetslån, ikke boligskattegæld) /
+  husstandens bruttoindkomst. Sammenlignes med typiske grænser fra registret: 3,5 generelt og
+  2 for pensionister (Finanstilsynets klassifikation 2a; praksis, ikke lov). En anseelig formue kan
+  opveje grænsen, så over grænsen er status "usikker" (R805).
+- **Rådighedsbeløb med rentestress**: indkomst efter skat minus boligudgifter, hvor variabelt
+  forrentede og afdragsfrie lån regnes med en fast rente 1 procentpoint over den aktuelle, dog
+  mindst 4 % (registret).
+- **Status**: "sandsynligvis lånbar", "usikker" eller "kan være svær at få" (negativt rådighedsbeløb med
+  rentestress), med årsag og år. Nedsparingslån vurderes på sikkerheden; pensionistlån uden kreditvurdering.
+
+Lån uden kreditvurdering (pensionistlån, indefrysning, boligydelse som lån) vises som alternativer,
+når en strategi ikke er lånbar.
 
 ## Lovgrundlag og kilder (Princip III)
 
@@ -65,6 +94,11 @@ tilføjes uden at ændre kernen (FR-002).
 | Renter og bidrag fradrages i kapitalindkomsten | PSL § 4 | sekundær (bidrag: uverificeret) |
 | Lån er ikke indkomst i pensionstillæggets indtægtsgrundlag | LSP § 29 | uverificeret |
 | Lånte og brugte midler er ikke likvid formue; ubrugte lånte midler på konto er | LSP § 72 d | uverificeret |
+| Kreditværdighedsvurdering: boligkredit må kun ydes, hvis vurderingen sandsynliggør, at låntager kan overholde aftalen; rådighedsbeløb og gældsfaktor indgår | Bekendtgørelse om god skik for boligkredit §§ 19–22; kreditaftaleloven § 7 c; Finanstilsynets vejledninger | sekundær – gældende BEK-nr. slås op |
+| Gældsfaktor ca. 2 som praksis for pensionister uden betydelig formue (tabsrisiko og indberetning), ikke en lovgrænse | Finanstilsynet, notat om boliglån til ældre; Bolius | sekundær – praksis, vises som "typisk" |
+| Rentestress: fast rente 1 procentpoint over aktuel, mindst 4 % | Vækstvejledningen; Nationalbanken (2024) | sekundær |
+| Prioritetslån: bankens lån med pant i ejerbolig, individuelt forhandlede vilkår; godt 6 % af nyudlånet i 2020–2021, 18 % i efteråret 2025 (knap 8 % af det samlede udlån) | Finanstilsynet, "Markant vækst i prioritetslån" (feb. 2026); KFST, Realkredit- og prioritetslån (aug. 2026) | sekundær |
+| Pensionistlån og indefrysning | Se 014 (014k) | se 014 |
 | Kursgevinst ved indfrielse af kontantlån er som udgangspunkt skattepligtig, undtagen ved køb/salg af ejendom | Kursgevinstloven; ligningsloven § 6 | sekundær – kun forbehold i denne feature |
 | Tinglysningsafgift ved nyt pant; afgiftsfri overførsel af pantsum ved omlægning | Tinglysningsafgiftsloven | uverificeret |
 
@@ -128,6 +162,38 @@ pensionsudbetalinger, fordi lånet ikke modregnes i pensionstillægget.
 
 ---
 
+### User Story 5 - Kan du få lånet? (Priority: P1, revision 2026-12-08)
+
+Hver strategi viser lånbarhedsindikatoren (se Lånbarhed) i sammenligningstabellen og i strategiens
+forklaring. Strategien `foer_stop` foreslås automatisk, når samme lån er "kan være svær at få" efter
+stopalderen, men "sandsynligvis lånbar" før.
+
+**Acceptance Scenarios**:
+
+1. **Given** afdragsfrihed for en enlig pensionist, hvor rådighedsbeløbet med rentestress er negativt,
+   **Then** markeres strategien "kan være svær at få" med år og årsag, og pensionistlån og indefrysning vises
+   som alternativer. (Rettet 2026-12-08: nedsparingslån er undtaget fra gældsfaktoren og vurderes på
+   sikkerheden, Finanstilsynets notat 2022, R807.)
+2. **Given** samme omlægning året før stop, **Then** viser `foer_stop` en lavere gældsfaktor og
+   status "sandsynligvis lånbar".
+3. **Then** står det, at indikatoren er vejledende, og at instituttet vurderer individuelt.
+
+---
+
+### User Story 6 - Pensionistlån og indefrysning som greb (Priority: P1, revision 2026-12-08)
+
+`pensionistlaan` og `betal_boligskat` sammenlignes med de øvrige strategier på fast beløb, friværdi
+ved 85 år og arv.
+
+**Acceptance Scenarios**:
+
+1. **Given** en folkepensionist med friværdi, **Then** viser `pensionistlaan` lavere boligudgift og
+   højere fast beløb, og hvor meget friværdien og arven falder.
+2. **Given** opsparing med lavt forventet afkast, **Then** kan `betal_boligskat` vinde, fordi renten
+   på 2,16 % ikke kan fradrages.
+
+---
+
 ### User Story 3 - Lånebegivenheder på tidslinjen (Priority: P2)
 
 Boligens række på tidslinjen (014, FR-015) viser lånebegivenheder som markører: omlægning,
@@ -138,9 +204,10 @@ finger eller tastatur, og der regnes forfra.
 
 ### User Story 4 - Robusthed og risiko (Priority: P1)
 
-Hver strategi kontrolleres mod 014e's **lave** boligprisforløb og en rentestigning. En strategi er
-**robust**, hvis belåningsgraden holder sig under grænsen, og ydelsen kan betales af det faste
-beløb i begge stresstests.
+Hver strategi kontrolleres mod 014e's **lave** boligprisforløb, en rentestigning og lånbarhed. En
+strategi er **robust**, hvis belåningsgraden holder sig under grænsen, ydelsen kan betales af det
+faste beløb i begge stresstests, og lånbarhedsindikatoren ikke er "kan være svær at få" i det år,
+lånet etableres eller fornyes.
 
 **Acceptance Scenarios**:
 
@@ -155,7 +222,11 @@ beløb i begge stresstests.
 - **Kapitalpension bruges til afdrag**: afgiften (40 %) og portionsreglerne (009) gælder; det
   afvejes i optimeringen.
 - **Restgæld ved død** (022, 015): vises; arven reduceres.
-- **Kreditgodkendelse**: alle låneforslag markeres "kræver godkendelse hos dit realkreditinstitut".
+- **Kreditgodkendelse**: alle låneforslag markeres "kræver godkendelse hos dit realkreditinstitut
+  eller din bank"; lånbarhedsindikatoren (US5) er vejledende.
+- **Prioritetslån uden tilbud**: strategien `prioritet` vises ikke; en note forklarer, at vilkårene
+  forhandles individuelt, og at der ikke findes en fælles prisliste.
+- **Pensionistlån på flere boliger**: kun én ejendom (014k).
 - **Konvertering op og ned**: vises ikke som strategi. En note forklarer, at kursgevinster kræver
   aktuelle kurser og kan være skattepligtige.
 - **Instituttet tilbyder ikke låntypen**: borgeren kan fravælge strategier.
@@ -174,7 +245,15 @@ beløb i begge stresstests.
   Arvemål og friværdigrænser (015) MUST være begrænsninger.
 - **FR-005**: Grænser (belåningsgrænser, 60 %-krav, løbetider) MUST komme fra registret og
   valideres pr. lånebegivenhed. Ugyldige strategier vises som "ikke mulig" med årsag.
-- **FR-006**: Robusthed MUST testes mod 014e's lave forløb og rentestresstesten (FR-007).
+- **FR-006**: Robusthed MUST testes mod 014e's lave forløb, rentestresstesten (FR-007) og
+  lånbarhed (FR-012).
+- **FR-012**: Kernen MUST beregne gældsfaktor og rådighedsbeløb med rentestress pr. år og
+  strategi. Grænser og rentestress MUST ligge i registret med kilde og status "praksis" eller
+  "lov". Indikatoren MUST vises som vejledende.
+- **FR-013**: Prioritetslån MUST være en låntype med borgerens egne vilkår (rente, fast/variabel,
+  løbetid, afdragsfrihed, gebyrer), uden bidrag og kurs. Ingen institutnavne (Princip V).
+- **FR-014**: Strategierne `pensionistlaan` og `betal_boligskat` MUST bruge 014k's regler og
+  rente; renten på boligskattegæld indgår ikke i negativ kapitalindkomst.
 - **FR-007**: Variabelt forrentede lån MUST stresstestes med et rentetillæg fra registret ved
   hver rentetilpasning.
 - **FR-008**: Bidragssatser og tillæg MUST ligge i registret pr. institut og dato. Standard er et
@@ -191,7 +270,8 @@ beløb i begge stresstests.
 
 - **Lånebegivenhed**: år, type, parametre, kilde.
 - **Boligstrategi**: id, navn, greb, parametre, søgetrin.
-- **Strategiresultat**: fast beløb, største ydelse, friværdi ved 85 år, restgæld, robust, årsag.
+- **Strategiresultat**: fast beløb, største ydelse, friværdi ved 85 år, restgæld, robust, årsag,
+  lånbarhed (gældsfaktor, rådighedsbeløb, status) pr. år.
 
 ## Success Criteria *(mandatory)*
 
@@ -204,14 +284,17 @@ beløb i begge stresstests.
   forløb, og ingen anvendt strategi giver negativ buffer (010).
 - **SC-005**: Optimering med alle strategier under 10 s i browseren for to personer.
 - **SC-006**: Samme resultat i Pyodide og CPython.
+- **SC-007**: Golden cases for lånbarhed: en pensionist med gældsfaktor over og under 2, og samme lån
+  før og efter stop (`foer_stop`).
+- **SC-008**: Golden case, hvor `pensionistlaan` vinder, og én hvor `betal_boligskat` vinder.
 
 ## Uden for scope
 
 - Konvertering op og ned og kursgevinster eller -tab
-- Banklån og prioritetslån ud over tillægslån i friværdien
+- Banklån ud over prioritetslån og tillægslån i friværdien
 - Live-priser og -kurser fra institutterne
 - Lån i fritidsboliger og udenlandske boliger
-- Kreditvurdering (gældsfaktor, rådighedsbeløb) som instituttet laver den
+- Kreditvurdering, som instituttet laver den (indikatoren er vejledende, ikke en afgørelse)
 
 ## Gennemgang 2026-12-06 (mod det byggede i 014a/014b)
 

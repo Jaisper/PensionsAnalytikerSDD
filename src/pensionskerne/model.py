@@ -122,6 +122,17 @@ class Laan:
 
 
 @dataclass(frozen=True)
+class Prioritetstilbud:
+    """Borgerens eget tilbud på et prioritetslån (014i FR-013): bankens lån med pant i boligen, individuelle
+    vilkår, intet bidrag og ingen kurs. Regnes som et banklån med tolv terminer. Gebyrerne lægges til lånet."""
+    rente: float                    # pålydende rente pr. år (brøk)
+    loebetid_aar: int
+    afdragsfri_aar: int = 0
+    gebyr: float = 0.0              # etablering, tinglysning m.m. i kr.
+    variabel: bool = True           # renten kan ændres (typisk for prioritetslån)
+
+
+@dataclass(frozen=True)
 class Bolig:
     """En ejerbolig eller fritidsbolig (feature 014a). Beløbene er for hele boligen i dag; profilen ejer
     `ejerandel` af den. Vurderingerne følger inflationen frem i tiden (modelvalg, 014e erstatter det).
@@ -165,6 +176,8 @@ class Bolig:
     areal_m2: float | None = None
     # 014h: andelsbolig (type "andel"): `ejendomsvaerdi` er andelsværdien; boligafgiften pr. måned i dagens kroner.
     boligafgift_maaned: float | None = None
+    # 014i: et tilbud på et prioritetslån; bruges kun af boligstrategien "prioritet" (FR-013)
+    prioritetstilbud: Prioritetstilbud | None = None
 
 
 @dataclass(frozen=True)
@@ -348,6 +361,12 @@ class BoligAar:
     # 014g: den udenlandske ejendomsskat (betalt i udlandet) og den del, der er trukket fra den danske (ESL § 27)
     udenlandsk_skat: float = 0.0
     modregnet: float = 0.0
+    # 014k: boligskattegælden i tre dele ved årets udgang, årets pensionistlån, og om nye pensionistlån er stoppet
+    gaeld_gammel: float = 0.0
+    gaeld_indefrysning: float = 0.0
+    gaeld_pensionistlaan: float = 0.0
+    pensionistlaan: float = 0.0
+    pensionistlaan_stoppet: bool = False
     # 014c: provenuet ved salget (i salgsåret; indgår i opsparingen året efter), det, købet koster af opsparingen
     # (i købsåret), og huslejen efter et salg. Alle med ejerandelen.
     provenu: float = 0.0
@@ -361,12 +380,6 @@ class BoligAar:
     @property
     def ydelse(self) -> float:
         return self.rente + self.bidrag + self.afdrag - self.tilskrevet
-    # 014k: boligskattegælden i tre dele ved årets udgang, årets pensionistlån, og om nye pensionistlån er stoppet
-    gaeld_gammel: float = 0.0
-    gaeld_indefrysning: float = 0.0
-    gaeld_pensionistlaan: float = 0.0
-    pensionistlaan: float = 0.0
-    pensionistlaan_stoppet: bool = False
 
 
 @dataclass(frozen=True)
