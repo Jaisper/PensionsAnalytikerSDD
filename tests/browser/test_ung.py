@@ -21,8 +21,8 @@ def ung(ny_side):
     s.goto(s.base_url + "ung/")
     s.evaluate("motorKlar")
     s.fill("#beloeb", "500")
-    s.fill("#foedt", "2001-03")
-    s.dispatch_event("#foedt", "change")
+    s.select_option("#foedt-maaned", "03")
+    s.select_option("#foedt-aar", "2001")
     s.wait_for_function(KLAR, timeout=10000)
     return s
 
@@ -72,8 +72,8 @@ def test_fejl_ved_feltet_og_henvisning(ung):
     assert ung.get_attribute("#horisont-alder", "aria-invalid") == "true"
     ung.select_option("#horisont", "pension")
     ung.wait_for_function(KLAR)
-    ung.fill("#foedt", "1985-01")
-    ung.dispatch_event("#foedt", "change")
+    ung.select_option("#foedt-maaned", "01")
+    ung.select_option("#foedt-aar", "1985")
     ung.wait_for_function("() => !document.querySelector('#ung-henvis').hidden")
     assert ung.is_hidden("#ung-resultat")
 

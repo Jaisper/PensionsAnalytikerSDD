@@ -38,10 +38,19 @@
         <label for="beloeb">Hvis jeg sparer (kr. om måneden til pension)</label>
         <input id="beloeb" inputmode="numeric" class="beloeb" value="500" autocomplete="off">
       </div>
-      <div class="felt" data-felt="foedt">
-        <label for="foedt">og jeg er født (år og måned)</label>
-        <input id="foedt" type="month" min="1971-01" autocomplete="bday">
-      </div>
+      <fieldset class="felt" data-felt="foedt">
+        <legend>og jeg er født i</legend>
+        <div class="ung-foedt">
+          <select id="foedt-maaned" aria-label="Måned" autocomplete="bday-month">
+              <option value="">Måned</option>
+              <option value="01">januar</option><option value="02">februar</option><option value="03">marts</option>
+              <option value="04">april</option><option value="05">maj</option><option value="06">juni</option>
+              <option value="07">juli</option><option value="08">august</option><option value="09">september</option>
+              <option value="10">oktober</option><option value="11">november</option><option value="12">december</option>
+          </select>
+          <select id="foedt-aar" aria-label="År" autocomplete="bday-year"><option value="">År</option></select>
+        </div>
+      </fieldset>
     </form>
 
     <section id="ung-henvis" class="ung-henvis" hidden aria-live="polite">

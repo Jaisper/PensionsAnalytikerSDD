@@ -542,3 +542,9 @@ thead th { background: var(--graa-50); position: sticky; top: 0; }
 .ung-forklaring { margin-bottom: 8px; }
 .ung-forklaring summary { cursor: pointer; font-weight: 600; }
 .ung-forklaring details { margin-top: 6px; }
+
+/* Ung: fødselsmåned som to rullelister, samme skrift og højde som de andre felter */
+.ung-foedt { display: flex; gap: 8px; max-width: 360px; }
+.ung-foedt select { flex: 1 1 0; min-width: 0; }
+.ung-saetning legend { padding: 0; }  /* som de andre feltnavne, uden fieldsettets indrykning */
+.ung-saetning input, .ung-saetning select { box-sizing: border-box; height: 3em; }  /* samme højde i hele sætningen */
