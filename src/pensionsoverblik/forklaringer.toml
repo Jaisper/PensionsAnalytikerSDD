@@ -659,6 +659,17 @@ niveau2 = "Lånet dækker forskellen mellem årets skat og skatten i et fast år
 niveau3 = "Ejendomsskatteloven §§ 46–51: lån for forskelsbeløbet mellem årets skat og skatten i sammenligningsåret (ejendomsværdiskat 2024, jf. § 47, stk. 2, som ændret ved lov nr. 1214/2024; grundskyld 2017; senere overtagelse giver overtagelsesåret, §§ 48 og 50). Bagatelgrænsen i § 51, stk. 3, reguleres efter personskattelovens § 20. Renten er den statslige udlånsrente nedsat efter § 61, stk. 3, og tilskrives ved årets udgang. Lånet forfalder ved ejerskifte (§§ 59–60). Fremskrivningen af forskelsbeløbet er et forsigtigt skøn (modelvalg)."
 
 [[emne]]
+id = "boligskattegaeld"
+titel = "Boligskattegæld og pensionistlån"
+inventar = ["Boligskatter: ejendomsværdiskat, grundskyld, nedslag, skatterabat og indefrysning"]
+registerposter = ["ejendom.indefrysning.rente_gammel", "ejendom.pensionistlaan.*"]
+advarsler = ["BOLIG_GAMLE_LAAN_RENTE", "BOLIG_PENSIONISTLAAN_STOPPER"]
+niveau1 = "Du kan skylde staten eller kommunen penge for boligskat. Det er tre slags lån. Gamle lån fra før de nye regler er uden rente. Nye lån har en lav rente. Får du folkepension, kan du låne hele grundskylden. Alle lånene skal betales, når boligen sælges."
+niveau2 = "Gælden står på boligskattelaan.skat.dk i tre dele. De gamle lån til grundskyld fra før de nye boligskatteregler ligger i kommunen og er uden rente i dag. Det kan ændre sig. Indefrysningslån efter de nye regler har en rente, som lægges til gælden hvert år. Pensionistlånet dækker hele grundskylden fra det år, du eller din ægtefælle får folkepension. Der er rente af det lånte beløb, men ikke rente af renterne. Lånet kræver friværdi i den offentlige vurdering. Er den brugt, stopper nye lån. Renterne kan ikke trækkes fra i skatten. Al gælden trækkes fra friværdien og betales af salgsprisen. Du kan stoppe indefrysningen fra et år og betale stigningen selv."
+niveau3 = "Gamle lån: Vurderingsportalen (indefrysningslån): lån for grundskyldsstigninger frem til 2024 \"bliver indtil videre i kommunerne og er fortsat rentefri\"; registret har renten 0 (`ejendom.indefrysning.rente_gammel`). Indefrysningslån: ESL §§ 46–51 og § 61, stk. 3. Pensionistlån: ESL §§ 53–55 og 57–65 (lov nr. 678 af 3. juni 2023, ændret ved lov nr. 1214 af 2024): lån til grundskylden for folkepensionister, ægtefæller til folkepensionister og modtagere af efterløn (efterløn er ikke regnet med); et indefrysningslån for samme år trækkes fra grundskylden først; samme rente som indefrysningslån; ingen renters rente; sikkerhed i friværdien af den seneste offentlige ejendomsværdi; lånet stopper, når der ikke er friværdi. Vi regner friværdien som den offentlige ejendomsværdi minus restgælden ved årets udgang og boligskattegælden primo (forenkling). Lånene forfalder ved ejerskifte; en ægtefælle kan overtage et pensionistlån ved dødsfald (Vurderingsportalen, vilkår og betingelser)."
+
+
+[[emne]]
 id = "laan"
 titel = "Lån i boligen"
 inventar = ["Lån i boligen: ydelse, rente, bidrag, afdrag og fradrag"]

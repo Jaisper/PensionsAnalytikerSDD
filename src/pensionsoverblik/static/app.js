@@ -395,6 +395,7 @@ function tilfoejBolig(type, land = "DK") {
   tilstand.boliger.push({ id, type, anvendelse: helaar ? "helaar" : "fritid", navn: "", ejendomsvaerdi: "", grundvaerdi: "",
     kommune: "", erhvervet_senest_1998: false, ejerandel_pct: fuldPartner() ? 50 : 100, ejerandel_partner_pct: fuldPartner() ? 50 : 0,
     vaerdi: "", skatterabat: "", indefrysning_aar: "", indefrosset_gaeld: "", laan: [],
+    indefrosset_gaeld_gammel: "", pensionistlaan_gaeld: "", pensionistlaan: false, indefrysning_stop_aar: "",  // 014k
     land, valuta: { DK: "DKK", SE: "SEK" }[land] ?? "EUR", taxeringsvaerdi: "", lokal_skat_aar: "", dbo_fritaget: false,  // 014g
     husleje_maaned: "", areal_m2: "", boligafgift_maaned: "" });  // 014f, 014h
   tegnBoliger();
@@ -451,7 +452,7 @@ function tegnBoliger() {
         "Ejede du boligen før 2024, har du måske en rabat på boligskatten. Den står på din forskudsopgørelse. Skriv 0, hvis du ikke har en.", tal("skatterabat")),
       boligFelt(b, "indefrysning_aar", "Indefrosset i år (kr., valgfrit)",
         "Den del af årets boligskat, staten låner dig. Den står på din forskudsopgørelse. Skriv 0, hvis du ikke har indefrysning.", tal("indefrysning_aar")),
-      boligFelt(b, "indefrosset_gaeld", "Indefrosset gæld i alt i dag (kr., valgfrit)", "Står på boligskattelaan.skat.dk.", tal("indefrosset_gaeld")),
+      ...boligskatteGaeld(b, tal),
     ];
     const fjern = el("button", { type: "button", class: "knap knap--tekst", "aria-label": `Fjern ${boligtitel(b).toLowerCase()} ${i + 1}`, tekst: "Fjern" });
     fjern.addEventListener("click", () => { tilstand.boliger = tilstand.boliger.filter((x) => x !== b); tegnBoliger(); $("#ny-bolig-type").focus(); });
@@ -460,6 +461,23 @@ function tegnBoliger() {
       el("div", { class: "ordning__felter" }, felter),
       b.type === "leje" ? null : laanFelter(b), b.type === "leje" ? null : salgFelter(b));
   }));
+}
+
+/* 014k: boligskattegælden i tre dele, som på boligskattelaan.skat.dk, pensionistlån og fravalg af indefrysning.
+   Ældre gemt input har kun "indefrosset_gaeld"; den står nu som indefrysningslån fra 2024. */
+const SKATTELAAN_HJAELP = "Står på boligskattelaan.skat.dk.";
+function boligskatteGaeld(b, tal) {
+  const pl = el("input", { type: "checkbox", checked: !!b.pensionistlaan });
+  return [
+    boligFelt(b, "indefrosset_gaeld", "Indefrysningslån fra 2024 i dag (kr., valgfrit)", SKATTELAAN_HJAELP, tal("indefrosset_gaeld")),
+    boligFelt(b, "indefrosset_gaeld_gammel", "Gamle lån til grundskyld fra før 2024 (kr., valgfrit)",
+      `${SKATTELAAN_HJAELP} Lånene ligger i din kommune og er uden rente i dag.`, tal("indefrosset_gaeld_gammel")),
+    boligFelt(b, "pensionistlaan_gaeld", "Pensionistlån i dag (kr., valgfrit)", SKATTELAAN_HJAELP, tal("pensionistlaan_gaeld")),
+    boligFelt(b, "pensionistlaan", "Lån til grundskylden med pensionistlån, når jeg eller min ægtefælle får folkepension",
+      "Staten låner dig hele grundskylden, så længe der er friværdi i boligen. Lånet betales, når boligen sælges. Kun én bolig.", pl),
+    boligFelt(b, "indefrysning_stop_aar", "Stop indefrysning fra år (valgfrit)",
+      "Fra dette år betaler du stigningen i boligskatten i stedet for at låne den.", tal("indefrysning_stop_aar")),
+  ];
 }
 
 /* 014f: en lejebolig. Huslejen uden forbrug og arealet bruges til boligydelsen fra folkepensionen. */
@@ -664,6 +682,8 @@ function boligSvar(b) {
     ejerandel_pct: beloeb(b.ejerandel_pct) ?? 100, ejerandel_partner_pct: fuldPartner() ? beloeb(b.ejerandel_partner_pct) ?? 0 : 0,
     vaerdi: valgfri("vaerdi"), skatterabat: valgfri("skatterabat"), indefrysning_aar: valgfri("indefrysning_aar"),
     indefrosset_gaeld: valgfri("indefrosset_gaeld"), laan: (b.laan ?? []).map((l) => laanSvar(l, b)),
+    indefrosset_gaeld_gammel: valgfri("indefrosset_gaeld_gammel"), pensionistlaan_gaeld: valgfri("pensionistlaan_gaeld"),  // 014k
+    pensionistlaan: !!b.pensionistlaan, indefrysning_stop_aar: valgfri("indefrysning_stop_aar"),
     // 014g: land og valuta; Danmark sender kun landet
     // 014c: salg og køb
     salgsaar: valgfri("salgsaar"), salgspris: valgfri("salgspris"), salgsomkostninger: valgfri("salgsomkostninger"),

@@ -622,3 +622,31 @@ def test_laanestrategier(side):
     foer = json.loads(g)
     assert efter["boliger"][0]["laan"] != foer["boliger"][0]["laan"] or efter["person"]["opsparing"] != foer["person"]["opsparing"]
     assert side.fejl == []
+
+
+def test_boligskattegaeld_i_tre_dele_og_pensionistlaan(side):
+    """014k (T906): boligkortet har de tre gældsdele, pensionistlån og stop af indefrysning. Svarene når kernen,
+    gælden står i boligpanelet, og Pyodide regner som CPython."""
+    til_boligtrinnet(side)
+    bid = tilfoej_hus(side)
+    for felt in ("indefrosset_gaeld", "indefrosset_gaeld_gammel", "pensionistlaan_gaeld", "pensionistlaan",
+                 "indefrysning_stop_aar"):
+        assert side.locator(f"#{bid}-{felt}").count() == 1, felt
+    assert "boligskattelaan.skat.dk" in side.inner_text(f'[data-felt^="boliger[{bid}].indefrosset_gaeld_gammel"]')
+    side.fill(f"#{bid}-indefrosset_gaeld_gammel", "20.000")
+    side.fill(f"#{bid}-indefrosset_gaeld", "30.000")
+    side.fill(f"#{bid}-pensionistlaan_gaeld", "10.000")
+    side.check(f"#{bid}-pensionistlaan")
+    assert axe_fejl(side) == []
+    til_resultat_fra_bolig(side)
+    svar = side.evaluate("tilstand.aktuelleSvar.boliger[0]")
+    assert (svar["indefrosset_gaeld_gammel"], svar["indefrosset_gaeld"], svar["pensionistlaan_gaeld"],
+            svar["pensionistlaan"]) == (20_000, 30_000, 10_000, True)
+    side.click("#bolig-panel-knap")
+    assert "Indefrosset skat" in side.inner_text("#boliger-panel .bolig-kort")
+    g = json.dumps(side.evaluate("tilstand.aktuelleSvar"))
+    b = side.evaluate("([g, d]) => kald('beregn', g, d)", [g, IDAG])
+    c = app.beregn(g, IDAG)
+    assert b["data"]["boliger"] == c["data"]["boliger"]
+    assert c["data"]["boliger"]["liste"][0]["gaeld_gammel"][0] == 20_000
+    assert side.fejl == []

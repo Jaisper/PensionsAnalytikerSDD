@@ -47,6 +47,9 @@ bruge, men en forventet arv er usikker og må ikke få hovedtallet til at se for
 - **US2 (P2)**: "Bevar X til arvinger": det faste beløb, der kan bruges, når X skal stå tilbage. **Bygget i 040** (planens slutning og penge tilbage).
 - **US3 (P3)**: Arv givet: restformuen og pensioner til begunstigede efter boafgift og 40 %
   afgift, pr. arvingklasse.
+- **014k (2026-12-08)**: Boligskattegæld (gamle lån, indefrysningslån og pensionistlån) forfalder ved
+  ejerskifte og MUST trækkes fra boet. En efterlevende ægtefælle kan overtage pensionistlånet
+  (014 research-014k R902). Brug boligens friværdi fra kernen; den har al boligskattegæld trukket fra.
 
 ## Afhængigheder og størrelse
 
