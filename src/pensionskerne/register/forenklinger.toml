@@ -321,6 +321,7 @@ begrundelse = "Rådet for Afkastforventninger giver forventningerne pr. år."
 betydning = "Ingen betydning for det samlede billede. Et rigtigt depot svinger fra måned til måned."
 kilde = "Feature U08, research R2"
 
+[[forenkling]]
 id = "udland_svensk_real_vaekst"
 omfang = "markeret"
 titel = "Svenske boligpriser måles mod svenske priser"
