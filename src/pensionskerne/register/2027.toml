@@ -1,0 +1,284 @@
+# Regelregister — satsår 2027 (feature 044)
+#
+# Kun poster med en offentliggjort 2027-værdi står her. Øvrige poster arves fra det nyeste tidligere
+# satsår (register.post_med_aar) og reguleres derfra: satser, der ikke ændres årligt (fx AM-bidrag og PAL),
+# og sociale satser, som endnu ikke er offentliggjort (Beskæftigelsesministeriet offentliggør dem i december).
+# Kilder og afvigelser: specs/044-satsaar-2027/research.md.
+
+satsaar = 2027
+
+# ── Indkomstskat ──────────────────────────────────────────────────────────
+
+[[post]]
+id = "skat.bundskat"
+vaerdi = 0.1201
+enhed = "brok"
+kilde = "Personskatteloven § 6, stk. 2; Skatteministeriet, satser og beløbsgrænser i personskatteloven (23.10.2026), kolonne 2027"
+status = "verificeret"
+
+[[post]]
+id = "skat.personfradrag"
+vaerdi = 55700
+enhed = "kr_aar"
+kilde = "Personskatteloven § 10, stk. 1 (grundbeløb 39.350 kr., 2010-niveau, reguleret efter § 20); Skatteministeriet, satser og beløbsgrænser i personskatteloven (23.10.2026), kolonne 2027"
+status = "verificeret"
+reguleres = true
+
+[[post]]
+id = "skat.mellemskat.sats"
+vaerdi = 0.075
+enhed = "brok"
+kilde = "Personskatteloven § 7, stk. 2; Skatteministeriet, satser og beløbsgrænser i personskatteloven (23.10.2026), kolonne 2027"
+status = "verificeret"
+
+[[post]]
+id = "skat.mellemskat.graense"
+vaerdi = 659900
+enhed = "kr_aar"
+kilde = "Personskatteloven § 7, stk. 2 (grundbeløb 467.000 kr.); Skatteministeriet, satser og beløbsgrænser i personskatteloven (23.10.2026), kolonne 2027"
+status = "verificeret"
+reguleres = true
+
+[[post]]
+id = "skat.topskat.sats"
+vaerdi = 0.075
+enhed = "brok"
+kilde = "Personskatteloven § 7 a, stk. 2; Skatteministeriet, satser og beløbsgrænser i personskatteloven (23.10.2026), kolonne 2027"
+status = "verificeret"
+
+[[post]]
+id = "skat.topskat.graense"
+vaerdi = 800500
+enhed = "kr_aar"
+kilde = "Personskatteloven § 7 a, stk. 2 (grundbeløb 566.500 kr.); Skatteministeriet, satser og beløbsgrænser i personskatteloven (23.10.2026), kolonne 2027"
+status = "verificeret"
+reguleres = true
+
+[[post]]
+id = "skat.toptopskat.sats"
+vaerdi = 0.05
+enhed = "brok"
+kilde = "Personskatteloven § 8, stk. 2; Skatteministeriet, satser og beløbsgrænser i personskatteloven (23.10.2026), kolonne 2027"
+status = "verificeret"
+
+[[post]]
+id = "skat.toptopskat.graense"
+vaerdi = 2668200
+enhed = "kr_aar"
+kilde = "Personskatteloven § 8, stk. 2 (grundbeløb 1.888.300 kr.); Skatteministeriet, satser og beløbsgrænser i personskatteloven (23.10.2026), kolonne 2027"
+status = "verificeret"
+reguleres = true
+
+[[post]]
+id = "skat.skatteloft.mellemskat"
+vaerdi = 0.4457
+enhed = "brok"
+kilde = "Personskatteloven § 19, stk. 1: skatteloft 44,57 pct. i 2027 (uændret); Skatteministeriet, satser og beløbsgrænser i personskatteloven (23.10.2026), kolonne 2027"
+status = "verificeret"
+
+[[post]]
+id = "skat.skatteloft.topskat"
+vaerdi = 0.5207
+enhed = "brok"
+kilde = "Personskatteloven § 19, stk. 1: skatteloft 44,57 pct. plus topskat 7,5 pct. (uændret); Skatteministeriet, satser og beløbsgrænser i personskatteloven (23.10.2026), kolonne 2027"
+status = "verificeret"
+
+[[post]]
+id = "skat.skatteloft.toptopskat"
+vaerdi = 0.5707
+enhed = "brok"
+kilde = "Personskatteloven § 19, stk. 1: skatteloft plus topskat og toptopskat (uændret); Skatteministeriet, satser og beløbsgrænser i personskatteloven (23.10.2026), kolonne 2027"
+status = "verificeret"
+
+[[post]]
+id = "skat.beskaeftigelsesfradrag.sats"
+vaerdi = 0.1275
+enhed = "brok"
+kilde = "Ligningsloven § 9 J, stk. 2; Skatteministeriet, satser og beløbsgrænser i ligningsloven (18.11.2026), kolonne 2027"
+status = "verificeret"
+
+[[post]]
+id = "skat.beskaeftigelsesfradrag.maks"
+vaerdi = 65200
+enhed = "kr_aar"
+kilde = "Ligningsloven § 9 J, stk. 2 (grundbeløb 46.100 kr.); Skatteministeriet, satser og beløbsgrænser i ligningsloven (18.11.2026), kolonne 2027"
+status = "verificeret"
+reguleres = true
+
+[[post]]
+id = "skat.jobfradrag.sats"
+vaerdi = 0.045
+enhed = "brok"
+kilde = "Ligningsloven § 9 K, stk. 2; Skatteministeriet, satser og beløbsgrænser i ligningsloven (18.11.2026), kolonne 2027"
+status = "verificeret"
+
+[[post]]
+id = "skat.jobfradrag.graense"
+vaerdi = 242100
+enhed = "kr_aar"
+kilde = "Ligningsloven § 9 K, stk. 1 (grundbeløb 171.300 kr.); Skatteministeriet, satser og beløbsgrænser i ligningsloven (18.11.2026), kolonne 2027"
+status = "verificeret"
+reguleres = true
+
+[[post]]
+id = "skat.jobfradrag.maks"
+vaerdi = 3200
+enhed = "kr_aar"
+kilde = "Ligningsloven § 9 K, stk. 2; Skatteministeriet, satser og beløbsgrænser i ligningsloven (18.11.2026), kolonne 2027"
+status = "verificeret"
+reguleres = true
+
+[[post]]
+id = "skat.seniorfradrag.sats"
+vaerdi = 0.085
+enhed = "brok"
+kilde = "Ligningsloven § 9 J, stk. 6, efter L 36 (2026/1), vedtaget 12.11.2026; Skatteministeriet, satser og beløbsgrænser i ligningsloven (18.11.2026), kolonne 2027; 10 pct. fra 2030"
+status = "verificeret"
+
+[[post]]
+id = "skat.seniorfradrag.maks"
+vaerdi = 38100
+enhed = "kr_aar"
+kilde = "Ligningsloven § 9 J, stk. 6 (grundbeløb 26.900 kr.); Skatteministeriet, satser og beløbsgrænser i ligningsloven (18.11.2026), kolonne 2027; skat.dk: 38.100 kr. i 2027"
+status = "verificeret"
+reguleres = true
+
+[[post]]
+id = "skat.kapitalindkomst.bundfradrag"
+vaerdi = 56600
+enhed = "kr_aar"
+kilde = "Personskatteloven § 7, stk. 1 (grundbeløb 40.000 kr.); Skatteministeriet, satser og beløbsgrænser i personskatteloven (23.10.2026), kolonne 2027"
+status = "verificeret"
+reguleres = true
+
+[[post]]
+id = "skat.kapitalindkomst.nedslag.sats"
+vaerdi = 0.08
+enhed = "brok"
+kilde = "Personskatteloven § 11, stk. 1; Skatteministeriet, satser og beløbsgrænser i personskatteloven (23.10.2026), kolonne 2027"
+status = "verificeret"
+
+[[post]]
+id = "skat.kapitalindkomst.nedslag.graense"
+vaerdi = 50000
+enhed = "kr_aar"
+kilde = "Personskatteloven § 11, stk. 2 (reguleres ikke); Skatteministeriet, satser og beløbsgrænser i personskatteloven (23.10.2026), kolonne 2027"
+status = "verificeret"
+
+[[post]]
+id = "skat.skatteloft.kapitalindkomst"
+vaerdi = 0.42
+enhed = "brok"
+kilde = "Personskatteloven § 19, stk. 2; Skatteministeriet, satser og beløbsgrænser i personskatteloven (23.10.2026), kolonne 2027"
+status = "verificeret"
+
+[[post]]
+id = "skat.aktieindkomst.sats_lav"
+vaerdi = 0.27
+enhed = "brok"
+kilde = "Personskatteloven § 8 a, stk. 1; Skatteministeriet, satser og beløbsgrænser i personskatteloven (23.10.2026), kolonne 2027"
+status = "verificeret"
+
+[[post]]
+id = "skat.aktieindkomst.sats_hoej"
+vaerdi = 0.42
+enhed = "brok"
+kilde = "Personskatteloven § 8 a, stk. 2; Skatteministeriet, satser og beløbsgrænser i personskatteloven (23.10.2026), kolonne 2027"
+status = "verificeret"
+
+[[post]]
+id = "skat.aktieindkomst.progressionsgraense"
+vaerdi = 89600
+enhed = "kr_aar"
+kilde = "Personskatteloven § 8 a (grundbeløb 63.400 kr. fra 2027, før 57.800 kr.); Skatteministeriet, satser og beløbsgrænser i personskatteloven (23.10.2026), kolonne 2027"
+status = "verificeret"
+reguleres = true
+
+# ── Aktiesparekonto og pension ────────────────────────────────────────────
+
+[[post]]
+id = "ask.sats"
+vaerdi = 0.17
+enhed = "brok"
+kilde = "Aktiesparekontoloven § 14; Skatteministeriet, satser og beløbsgrænser i aktiesparekontoloven (2026–2027)"
+status = "verificeret"
+
+[[post]]
+id = "ask.indskudsloft"
+vaerdi = 179300
+enhed = "kr_aar"
+kilde = "Aktiesparekontoloven § 9, stk. 1 (grundbeløb 126.850 kr.); Skatteministeriet, satser og beløbsgrænser i aktiesparekontoloven (2026–2027); Skatteministeriet, beløbsgrænser der reguleres efter PSL § 20, 2026–2027 (18.11.2026; regulering 2,9 pct.)"
+status = "verificeret"
+reguleres = true
+
+[[post]]
+id = "ordning.ratepension.indbetalingsloft"
+vaerdi = 70700
+enhed = "kr_aar"
+kilde = "Pensionsbeskatningsloven § 16, stk. 1; Skatteministeriet, satser og beløbsgrænser i pensionsbeskatningsloven (2026–2027); Skatteministeriet, beløbsgrænser der reguleres efter PSL § 20, 2026–2027 (18.11.2026; regulering 2,9 pct.)"
+status = "verificeret"
+reguleres = true
+
+[[post]]
+id = "ordning.aldersopsparing.indbetalingsloft"
+vaerdi = 10200
+enhed = "kr_aar"
+kilde = "Pensionsbeskatningsloven § 16, stk. 1; Skatteministeriet, satser og beløbsgrænser i pensionsbeskatningsloven (2026–2027); Skatteministeriet, beløbsgrænser der reguleres efter PSL § 20, 2026–2027 (18.11.2026; regulering 2,9 pct.)"
+status = "verificeret"
+reguleres = true
+
+[[post]]
+id = "ordning.aldersopsparing.indbetalingsloft_forhoejet"
+vaerdi = 66000
+enhed = "kr_aar"
+kilde = "Pensionsbeskatningsloven § 16, stk. 1 (forhøjet grænse de sidste år før folkepensionsalderen); Skatteministeriet, satser og beløbsgrænser i pensionsbeskatningsloven (2026–2027); Skatteministeriet, beløbsgrænser der reguleres efter PSL § 20, 2026–2027 (18.11.2026; regulering 2,9 pct.)"
+status = "verificeret"
+reguleres = true
+
+[[post]]
+id = "ordning.kapitalpension.afgift"
+vaerdi = 0.4
+enhed = "brok"
+kilde = "Pensionsbeskatningsloven § 25, stk. 1, nr. 1: afgift af udbetaling af kapitalpension 40 pct.; Skatteministeriet, satser og beløbsgrænser i pensionsbeskatningsloven (2026–2027)"
+status = "verificeret"
+
+# ── Ejendomsskatter ───────────────────────────────────────────────────────
+
+[[post]]
+id = "ejendom.evs.progressionsgraense"
+vaerdi = 9007000
+enhed = "kr_aar"
+kilde = "Ejendomsskatteloven § 22, stk. 2–3 (reguleres hvert andet år); Skatteministeriets satser: 9.007.000 kr. i 2026 og 2027"
+status = "verificeret"
+reguleres = true
+
+[[post]]
+id = "ejendom.pensionistnedslag.graense_enlig"
+vaerdi = 246800
+enhed = "kr_aar"
+kilde = "Ejendomsskatteloven § 26 (grundbeløb 174.600 kr.); Skatteministeriet, beløbsgrænser der reguleres efter PSL § 20, 2026–2027 (18.11.2026; regulering 2,9 pct.)"
+status = "verificeret"
+reguleres = true
+
+[[post]]
+id = "ejendom.pensionistnedslag.graense_par"
+vaerdi = 379600
+enhed = "kr_aar"
+kilde = "Ejendomsskatteloven § 26 (grundbeløb 268.600 kr.); Skatteministeriet, beløbsgrænser der reguleres efter PSL § 20, 2026–2027 (18.11.2026; regulering 2,9 pct.)"
+status = "verificeret"
+reguleres = true
+
+[[post]]
+id = "ejendom.indefrysning.bagatelgraense"
+vaerdi = 331
+enhed = "kr_aar"
+kilde = "ESL § 51, stk. 3 (grundbeløb 234 kr.); Skatteministeriet, beløbsgrænser der reguleres efter PSL § 20, 2026–2027 (18.11.2026; regulering 2,9 pct.)"
+status = "verificeret"
+reguleres = true
+
+[[post]]
+id = "ejendom.indefrysning.rente"
+vaerdi = 0.0227
+enhed = "brok"
+kilde = "Lov om lån til betaling af ejendomsskatter § 3, stk. 1: grundrente 3,02 pct. med 25 pct. nedslag; Skatteministeriet, lånerente for ejendomsskat (2027: 2,27 pct.)"
+status = "verificeret"

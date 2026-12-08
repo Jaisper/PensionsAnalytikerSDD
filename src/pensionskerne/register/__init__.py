@@ -75,7 +75,12 @@ def _filer() -> list[str]:
 
 
 def satsaar() -> list[int]:
-    return sorted(int(n.removesuffix(".toml")) for n in _filer() if n.removesuffix(".toml").isdigit())
+    return list(_satsaar())
+
+
+@lru_cache(maxsize=None)
+def _satsaar() -> tuple[int, ...]:
+    return tuple(sorted(int(n.removesuffix(".toml")) for n in _filer() if n.removesuffix(".toml").isdigit()))
 
 
 def _laes(navn: str) -> dict:
@@ -84,7 +89,7 @@ def _laes(navn: str) -> dict:
 
 @lru_cache(maxsize=None)
 def _poster(aar: int) -> dict[str, Registerpost]:
-    if aar not in satsaar():
+    if aar not in _satsaar():
         raise UgyldigtInput("satsaar", f"Satsår {aar} findes ikke i regelregistret (findes: {satsaar()})")
     data = _laes(f"{aar}.toml")
     poster: dict[str, Registerpost] = {}
@@ -127,15 +132,35 @@ def forenklinger() -> tuple[Forenkling, ...]:
     return tuple(Forenkling(**p) for p in _laes("forenklinger.toml")["forenkling"])
 
 
+@lru_cache(maxsize=None)
+def post_med_aar(aar: int, id: str) -> tuple[int, Registerpost]:
+    """Posten og det satsår, den kommer fra (044). Et satsår behøver ikke at have alle poster: mangler
+    en post (fx fordi satsen ikke er offentliggjort endnu), arves den fra det nyeste tidligere satsår."""
+    _poster(aar)  # validerer satsåret
+    for a in sorted((a for a in _satsaar() if a <= aar), reverse=True):
+        if id in _poster(a):
+            return a, _poster(a)[id]
+    raise KeyError(f"Registerpost '{id}' findes ikke for satsår {aar}")
+
+
 def post(aar: int, id: str) -> Registerpost:
-    poster = _poster(aar)
-    if id not in poster:
-        raise KeyError(f"Registerpost '{id}' findes ikke for satsår {aar}")
-    return poster[id]
+    return post_med_aar(aar, id)[1]
+
+
+def egne_poster(aar: int) -> list[Registerpost]:
+    """Kun de poster, der står i satsårets egen fil."""
+    return list(_poster(aar).values())
+
+
+def poster_med_aar(aar: int) -> list[tuple[int, Registerpost]]:
+    """Alle poster, der gælder for satsåret, med det år, de kommer fra (arvede poster med)."""
+    ids = dict.fromkeys(i for a in satsaar() if a <= aar for i in _poster(a))
+    return [post_med_aar(aar, i) for i in ids]
 
 
 def poster(aar: int) -> list[Registerpost]:
-    return list(_poster(aar).values())
+    """Alle poster, der gælder for satsåret, også dem, der er arvet fra et tidligere satsår."""
+    return [p for _, p in poster_med_aar(aar)]
 
 
 @lru_cache(maxsize=None)

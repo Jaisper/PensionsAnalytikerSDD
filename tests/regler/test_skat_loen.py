@@ -23,13 +23,15 @@ def test_jobfradrag(o2026, grundlag, forventet):
     assert jobfradrag(grundlag, o2026) == pytest.approx(forventet, abs=1e-6)
 
 
-@pytest.mark.parametrize("alder, forventet", [(64, 0), (65, 5_600), (66, 5_600), (67, 0)])
-def test_seniorfradrag_de_to_sidste_aar_foer_folkepensionsalderen(o2026, alder, forventet):
+# 044: L 36 (vedtaget 12.11.2026, med virkning fra 2026) hævede fradraget til 8,5 %, højst 37.000 kr.,
+# i de fem år før folkepensionsalderen (Skatteministeriet, satser i ligningsloven; skat.dk).
+@pytest.mark.parametrize("alder, forventet", [(61, 0), (62, 34_000), (66, 34_000), (67, 0)])
+def test_seniorfradrag_de_fem_sidste_aar_foer_folkepensionsalderen(o2026, alder, forventet):
     assert seniorfradrag(400_000, alder, 67, o2026) == pytest.approx(forventet)
 
 
 def test_seniorfradrag_har_et_loft(o2026):
-    assert seniorfradrag(1_000_000, 66, 67, o2026) == pytest.approx(6_100)
+    assert seniorfradrag(1_000_000, 66, 67, o2026) == pytest.approx(37_000)
 
 
 def test_ligningsmaessige_fradrag_nedsaetter_kun_kommune_og_kirkeskat(o2026):
