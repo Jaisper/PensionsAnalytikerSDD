@@ -11,9 +11,9 @@ Test først (Princip IV). Plan: [plan.md](plan.md).
 
 ## Trin 2: kernen
 
-- [ ] T104 `fremtid.py`: fag, aldersprofil, lønkurve og indbetaling. Snapshot SC-101.
-- [ ] T105 Depot i tre forløb og udbetaling via `beregn`. Golden SC-102.
-- [ ] T106 `din_fremtid(...)`: validering, start i job, henvisning, "én ting". Egenskab SC-103. Forenklinger.
+- [x] T104 `fremtid.py`: fag, aldersprofil, lønkurve og indbetaling. Snapshot SC-101.
+- [x] T105 Depot i tre forløb og udbetaling via `beregn`. Golden SC-102.
+- [x] T106 `din_fremtid(...)`: validering, start i job, henvisning, "én ting". Egenskab SC-103. Forenklinger.
 
 ## Trin 3: app og side
 
