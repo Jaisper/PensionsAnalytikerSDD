@@ -4,10 +4,10 @@ Test først (Princip IV). Plan: [plan.md](plan.md).
 
 ## Trin 1: data
 
-- [ ] T101 `register/ung_fag.toml`: 30–50 fag med DISCO, LONS11, uddannelseslængde og søgeord, plus "andet".
+- [x] T101 `register/ung_fag.toml`: 30–50 fag med DISCO, LONS11, uddannelseslængde og søgeord, plus "andet".
   Registertest (FR-101).
-- [ ] T102 `scripts/hent_loen.py` og udtrækket `register/ung_loen.toml` (FR-102). Indlæsning i registret.
-- [ ] T103 Nye poster i `ung.toml`: real lønvækst, ATP-bidrag, ekstra opsparing og grænser.
+- [x] T102 `scripts/hent_loen.py` og udtrækket `register/ung_loen.toml` (FR-102). Indlæsning i registret.
+- [x] T103 Nye poster i `ung.toml`: real lønvækst, ATP-bidrag, ekstra opsparing og grænser.
 
 ## Trin 2: kernen
 
