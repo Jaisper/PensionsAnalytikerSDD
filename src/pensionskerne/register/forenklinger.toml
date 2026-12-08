@@ -253,8 +253,8 @@ kilde = "Feature 014g, research-014g R304"
 id = "udland_foelger_inflation"
 omfang = "markeret"
 titel = "Boliger i udlandet følger den danske inflation"
-beskrivelse = "Værdien af en bolig i udlandet, grundlaget for den danske skat og skatten i landet stiger med den inflation, du har valgt."
-begrundelse = "Vi har ikke prisindeks for boliger i andre lande. Inflationen er et neutralt skøn."
+beskrivelse = "Værdien af en bolig i et andet land end Danmark og Sverige, og en bolig i Sverige, når du ikke har valgt historisk prisudvikling, stiger med den inflation, du har valgt. Det samme gælder grundlaget for den danske skat og skatten i landet."
+begrundelse = "Vi har kun prisindeks for boliger i Danmark og Sverige. Inflationen er et neutralt skøn."
 betydning = "Stiger boligpriserne eller skatten i landet mere end inflationen, bliver værdien og skatten højere end vist, og omvendt."
 kilde = "Feature 014g, beslutning 3 (produktejer 2026-12-06)"
 
@@ -320,3 +320,12 @@ beskrivelse = "Afkastet er regnet for hvert år. Vi fordeler det jævnt på åre
 begrundelse = "Rådet for Afkastforventninger giver forventningerne pr. år."
 betydning = "Ingen betydning for det samlede billede. Et rigtigt depot svinger fra måned til måned."
 kilde = "Feature U08, research R2"
+
+[[forenkling]]
+id = "udland_svensk_real_vaekst"
+omfang = "markeret"
+titel = "Svenske boligpriser måles mod svenske priser"
+beskrivelse = "Med historisk prisudvikling vokser en bolig i Sverige med den reale stigning i SCB's prisindeks, målt mod den svenske inflation. Værdien regner vi om til kroner med en fast kurs og lader den følge den inflation, du har valgt."
+begrundelse = "SCB's indeks og den svenske inflation er de officielle tal for Sverige. Ingen kan forudsige kursen eller forskellen mellem svensk og dansk inflation."
+betydning = "Stiger priserne i Sverige mere end i Danmark, eller ændrer kursen sig, bliver værdien i kroner en anden end vist."
+kilde = "Feature 014g, research-014g R307"

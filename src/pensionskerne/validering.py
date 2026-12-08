@@ -243,6 +243,10 @@ def _bolig_land(bolig, felt: str) -> None:
             raise UgyldigtInput(f"{felt}.type", "En bostadsrätt kan vi endnu ikke regne på. Vælg hus eller fritidshus")
         if bolig.taxeringsvaerdi is None:
             raise UgyldigtInput(f"{felt}.taxeringsvaerdi", "Skriv taxeringsvärdet fra den svenske fastighetstaxering")
+    if bolig.laen is not None and bolig.land != SVERIGE:
+        raise UgyldigtInput(f"{felt}.laen", "Län gælder kun boliger i Sverige")
+    if bolig.laen is not None and bolig.laen not in register.boligpriser_se().laen:
+        raise UgyldigtInput(f"{felt}.laen", "Vælg et län fra listen")
     if bolig.land == ANDET and bolig.valuta != "DKK" and bolig.valuta not in register.valutakurser().kurser:
         raise UgyldigtInput(f"{felt}.valuta", f"Ukendt valuta: {bolig.valuta}")
     for navn in ("taxeringsvaerdi", "lokal_skat_aar"):

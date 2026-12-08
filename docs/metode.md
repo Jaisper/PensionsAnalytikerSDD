@@ -813,8 +813,21 @@ fast procent af taxeringsvärdet med et loft pr. hus (sats og loft i registret).
 borgeren den årlige skat i lokal valuta. Er boligen fritaget efter en dobbeltbeskatningsoverenskomst
 (fx Frankrig, købt før 29.11.2007), betales kun skatten i landet. Værdi, lån og lokal skat omregnes med
 Danmarks Nationalbanks officielle kurs, som hentes, når siden bygges, og står fast (forenklingerne
-<!-- teknisk -->`udland_kurs_fast` og `udland_foelger_inflation`<!-- /teknisk -->). Boliger i udlandet følger
-inflationen, også når historisk prisudvikling er valgt. En svensk bostadsrätt venter til andelsboligen.
+<!-- teknisk -->`udland_kurs_fast` og `udland_foelger_inflation`<!-- /teknisk -->). Boliger i andre lande end
+Danmark og Sverige følger inflationen, også når historisk prisudvikling er valgt, og det står ved boligen.
+En svensk bostadsrätt venter til andelsboligen.
+
+**Historisk prisudvikling i Sverige (014g<!-- teknisk -->, `boligpris.prisudvikling_se`<!-- /teknisk -->)**:
+Samme metode som for danske boliger (krympning, σ, lav og høj og perioder). Data er SCB's fastighetsprisindex
+for permanente småhuse pr. län (fra 1990) og for fritidshuse pr. region (fra 1975), divideret med SCB's
+KPI som årsgennemsnit (fra 1980). Alle hentes, når siden bygges (licens CC0). Borgeren vælger länet; uden län
+bruges hele Sverige (Riket). Fritidshuse er ikke opgjort pr. län: kun i Stockholms län, Skåne og Blekinge
+(Sydsverige) og Västerbotten og Norrbotten (Övre Norrland) svarer en region til hele länet. I andre län
+bruges Riket, og det oplyses. Den reale stigning måles mod svensk KPI, mens værdien regnes om til kroner med
+fast kurs og den valgte inflation (forenklingen<!-- teknisk --> `udland_svensk_real_vaekst`<!-- /teknisk -->).
+
+Hvert boligkort viser, hvilket prisforløb boligen bruger ("Følger inflationen" eller "Historisk for
+området") med en forklaring. Fremtidige friværdier vises afrundet til hele tusinder.
 
 **Salg og flytning (014c<!-- teknisk -->, `regler/boligsalg.py`<!-- /teknisk -->)**: En bolig kan sælges i et
 valgt år. Salget sker ved salgsårets udgang. Lånene indfries, og den indefrosne gæld forfalder (ESL § 59).
@@ -1132,7 +1145,7 @@ build af siden, alle browsertests og først derefter udgivelse. Fejler en test, 
 
 ### 13.1 Forenklinger
 
-Forenklingsregistret<!-- teknisk --> ([`forenklinger.toml`](../src/pensionskerne/register/forenklinger.toml))<!-- /teknisk --> har 35
+Forenklingsregistret<!-- teknisk --> ([`forenklinger.toml`](../src/pensionskerne/register/forenklinger.toml))<!-- /teknisk --> har 36
 forenklinger med begrundelse og betydning for resultatet. Seks gælder altid, de øvrige kun i de år,
 kernen markerer dem, og de vises ved resultatet. Blandt de vigtigste:
 

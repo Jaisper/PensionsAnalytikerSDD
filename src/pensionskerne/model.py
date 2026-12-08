@@ -140,6 +140,7 @@ class Bolig:
     vaerdi: float | None = None         # borgerens skøn over handelsværdien (visningen); None = ejendomsværdien
     navn: str = ""
     land: str = "DK"                    # "DK", "SE" eller "andet" (014g)
+    laen: str | None = None             # Sverige: SCB's länkode til prisudviklingen; None = Riket (014g)
     laan: tuple[Laan, ...] = ()         # 014b; beløbene i boligens valuta (014g)
     # 014g: boliger uden for Danmark. `ejendomsvaerdi` er da beskatningsgrundlaget i kr. fra
     # forskudsopgørelsen (ESL § 14), og `vaerdi` og lånene er i boligens valuta.
@@ -363,12 +364,13 @@ class Prisudvikling:
     omraade: str                 # EJ56-områdekode
     omraade_navn: str
     kategori: str
-    aarsag: str | None           # None, "ingen_data" eller "faa_aar", hvis der er faldet tilbage
+    aarsag: str | None           # None, "ingen_data", "faa_aar" eller "ikke_pr_laen" (SE), hvis der er faldet tilbage
     fra: int
     til: int
     forventet: float             # real vækst pr. år (krympet)
     sigma: float                 # standardafvigelse af årlige reale ændringer
-    serie: dict[int, float]      # realt årsindeks (EJ56 / PRIS8), hele serien
+    serie: dict[int, float]      # realt årsindeks (EJ56 / PRIS8; Sverige: SCB-indeks / KPI), hele serien
+    land: str = "DK"             # 014g: "DK" (Danmarks Statistik) eller "SE" (SCB)
 
 
 @dataclass(frozen=True)

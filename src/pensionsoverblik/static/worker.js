@@ -13,6 +13,8 @@ from pensionsoverblik import app
 def kald(op, *args):
     if op == "kommuner":
         svar = app.kommuner()
+    elif op == "laen":
+        svar = app.laen()
     elif op == "forklaringer":
         svar = app.forklaringer()
     elif op == "metode":

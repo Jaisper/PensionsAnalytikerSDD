@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import Any
 
 from ..model import UverificeretRegel
-from . import Boligpriser, boligpriser, kommuneregister, kommune_noegle, post, valutakurser
+from . import Boligpriser, BoligpriserSE, boligpriser, boligpriser_se, kommuneregister, kommune_noegle, post, valutakurser
 
 
 class Regelopslag:
@@ -84,6 +84,13 @@ class Regelopslag:
         b = boligpriser()
         self._registrer("boligpriser.ej56", b.status, b.kilder["ej56"])
         self._registrer("boligpriser.pris8", b.status, b.kilder["pris8"])
+        return b
+
+    def boligpriser_se(self) -> BoligpriserSE:
+        """SCB's fastighetsprisindex og KPI (feature 014g, research-014g R307)."""
+        b = boligpriser_se()
+        for k in ("smaahus", "fritid", "kpi"):
+            self._registrer(f"boligpriser_se.{k}", b.status, b.kilder[k])
         return b
 
     def valutakurs(self, valuta: str) -> float:

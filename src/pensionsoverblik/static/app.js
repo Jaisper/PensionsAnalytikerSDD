@@ -201,6 +201,7 @@ async function hentKommuner() {
     const liste = await kald("kommuner");
     $("#kommuneliste").replaceChildren(...liste.map((k) => el("option", { value: k.navn })));
   } catch { /* feltet virker stadig som fri tekst */ }
+  try { tilstand.laen = await kald("laen"); } catch { /* 014g: uden listen kan kun Riket vælges */ }
 }
 
 function visTrin(n, fokus = true) {
@@ -488,6 +489,15 @@ function andelFelter(b, tal, pct, koeb) {
   ];
 }
 
+/* 014g T314: länet for en bolig i Sverige. Riket sendes som intet län. */
+function laenValg(b) {
+  const liste = tilstand.laen ?? [{ kode: "00", navn: "Riket" }];
+  return el("select", {}, ...liste.map((l) => {
+    const v = l.kode === "00" ? "" : l.kode;
+    return el("option", { value: v, selected: (b.laen ?? "") === v, tekst: l.kode === "00" ? "Hele Sverige (ved ikke)" : l.navn });
+  }));
+}
+
 /* 014g: en bolig i Sverige eller et andet land. Grundlaget for den danske skat står i kroner på forskudsopgørelsen;
    værdi, lokal skat og lån er i boligens valuta. Der er ingen grundskyld, kommune eller indefrysning. */
 function udlandFelter(b, anvendelse, afkryds, tal, pct) {
@@ -507,6 +517,8 @@ function udlandFelter(b, anvendelse, afkryds, tal, pct) {
       "Det beløb, din danske skat af boligen regnes af. Det står på din forskudsopgørelse ved boligen. For hele boligen.", tal("ejendomsvaerdi")),
     b.land === "SE" ? boligFelt(b, "taxeringsvaerdi", "Taxeringsvärde (SEK)",
       "Står på den svenske fastighetstaxering. Vi regner den svenske fastighetsavgift ud af det.", tal("taxeringsvaerdi")) : null,
+    b.land === "SE" ? boligFelt(b, "laen", "Län (valgfrit)",  // 014g T314: prisudviklingen fra SCB
+      "Bruges, hvis du vælger historisk prisudvikling. Ved du det ikke, bruger vi hele Sverige.", laenValg(b)) : null,
     b.land === "andet" ? boligFelt(b, "lokal_skat_aar", `Ejendomsskat i landet om året (${v}, valgfrit)`,
       "Den skat af boligen, du betaler i landet. Den trækkes fra den danske skat. Ikke afgifter ved køb og lån.", tal("lokal_skat_aar")) : null,
     boligFelt(b, "erhvervet_senest_1998", "Jeg har ejet boligen siden 1. juli 1998 eller før", "Så får du et nedslag i ejendomsværdiskatten.", afkryds),
@@ -661,7 +673,8 @@ function boligSvar(b) {
     boligafgift_maaned: b.type === "andel" ? valgfri("boligafgift_maaned") : null,  // 014h
     koebsaar: valgfri("koebsaar"), koebspris: valgfri("koebspris"),
     land: b.land ?? "DK", ...(udland(b) ? { valuta: b.valuta, taxeringsvaerdi: valgfri("taxeringsvaerdi"),
-      lokal_skat_aar: valgfri("lokal_skat_aar"), dbo_fritaget: !!b.dbo_fritaget } : {}) };
+      lokal_skat_aar: valgfri("lokal_skat_aar"), dbo_fritaget: !!b.dbo_fritaget,
+      laen: b.land === "SE" ? (b.laen || null) : null } : {}) };
 }
 
 /* Feature 042: en ratepension delt op i 2–3 forløb, hvert med andel (%), start og antal år. Kernen udfolder dem
@@ -1428,6 +1441,8 @@ function tegnBoligPanel(v) {
   // Fuld opdeling (produktejer 2026-12-02) i det første år med det faste beløb, ellers i dag.
   const iNu = Math.max(0, b.aldre.indexOf(v.hovedtal.fra_alder));
   const md = (x) => `${kr(x)} kr.`;
+  // 014g (Princip V): fremtidige værdier og friværdier afrundes til hele tusinder; dagens (første år) står præcist.
+  const mdV = (x, i) => (i > 0 ? `${kr(Math.round(x / 1000) * 1000)} kr.` : md(x));
   const fokus = document.activeElement?.dataset?.salg;
   visBoligprisValg();
   (tilstand.prisgrafer ?? []).forEach((g) => g.destroy());
@@ -1445,8 +1460,9 @@ function tegnBoligPanel(v) {
     const boligydelse = lejer && iYd >= 0
       ? [[`Boligydelse som ${b.aldre[iYd]}-årig (med i dit faste beløb)`, md(ydelse[iYd])]] : [];
     const status = leje ? boligydelse : [
-      [`Friværdi som ${b.aldre[iNu]}-årig`, md(x.frivaerdi[iNu])], [`Friværdi som ${slutAlder}-årig`, md(x.frivaerdi[iSlut])],
-      ...(spaend ? [[`Friværdi som ${slutAlder}-årig, lavt og højt bud`, `${md(x.frivaerdi_lav[iSlut])} – ${md(x.frivaerdi_hoej[iSlut])}`]] : []),
+      [`Friværdi som ${b.aldre[iNu]}-årig, i dagens kroner`, mdV(x.frivaerdi[iNu], iNu)],
+      [`Friværdi som ${slutAlder}-årig, i dagens kroner`, mdV(x.frivaerdi[iSlut], iSlut)],
+      ...(spaend ? [[`Friværdi som ${slutAlder}-årig, lavt og højt bud, i dagens kroner`, `${mdV(x.frivaerdi_lav[iSlut], iSlut)} – ${mdV(x.frivaerdi_hoej[iSlut], iSlut)}`]] : []),
       ...(x.restgaeld[iNu] > 0 ? [[`Restgæld som ${b.aldre[iNu]}-årig`, md(x.restgaeld[iNu])], [`Restgæld som ${slutAlder}-årig`, md(x.restgaeld[iSlut])]] : []),
       ...(x.indefrosset_gaeld[iSlut] > 0 ? [[`Indefrosset skat som ${slutAlder}-årig`, md(x.indefrosset_gaeld[iSlut])]] : []),
       ...boligydelse,
@@ -1459,11 +1475,13 @@ function tegnBoligPanel(v) {
         el("thead", {}, el("tr", {}, ...["Alder", ...poster.map((p) => p.titel), "I alt pr. md.", "Restgæld", "Friværdi",
           ...(spaend ? ["Friværdi, lavt bud", "Friværdi, højt bud"] : [])].map((t) => el("th", { scope: "col", tekst: t })))),
         el("tbody", {}, b.aldre.map((alder, i) => el("tr", {}, el("th", { scope: "row", tekst: `${alder} år` }),
-          ...[...poster.map((p) => p.maaned[i]), i_alt(i), x.restgaeld[i], x.frivaerdi[i],
-            ...(spaend ? [x.frivaerdi_lav[i], x.frivaerdi_hoej[i]] : [])].map((y) => el("td", { tekst: kr(y) }))))))));
+          ...[...poster.map((p) => p.maaned[i]), i_alt(i), x.restgaeld[i]].map((y) => el("td", { tekst: kr(y) })),
+          ...[x.frivaerdi[i], ...(spaend ? [x.frivaerdi_lav[i], x.frivaerdi_hoej[i]] : [])]
+            .map((y) => el("td", { tekst: mdV(y, i).replace(" kr.", "") }))))))));
     return el("article", { class: "bolig-kort" },
       el("h4", { tekst: `${boligtitel(g)}${x.ejerandel < 1 ? ` · ejerandel ${Math.round(x.ejerandel * 100)} %` : ""}` }),
-      el("p", { class: "felt__hjaelp", tekst: `Pr. måned som ${b.aldre[iNu]}-årig:` }), dl(opdeling), status.length ? dl(status) : null, leje ? null : salgsaarEl(x.id, g, b, slutAlder),
+      leje ? null : prisforloebEl(x),
+      el("p", { class: "felt__hjaelp", tekst: `Pr. måned som ${b.aldre[iNu]}-årig, i dagens kroner:` }), dl(opdeling), status.length ? dl(status) : null, leje ? null : salgsaarEl(x.id, g, b, slutAlder),
       ...(b.valuta?.pr_bolig?.[x.id] ? [kursEl(b.valuta, b.valuta.pr_bolig[x.id])] : []), tabel,
       ...(x.prisudvikling ? [prisudviklingEl(x.prisudvikling, boligtitel(g))] : []));
   }));
@@ -1473,6 +1491,29 @@ function tegnBoligPanel(v) {
   tegnRentestress();
   tegnLaanestrategier();  // 014i
   if (fokus) $(`[data-salg="${fokus}"]`)?.focus();  // bevar fokus, når panelet tegnes igen efter et nyt salgsår
+}
+
+/* 014g: hvilket prisforløb boligen bruger, med årsagen, når historisk ikke kan bruges (ingen stille fallback),
+   og en info-knap med forklaringen fra kataloget (emnet "boligpris"). */
+const PRISFORLOEB_AARSAG = {
+  land_uden_data: () => "Vi har kun historiske boligpriser for Danmark og Sverige, så boligen følger inflationen.",
+  andelsbolig: () => "Der er ingen historiske priser for andelsboliger, så boligen følger inflationen.",
+};
+function prisforloebEl(x) {
+  const p = x.prisforloeb;
+  if (!p) return null;
+  const id = `prisforloeb-info-${x.id}`;
+  const tekst = p.type === "historisk" ? `Historisk for ${p.omraade_navn}` : "Følger inflationen";
+  const e = emne("boligpris");
+  const info = el("button", { type: "button", class: "info-knap", "aria-expanded": "false", "aria-controls": id,
+    "aria-label": "Hvad betyder prisforløbet?", tekst: "i" });
+  const boks = el("div", { class: "kort__forklaring", id, hidden: true, "data-kort-forklaring": "boligpris" },
+    el("p", { tekst: e ? e[tilstand.niveau ?? gemtNiveau()] : "" }));
+  info.addEventListener("click", () => { const aaben = info.getAttribute("aria-expanded") === "true"; info.setAttribute("aria-expanded", String(!aaben)); boks.hidden = aaben; });
+  return el("div", { class: "bolig-prisforloeb", "data-prisforloeb": p.type },
+    el("p", {}, el("strong", { tekst: "Prisforløb: " }), tekst, " ", info),
+    PRISFORLOEB_AARSAG[p.aarsag] ? el("p", { class: "felt__hjaelp", "data-prisforloeb-aarsag": p.aarsag, tekst: PRISFORLOEB_AARSAG[p.aarsag](p) }) : null,
+    boks);
 }
 
 /* 014d: penge fra lån i friværdien, i dagens kroner. Et år, eller et beløb om året i en periode. */

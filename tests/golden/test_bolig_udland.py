@@ -96,14 +96,54 @@ def test_laan_i_sek_omregnes_til_kroner():
     assert (b.rente, b.afdrag, b.restgaeld) == pytest.approx((d.rente, d.afdrag, d.restgaeld))
 
 
-# ── Prisudvikling: udlandet følger inflationen, også med historisk (beslutning 3) ──
+# ── Prisudvikling: Sverige historisk (T314, produktejer 2026-12-07); andre lande følger inflationen ──
+# Ændret golden case: før T314 fulgte også Sverige inflationen med "historisk" (beslutning 3). Nu bruger
+# Sverige SCB's indeks (research-014g R307); andre lande end Danmark og Sverige følger stadig inflationen.
 
-def test_udlandet_foelger_inflationen_ogsaa_med_historisk():
+def test_sverige_er_historisk_og_andre_lande_foelger_inflationen():
+    from pensionskerne import boligpris as bp
     hist = replace(NUL, boligpris="historisk")
-    r = beregn(pensionist(HUS, SVENSK), hist, 2026, BEREGNINGSDATO)
-    assert set(r.prisudvikling) == {"hus"}
+    r = beregn(pensionist(HUS, replace(SVENSK, laen="12"), SPANSK), hist, 2026, BEREGNINGSDATO)
+    assert set(r.prisudvikling) == {"hus", "se"}
+    p = r.prisudvikling["se"]
+    assert (p.land, p.omraade, p.omraade_navn, p.aarsag) == ("SE", "RIKS4", "Sydsverige", None)
     se = [a.boliger[1] for a in r.aar]
-    assert all(b.vaerdi_lav == b.vaerdi == b.vaerdi_hoej == pytest.approx(2_500_000 * SEK) for b in se)
+    for t, b in enumerate(se):
+        assert b.vaerdi == pytest.approx(2_500_000 * SEK * bp.vaekstfaktor(p, t, "forventet"))
+        assert b.vaerdi_lav <= b.vaerdi <= b.vaerdi_hoej
+    es = [a.boliger[2] for a in r.aar]
+    assert all(b.vaerdi_lav == b.vaerdi == b.vaerdi_hoej == pytest.approx(200_000 * EUR) for b in es)
+
+
+def test_svensk_fritidsbolig_uden_laen_bruger_riket():
+    r = beregn(pensionist(SVENSK), replace(NUL, boligpris="historisk"), 2026, BEREGNINGSDATO)
+    assert (r.prisudvikling["se"].omraade, r.prisudvikling["se"].aarsag) == ("00", None)
+
+
+def test_svensk_fritidsbolig_i_et_laen_uden_region_faar_aarsag_og_advarsel():
+    r = beregn(pensionist(replace(SVENSK, laen="03")), replace(NUL, boligpris="historisk"), 2026, BEREGNINGSDATO)
+    assert r.prisudvikling["se"].aarsag == "ikke_pr_laen"
+    a = next(x for x in r.advarsler if x.kode == "BOLIGPRIS_FAA_HANDLER")
+    assert "län" in a.besked and "Riket" in a.besked
+
+
+def test_markeringer_for_sverige_med_historisk():
+    r = beregn(pensionist(SVENSK), replace(NUL, boligpris="historisk"), 2026, BEREGNINGSDATO)
+    flag = set(r.aar[0].flag)
+    assert {"forenkling:udland_kurs_fast", "forenkling:udland_svensk_real_vaekst"} <= flag
+    assert "forenkling:udland_foelger_inflation" not in flag
+    assert "boligpriser_se.smaahus" in r.sporing_samlet or "boligpriser_se.fritid" in r.sporing_samlet
+
+
+@pytest.mark.parametrize("bolig,felt", [
+    (replace(SVENSK, laen="99"), "boliger[se].laen"),
+    (replace(SPANSK, laen="12"), "boliger[es].laen"),
+    (replace(HUS, laen="12"), "boliger[hus].laen"),
+])
+def test_ugyldigt_laen(bolig, felt):
+    with pytest.raises(UgyldigtInput) as fejl:
+        foerste(bolig)
+    assert fejl.value.felt == felt
 
 
 def test_markeringer_for_udlandet():
