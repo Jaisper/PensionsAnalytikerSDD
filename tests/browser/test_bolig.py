@@ -281,6 +281,8 @@ def test_boliger_i_udlandet(side):
     side.fill(f"#{se}-ejendomsvaerdi", "1.500.000")
     side.fill(f"#{se}-taxeringsvaerdi", "1.000.000")
     side.fill(f"#{se}-vaerdi", "2.500.000")
+    assert side.locator(f"#{se}-laen option").count() == 21            # 014g T314: Riket og 20 län fra SCB
+    side.select_option(f"#{se}-laen", "12")
     side.click(f"#{se}-tilfoej-laan")
     assert "(SEK)" in side.inner_text(f"label[for='{se}-l1-restgaeld']")
     side.fill(f"#{se}-l1-restgaeld", "500.000")
@@ -310,6 +312,25 @@ def test_boliger_i_udlandet(side):
     assert side.locator(".bolig-kort dt").get_by_text("Skat i udlandet", exact=True).count() == 2
     assert side.locator(".bolig-kort dt", has_text="Fradrag for skat i udlandet").count() == 2
     assert side.locator("#bolig-advarsler li", has_text="Grundlaget for en bolig i udlandet").count() == 2
+    # 014g del 1: prisforløbet og "i dagens kroner" på kortet, fremtidige friværdier i hele tusinder
+    assert side.locator("[data-prisforloeb='inflation']").count() == 2
+    assert side.locator("[data-prisforloeb-aarsag]").count() == 0        # inflation er valgt: ingen årsag
+    dt = side.locator(".bolig-kort dt", has_text="Friværdi som")
+    assert all(t.endswith("i dagens kroner") for t in dt.all_inner_texts())
+    assert side.locator(".bolig-kort p", has_text="i dagens kroner:").count() == 2
+    for t in side.locator(".bolig-kort dt:has-text('Friværdi som') + dd").all_inner_texts()[1::2]:  # slutalderen
+        assert t.replace(" ", " ").endswith(".000 kr."), t
+    knap = side.locator("[data-prisforloeb] .info-knap").first
+    knap.click()
+    assert knap.get_attribute("aria-expanded") == "true"
+    assert "som priserne i øvrigt" in side.locator("[data-prisforloeb] .kort__forklaring").first.inner_text()
+
+    side.select_option("#boligpris", "historisk")        # ingen stille fallback for andre lande
+    side.wait_for_selector("[data-prisforloeb-aarsag='land_uden_data']", timeout=60000)
+    assert side.locator("[data-prisforloeb-aarsag='land_uden_data']").count() == 1     # kun det andet land
+    assert "Danmark og Sverige" in side.inner_text("[data-prisforloeb-aarsag]")
+    assert side.locator("[data-prisforloeb='historisk']", has_text="Historisk for Sydsverige").count() == 1
+    assert "SCB" in side.inner_text("[data-prisgraf] figcaption")
 
     g = json.dumps(side.evaluate("tilstand.aktuelleSvar"))
     b = side.evaluate("([g, d]) => kald('beregn', g, d)", [g, IDAG])

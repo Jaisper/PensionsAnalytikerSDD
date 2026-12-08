@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import asdict
 
 from pensionskerne import Fremskrivning, register
+from pensionskerne.regler.udland import DANMARK
 
 from .katalog import ADVARSLER, DELAAR_FOERST, ENGANGSKORT, KILDE_TITLER, KORT, KORT_FOR_KILDETYPE, UKENDT_ADVARSEL
 
@@ -92,7 +93,7 @@ def _formue(res: Fremskrivning) -> dict | None:
             "rest": i_plan[-1] + uden[-1], "rest_alder": res.formue[-1].alder}
 
 
-def _boliger(res: Fremskrivning, advarsler: list[dict]) -> dict | None:
+def _boliger(res: Fremskrivning, advarsler: list[dict], profil=None) -> dict | None:
     """Boligerne år for år i dagens kroner (feature 014a): boligskat pr. måned, værdi, indefrosset gæld og
     friværdi pr. bolig. Kun omformatering af kernens tal."""
     if not any(a.boliger for a in res.aar):
@@ -118,6 +119,7 @@ def _boliger(res: Fremskrivning, advarsler: list[dict]) -> dict | None:
             "vaerdi_lav": serie(lambda b: b.vaerdi_lav), "vaerdi_hoej": serie(lambda b: b.vaerdi_hoej),
             "frivaerdi_lav": serie(lambda b: b.frivaerdi_lav), "frivaerdi_hoej": serie(lambda b: b.frivaerdi_hoej),
             "prisudvikling": _prisudvikling(res.prisudvikling.get(id)),
+            "prisforloeb": _prisforloeb(res, id, profil),  # 014g: hvilket prisforløb boligen bruger, og hvorfor
             # 014c: provenuet i salgsåret, det, købet koster af opsparingen i købsåret, og husleje pr. måned
             "provenu": serie(lambda b: b.provenu), "koebt": serie(lambda b: b.koebt),
             "husleje_maaned": serie(lambda b: b.husleje / MAANEDER),
@@ -155,13 +157,35 @@ def _valuta(res: Fremskrivning) -> dict | None:
             "pr_bolig": dict(res.boligvaluta)}
 
 
+def _prisforloeb(res: Fremskrivning, id: str, profil) -> dict:
+    """Prisforløbet på boligkortet (014g): historisk for området eller inflationen, med årsagen, når borgeren har
+    valgt historisk, men boligen ikke kan bruge det (ingen stille fallback). Kernen afgør; her forklares kun."""
+    p = res.prisudvikling.get(id)
+    if p is not None:
+        return {"type": "historisk", "omraade_navn": p.omraade_navn, "aarsag": None, "land": None}
+    if res.antagelser.boligpris != "historisk":
+        return {"type": "inflation", "omraade_navn": None, "aarsag": "valgt", "land": None}
+    bolig = next((b for b in (profil.boliger if profil else ()) if b.id == id), None)
+    if bolig is not None and bolig.land != DANMARK:
+        return {"type": "inflation", "omraade_navn": None, "aarsag": "land_uden_data", "land": bolig.land}
+    if bolig is not None and bolig.type == "andel":
+        return {"type": "inflation", "omraade_navn": None, "aarsag": "andelsbolig", "land": None}
+    return {"type": "inflation", "omraade_navn": None, "aarsag": "ukendt", "land": None}
+
+
 def _prisudvikling(p) -> dict | None:
     """Områdets prisudvikling (014e) til visning: realt indeks med første år = 100."""
     if p is None:
         return None
     foerste = p.serie[min(p.serie)]
-    b = register.boligpriser()
-    return {"hentet": b.hentet, "kilde": "Danmarks Statistik, EJ56 (ejendomssalg) og PRIS8 (forbrugerprisindeks)",
+    if p.land == "SE":   # 014g
+        b = register.boligpriser_se()
+        tabel = "FastpiPSLanAr" if p.kategori == "smaahus" else "FastpiFritidRegAr"
+        hentet, kilde = b.hentet, f"SCB, {tabel} (fastighetsprisindex) og KPI (konsumentprisindex)"
+    else:
+        hentet = register.boligpriser().hentet
+        kilde = "Danmarks Statistik, EJ56 (ejendomssalg) og PRIS8 (forbrugerprisindeks)"
+    return {"hentet": hentet, "kilde": kilde,
             "omraade_navn": p.omraade_navn, "aarsag": p.aarsag, "fra": p.fra, "til": p.til,
             "forventet": p.forventet, "sigma": p.sigma,
             "serie": [[aar, round(v / foerste * 100, 1)] for aar, v in sorted(p.serie.items())]}
@@ -200,6 +224,10 @@ def _satser(res: Fremskrivning) -> list[dict]:
             b = register.boligpriser()
             satser.append({"id": id, "vaerdi": None, "enhed": "tabel", "kilde": b.kilder[id.split(".", 1)[1]],
                            "status": b.status})
+        elif id.startswith("boligpriser_se."):  # 014g: tabeller fra SCB
+            b = register.boligpriser_se()
+            satser.append({"id": id, "vaerdi": None, "enhed": "tabel", "kilde": b.kilder[id.split(".", 1)[1]],
+                           "status": b.status})
         elif id == "valuta.kurser":  # 014g: Nationalbankens kurser
             v = register.valutakurser()
             satser.append({"id": id, "vaerdi": None, "enhed": "tabel", "kilde": f"{v.kilde}, kurs {v.dato}",
@@ -211,7 +239,7 @@ def _satser(res: Fremskrivning) -> list[dict]:
     return satser
 
 
-def byg_visning(res: Fremskrivning) -> dict:
+def byg_visning(res: Fremskrivning, profil=None) -> dict:
     aldre = [a.alder for a in res.aar]
     serier = {noegle: [0.0] * len(res.aar) for noegle in KORT}
     detaljer: dict[str, list[dict]] = {noegle: [] for noegle in KORT}
@@ -350,7 +378,7 @@ def byg_visning(res: Fremskrivning) -> dict:
             "realfaktor": [1.0] * foran + [a.realfaktor for a in res.aar],
         },
         "formue": _formue(res),
-        "boliger": _boliger(res, bolig_advarsler),  # 014a
+        "boliger": _boliger(res, bolig_advarsler, profil),  # 014a
         "grundlag": {"type": res.antagelser.beregningsgrundlag,
                      "saet": register.post(res.satsaar, "raadet.saet").vaerdi["navn"]
                      if res.antagelser.beregningsgrundlag == "branchestandard" else None},

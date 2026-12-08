@@ -100,6 +100,11 @@ def kommuner() -> list[dict]:
     return sorted(({"noegle": k, "navn": v} for k, v in navne.items()), key=lambda k: k["navn"].casefold())
 
 
+def laen() -> list[dict]:
+    """Län i Sverige til boligens prisudvikling (014g), Riket først, som SCB opgør dem."""
+    return [{"kode": k, "navn": v} for k, v in register.boligpriser_se().laen.items()]
+
+
 def _data(guide_json: str, idag: str) -> tuple[dict, date]:
     try:
         data = json.loads(guide_json)
@@ -200,9 +205,9 @@ def _visninger(data: dict, dato: date):
     hus = _husstand(data, dato)
     if hus is None:
         profil, antagelser = til_kerne(data)
-        return byg_visning(kerne_beregn(profil, antagelser, _satsaar(), dato)), None, profil, None, None
+        return byg_visning(kerne_beregn(profil, antagelser, _satsaar(), dato), profil), None, profil, None, None
     profil, _, profil_b, _, h = hus
-    return byg_visning(h.a), byg_visning(h.b), profil, profil_b, h
+    return byg_visning(h.a, profil), byg_visning(h.b, profil_b), profil, profil_b, h
 
 
 # Prisen for resten (040): år, hvor det faste beløb falder mindre end et halvt hundrede kr. om måneden, er

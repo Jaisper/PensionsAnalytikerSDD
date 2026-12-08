@@ -98,3 +98,37 @@ inflationen" og "Sverige: tabel afklares".
    er stadig en boligudgift.
 5. **Bostadsrätt** venter til andelsboligen (014h). Skov og landbrug og ubebygget grund flyttes ud
    af 014g.
+
+## R307 Historisk prisudvikling for Sverige (SCB, læst 2026-12-07)
+
+Produktejeren ønsker (2026-12-07), at "historisk" også virker for svenske boliger med 014e's metode.
+Beslutning 3 gælder herefter kun andre lande end Danmark og Sverige.
+
+Kilde: SCB's statistikdatabas, PxWeb API v1 (`https://api.scb.se/OV0104/v1/doris/sv/ssd/`). Licens
+**CC0** ("Vi använder licensen CC0 för dessa data", scb.se/vara-tjanster/oppna-data). Hentes ved build
+af `scripts/hent_boligpriser.py se`, ingen kald under kørsel.
+
+| Brug | Tabel-id | Indhold | Enhed | Periode | Geografi |
+|---|---|---|---|---|---|
+| Permanente småhuse | `BO/BO0501/BO0501A/FastpiPSLanAr`, indhold `BO0501R5` | Fastighetsprisindex för permanenta småhus | indeks, 1990 = 100, årligt | 1990–2025 | 20 län + Riket ("08+09" = Kalmar og Gotlands län samlet) |
+| Fritidshuse | `BO/BO0501/BO0501A/FastpiFritidRegAr`, indhold `BO0501O1` | Fastighetsprisindex för fritidshus | indeks, 1981 = 100, årligt | 1975–2025 | 8 regioner + Riket, **ikke pr. län** |
+| KPI til og med 2025 | `PR/PR0101/PR0101A/KPItotM`, indhold `000004VU` | KPI, fastställda tal | indeks, 1980 = 100, månedligt | 1980M01–2025M12 (opdateres ikke længere) | Riket |
+| KPI fra 2026 | `PR/PR0101/PR0101A/KPI2020M1980`, indhold `000007MM` | Fastställda KPI-tal enl. 2020=100 ombasat till 1980=100 | indeks, 1980 = 100, månedligt | 2026M01– | Riket |
+
+Ingen huller i nogen serie (tjekket 2026-12-07). KPI skiftede basis i 2026; de to KPI-tabeller ligger på
+samme basis (1980 = 100) og kædes måned for måned. Årstallet er gennemsnittet af årets tolv måneder
+(som PRIS8's årsgennemsnit); kun hele år bruges.
+
+Real serie = indeks / KPI-årsgennemsnit. Fritidshusindekset starter i 1975, men KPI i 1980, så den reale
+serie for fritidshuse starter i 1980. Småhuse starter i 1990.
+
+**Geografi for fritidshuse.** Regionerne er kyst- og indlandsområder (fx "Södra ostkusten, Öland och
+Gotland"), som ikke følger länsgrænserne. Kun tre regioner svarer præcist til hele län: Stockholms län
+(01), Sydsverige (RIKS4 = Skåne og Blekinge) og Övre Norrland (RIKS8 = Västerbotten og Norrbotten).
+Fritidshuse i de län bruger regionen; i alle andre län bruges Riket med årsagen "ikke opgjort pr. län".
+
+**Boligtyper.** Parcelhus og rækkehus → permanente småhuse; sommerhus → fritidshuse. Ejerlejlighed
+(ägarlägenhet) har intet indeks og følger inflationen med årsag. Bostadsrätt er uden for 014g.
+
+**Valuta og inflation.** Den reale vækst måles mod svensk KPI, mens beløbene regnes om med fast kurs og
+fremskrives med den inflation, borgeren har valgt (forenkling `udland_svensk_real_vaekst`).

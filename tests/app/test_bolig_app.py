@@ -339,3 +339,65 @@ def test_andelsbolig_vises_med_boligafgift_og_uden_boligskat():
             x["ydelse_maaned"][i] + afgift["maaned"][i], abs=0.01)
     koder = {a["kode"] for a in v["boliger"]["advarsler"]}
     assert "ANDEL_FORBEHOLD" in koder and "BOLIG_RABAT_UKENDT" not in koder
+
+
+# ── 014g, del 1: prisforløbet står på hvert boligkort (ingen stille fallback) ─
+
+def prisforloeb(g, boligpris=None):
+    if boligpris:
+        g = {**g, "antagelser": {**(g.get("antagelser") or {}), "boligpris": boligpris}}
+    v = app.beregn(json.dumps(g), IDAG)["data"]
+    return {x["id"]: x["prisforloeb"] for x in v["boliger"]["liste"]}
+
+
+def test_prisforloeb_inflation_er_valgt():
+    p = prisforloeb(med(GUIDE, HUS, SVENSK))
+    assert p["hus"] == p["se"] == {"type": "inflation", "omraade_navn": None, "aarsag": "valgt", "land": None}
+
+
+def test_prisforloeb_historisk_for_dansk_og_svensk_og_inflation_for_andet_land_med_aarsag():
+    p = prisforloeb(med(GUIDE, HUS, SVENSK, SPANSK), "historisk")
+    assert p["hus"] == {"type": "historisk", "omraade_navn": "Landsdel Østjylland", "aarsag": None, "land": None}
+    assert p["se"] == {"type": "historisk", "omraade_navn": "Riket", "aarsag": None, "land": None}   # T314
+    assert p["es"] == {"type": "inflation", "omraade_navn": None, "aarsag": "land_uden_data", "land": "andet"}
+
+
+def test_prisforloeb_andelsbolig_foelger_inflationen_med_aarsag():
+    p = prisforloeb(med(GUIDE, ANDELSBOLIG), "historisk")
+    assert p["andel"] == {"type": "inflation", "omraade_navn": None, "aarsag": "andelsbolig", "land": None}
+
+
+def test_udland_uden_laan_har_konstant_frivaerdi_i_dagens_kroner():
+    se = {**SVENSK, "laan": []}
+    v = app.beregn(json.dumps(med(GUIDE, se)), IDAG)["data"]
+    f = v["boliger"]["liste"][0]["frivaerdi"]
+    assert max(f) - min(f) < 1        # værdien følger inflationen (forenkling udland_foelger_inflation)
+
+
+# ── 014g T314: Sverige med historisk prisudvikling gennem app og visning ─────
+
+def test_laenslisten_starter_med_riket():
+    l = app.laen()
+    assert l[0] == {"kode": "00", "navn": "Riket"} and len(l) == 21
+    assert {"kode": "12", "navn": "Skåne län"} in l
+
+
+def test_laen_oversaettes():
+    profil, _ = til_kerne(med(GUIDE, {**SVENSK, "laen": "12"}))
+    assert profil.boliger[0].laen == "12"
+    assert til_kerne(med(GUIDE, SVENSK))[0].boliger[0].laen is None
+
+
+def test_sverige_historisk_vises_med_scb_som_kilde():
+    p = prisforloeb(med(GUIDE, HUS, {**SVENSK, "laen": "12"}, SPANSK), "historisk")
+    assert p["se"] == {"type": "historisk", "omraade_navn": "Sydsverige", "aarsag": None, "land": None}
+    assert p["es"]["aarsag"] == "land_uden_data"
+    g = {**med(GUIDE, {**SVENSK, "laen": "12"}), "antagelser": {**(GUIDE.get("antagelser") or {}), "boligpris": "historisk"}}
+    x = app.beregn(json.dumps(g), IDAG)["data"]["boliger"]["liste"][0]["prisudvikling"]
+    assert "SCB" in x["kilde"] and "KPI" in x["kilde"] and x["hentet"] == "2026-12-07"
+    assert x["serie"][0] == [1980, 100]
+
+
+def test_ugyldigt_laen_ved_feltet():
+    r = app.beregn(json.dumps(med(GUIDE, {**SVENSK, "laen": "99"})), IDAG)
+    assert not r["ok"] and r["fejl"]["felt"] == "boliger[se].laen"
