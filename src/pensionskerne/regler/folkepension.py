@@ -40,9 +40,10 @@ def fradrag_forhoejelse(gift: bool, o: Regelopslag) -> float:
 
     Forhøjelsen nedsættes med lige store trin hvert år og er 0 fra `nul_aar`.
     """
-    beloeb = o.v("fp.fradrag_forhoejelse.gift" if gift else "fp.fradrag_forhoejelse.enlig")
+    id = "fp.fradrag_forhoejelse.gift" if gift else "fp.fradrag_forhoejelse.enlig"
+    beloeb = o.v(id)
     nul_aar = o.v("fp.fradrag_forhoejelse.nul_aar")
-    andel = max(0, nul_aar - o.kalenderaar) / (nul_aar - o.satsaar)
+    andel = max(0, nul_aar - o.kalenderaar) / (nul_aar - o.postens_aar(id))  # trin fra beløbets eget satsår
     return beloeb * min(1.0, andel)
 
 

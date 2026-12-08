@@ -55,8 +55,9 @@ def metode() -> dict:
         "satsaar": aar,
         "forklaringer": katalog(),
         "forenklinger": [asdict(f) for f in register.forenklinger()],
+        # 044: poster uden en offentliggjort sats for året arves fra et tidligere satsår ("aar").
         "satser": [{"id": p.id, "vaerdi": p.vaerdi if p.enhed != "tabel" else None, "enhed": p.enhed,
-                    "kilde": p.kilde, "status": p.status} for p in register.poster(aar)],
+                    "kilde": p.kilde, "status": p.status, "aar": a} for a, p in register.poster_med_aar(aar)],
     }
 
 
