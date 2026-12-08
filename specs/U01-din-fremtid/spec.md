@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-08
 
-**Status**: Draft. Afklaringerne Q1–Q4 nedenfor skal besvares før plan.
+**Status**: Draft. Afklaret 2026-12-08 (Q1–Q4), klar til plan.
 
 **Input**: Produktspecen [U00-ung](../U00-ung/spec.md), delfeature U01 (P1), User Story 1, FR-002 til
 FR-004, FR-007 og FR-010, SC-002 og SC-004. Research: [research.md](research.md).
@@ -49,7 +49,7 @@ Ikke med (kommer senere):
 | Månedsløn pr. arbejdsfunktion (DISCO, 4 cifre) | Danmarks Statistik, Statistikbanken LONS20, "Standardberegnet månedsfortjeneste", alle sektorer, køn i alt | data, hentes ved build (R1) |
 | Månedsløn pr. uddannelse (til "andet") | Statistikbanken LONS11 | data (R1) |
 | Aldersprofil | Statistikbanken LONS50, 5-årsgrupper 20–60+ | data (R2) |
-| Pensionsandel pr. fag | LONS20: "Pension inkl. ATP pr. standard time" ÷ (standardberegnet timefortjeneste − pension) | data (R3); alternativ: overenskomst (Q1) |
+| Pensionsandel pr. fag | LONS20: "Pension inkl. ATP pr. standard time" ÷ (standardberegnet timefortjeneste − pension) | data (R3); overenskomst kun som kontrol (Q1) |
 | Real lønvækst frem i tiden | Finansministeriet, langsigtet fremskrivning | antagelse, vist (R4) |
 | Afkast, inflation, omkostninger, PAL-skat | Rådet for Afkastforventninger og registret (035, U08) | findes |
 | Folkepensionsalder pr. halvårgang | `fp.folkepensionsalder.forventet` og `.anbefaling` (U08) | findes |
@@ -69,25 +69,23 @@ persondata; alt er aggregeret og offentligt (Princip XI).
 3. **Depot** år for år med pensionens tre reale stier (U08 `pensionens_afkast`), til tidligste
    udbetaling eller folkepensionsalder.
 4. **Udbetaling**: kernen `beregn` med en pensionistprofil ved folkepensionsalderen: depotet som
-   arbejdsmarkedspension (fordeling: Q3), folkepension, ATP, enlig. Resultatet er kr./md. efter skat
+   arbejdsmarkedspension (livsvarig, Q3), folkepension, ATP, enlig. Resultatet er kr./md. efter skat
    i dagens kroner. Satsåret er det seneste i registret; satserne antages at følge lønudviklingen
    (forenkling).
 
 ## Clarifications
 
-### Til afklaring (forslag først)
+### Session 2026-12-08
 
-- **Q1 Pensionsprocent: statistik eller overenskomst?** U00 sagde overenskomst. Forslag: **Danmarks
-  Statistiks lønstatistik** (LONS20) som standard. Den dækker alle fag ens, hentes ved build med kilde og
-  år, og indeholder både arbejdsgivers og eget bidrag. Overenskomsten bruges som kontrol for de
-  10 største fag i research. Ulempe: et gennemsnit for faget, ikke den enkelte overenskomst.
-- **Q2 Lønkurve: fag × fælles aldersprofil?** Statistikbanken har ingen tabel med løn efter både
-  uddannelse/fag og alder (R2). Forslag: fagets niveau (LONS20) × én fælles aldersprofil (LONS50), som
-  forenkling, vist. Borgeren kan rette startløn og løn ved 40.
-- **Q3 Hvordan udbetales arbejdsmarkedspensionen?** Forslag: som i en typisk arbejdsmarkedsordning,
-  **livsvarig pension** for hele depotet, som forenkling. Alternativ: delt i livsvarig og ratepension
-  (fx 10 år).
-- **Q4 Hvornår starter indbetalingen?** Forslag: fra første job efter uddannelsen, med fagets
+- Q: Pensionsprocent: statistik eller overenskomst? → A: **Danmarks Statistiks lønstatistik (LONS20)**
+  som standard, med arbejdsgivers og eget bidrag, hentet ved build med kilde og år. Overenskomsten
+  bruges kun som kontrol for de 10 største fag i research. Det er et gennemsnit for faget, ikke den
+  enkelte overenskomst, og det skal stå i forklaringen.
+- Q: Lønkurve? → A: **Fagets niveau (LONS20) × én fælles aldersprofil (LONS50)**, vist som forenkling.
+  Borgeren kan rette startløn og løn ved 40.
+- Q: Hvordan udbetales arbejdsmarkedspensionen? → A: **Livsvarig pension for hele depotet**, som
+  forenkling.
+- Q: Hvornår starter indbetalingen? → A: **Fra første job efter uddannelsen**, med fagets
   uddannelseslængde fra kataloget. Borgeren kan sætte "jeg arbejder allerede".
 
 ## User Scenarios & Testing *(mandatory)*
