@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-08
 
-**Status**: Draft. Afklaret 2026-12-08 (Q1–Q4), klar til plan.
+**Status**: Implementeret 2026-12-09 (plan.md, tasks.md). Afventer review.
 
 **Input**: Produktspecen [U00-ung](../U00-ung/spec.md), delfeature U01 (P1), User Story 1, FR-002 til
 FR-004, FR-007 og FR-010, SC-002 og SC-004. Research: [research.md](research.md).

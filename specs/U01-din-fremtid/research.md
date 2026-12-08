@@ -29,6 +29,9 @@ Eksempler, månedsløn 2025 (alle aldre):
 
 Pensionsandel = `PENSST` ÷ (`STAND` − `PENSST`), dvs. pension i procent af lønnen uden pension.
 
+Månedslønnen i tabellen er inkl. pension. Siden viser og regner med lønnen **uden pension**:
+`MDRSNIT` × (`STAND` − `PENSST`) ÷ `STAND` (sygeplejerske 45.353 kr.), og indbetalingen er den løn × andelen.
+
 ## R2 Aldersprofil – afklaret, med forenkling
 
 Statistikbanken har **ingen tabel med løn efter både fag/uddannelse og alder**. LONS11 (uddannelse)
@@ -99,5 +102,10 @@ PDF-publikationer er ikke omfattet.
 ## Uverificeret
 
 - Overenskomsternes pensionsprocent for de største fag (Q1).
-- Om satserne bør antages at følge lønudviklingen eller priserne frem til pensionsalderen (forenkling i
-  modellen, punkt 4).
+- Uddannelsernes normerede længde i `ung_fag.toml` (UddannelsesGuiden, ikke efterprøvet pr. uddannelse; status
+  "uverificeret" i kataloget).
+- Valget af DISCO-kode for fag, hvor flere koder er mulige (fx social- og sundhedsassistent som 5321, pædagog som
+  2343).
+- Satserne antages at følge lønudviklingen frem til pensionsalderen (forenkling `ung_satser_foelger_loennen`).
+  Det er satsreguleringen i dag, men folkepensionen i dagens kroner bliver derved ca. 1,8 gange så stor for
+  årgang 2001. Bør vurderes af produktejeren.

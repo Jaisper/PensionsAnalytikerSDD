@@ -17,7 +17,7 @@ Test først (Princip IV). Plan: [plan.md](plan.md).
 
 ## Trin 3: app og side
 
-- [ ] T107 `app.din_fremtid`, `app.fagkatalog` og worker.
-- [ ] T108 `/ung/fremtid/`: fire spørgsmål, hovedtal, opdeling, "én ting", graf og tabel, forklaringer. Links
+- [x] T107 `app.din_fremtid`, `app.fagkatalog` og worker.
+- [x] T108 `/ung/fremtid/`: fire spørgsmål, hovedtal, opdeling, "én ting", graf og tabel, forklaringer. Links
   mellem siderne.
-- [ ] T109 Browsertest: under 1 s, Pyodide = CPython, axe, 360 px (SC-104). Hele suiten (SC-105).
+- [x] T109 Browsertest: under 1 s, Pyodide = CPython, axe, 360 px (SC-104). Hele suiten (SC-105).

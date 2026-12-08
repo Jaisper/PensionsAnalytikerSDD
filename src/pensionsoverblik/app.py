@@ -643,6 +643,87 @@ def ung(svar_json: str, idag: str) -> dict:
     })
 
 
+def fagkatalog() -> dict:
+    """Ungs fagkatalog (feature U01): id, navn og søgeord, i katalogets rækkefølge."""
+    from pensionskerne.fremtid import fagkatalog as katalog
+
+    return _ok({"fag": katalog()})
+
+
+def din_fremtid(svar_json: str, idag: str) -> dict:
+    """Ung, din fremtid på 2 minutter (feature U01). Input: fødselsår og -måned ("ÅÅÅÅ-MM"), fag, evt. startløn og
+    løn ved 40 år (kr. om måneden uden pension), om der er pension fra arbejdsgiveren og evt. procenten, om man
+    arbejder allerede, og scenarie for folkepensionsalderen. Alle beløb pr. måned i dagens kroner, afrundet."""
+    from pensionskerne.fremtid import din_fremtid as kerne
+    from pensionskerne.opsparing import NIVEAUER
+
+    def beloeb(navn: str) -> float | None:
+        v = data.get(navn)
+        if v in (None, ""):
+            return None
+        try:
+            return float(str(v).replace(".", "").replace(" ", ""))
+        except ValueError:
+            raise UgyldigtInput(navn, "Skriv et beløb i kroner")
+
+    try:
+        data = json.loads(svar_json)
+        dato = date.fromisoformat(idag)
+        try:
+            aar, maaned = (int(x) for x in str(data.get("foedt") or "").split("-"))
+            foedt = date(aar, maaned, 1)
+        except ValueError:
+            raise UgyldigtInput("foedt", "Vælg år og måned, du er født")
+        if not data.get("fag"):
+            raise UgyldigtInput("fag", "Vælg dit fag, eller det der ligner mest")
+        if data.get("har_pension") is False:
+            andel = 0.0
+        elif data.get("pension_pct") in (None, ""):
+            andel = None
+        else:
+            try:
+                andel = float(str(data["pension_pct"]).replace(",", ".")) / 100
+            except ValueError:
+                raise UgyldigtInput("pensionsandel", "Skriv en procent")
+        scenarie = "anbefaling" if data.get("scenarie") == "anbefaling" else "gaeldende"
+        r = kerne(foedt, dato, str(data["fag"]), _satsaar(), startloen=beloeb("startloen"), loen_40=beloeb("loen_40"),
+                  pensionsandel=andel, arbejder_allerede=bool(data.get("arbejder_allerede")), scenarie=scenarie)
+    except UgyldigtInput as e:
+        return _fejl("ugyldigt_input", e.besked, e.felt)
+    if r.henvis:
+        return _ok({"henvis": True})
+    loen = register.ung_loen()
+    f = r.fag
+    fp_kilde = (register.ung_poster()["fp.folkepensionsalder.forventet" if scenarie == "gaeldende"
+                                      else "fp.folkepensionsalder.anbefaling"].kilde
+                if r.status == "forventet" else register.post(_satsaar(), "fp.folkepensionsalder").kilde)
+    saet = register.post(_satsaar(), "raadet.saet")
+    return _ok({
+        "henvis": False,
+        "fag": {"id": f.id, "navn": f.navn, "fra_uddannelse": f.fra_uddannelse, "aar": loen["aar"],
+                "kilde": loen[f"kilde_{f.kilde}"]},
+        "horisont": {"folkepensionsalder": r.folkepensionsalder, "status": r.status, "scenarie": scenarie,
+                     "tidligste_udbetaling": r.tidligste_udbetaling, "udbetaling_alder": r.udbetaling_alder,
+                     "alder": round(r.alder, 2), "kilde": fp_kilde},
+        "loen": {"start_job": round(r.start_job, 2), "startloen": round(r.startloen), "loen_40": round(r.loen_40),
+                 "pensionsandel": round(r.pensionsandel, 4), "egne": list(r.egne),
+                 "vaekst": register.ung_poster()["ung.real_loenvaekst"].vaerdi,
+                 "kurve": {"alder": [round(a) for a, _ in r.loen], "maaned": [round(l / 12) for _, l in r.loen]}},
+        "pension": {n: {"netto": round(p.netto), "folkepension": round(p.folkepension), "atp": round(p.atp),
+                        "arbejdsmarkedspension": round(p.arbejdsmarkedspension),
+                        "modregning": round(r.modregning[n]), "depot": round(r.depot[n])}
+                    for n, p in r.pension.items()},
+        "uden_pension": round(r.uden_pension.netto),
+        "depot": {n: {"alder": [round(a) for a, _ in r.forloeb[n]], "depot": [round(d) for _, d in r.forloeb[n]]}
+                  for n in NIVEAUER},
+        "en_ting": {"ekstra": round(r.en_ting["ekstra"]), "mere": round(r.en_ting["mere"])},
+        "afkast": {"kilde": saet.kilde, "dato": saet.vaerdi["udgivet"]},
+        "forenklinger": [{"titel": x.titel, "beskrivelse": x.beskrivelse, "betydning": x.betydning}
+                         for x in register.forenklinger() if f"forenkling:{x.id}" in r.flag],
+        "flag": list(r.flag),
+    })
+
+
 def boligstrategier(guide_json: str, idag: str) -> dict:
     """Lånestrategier for helårsboligen (feature 014i) med din nuværende plan. Pr. strategi: målet (kr./md., dagens
     kroner, afrundet som hovedtallet), forskellen til "behold", største ydelse (kr./md.), friværdi og restgæld ved
