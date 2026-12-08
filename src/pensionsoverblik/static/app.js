@@ -2330,7 +2330,8 @@ function tegnMetode() {
   const STATUS = { verificeret: "Bekræftet i lov eller hos myndighed", sekundaer: "Fra en sekundær kilde", uverificeret: "Ikke bekræftet" };
   const vaerdi = (s) => (s.vaerdi === null ? "tabel" : s.enhed === "brok" ? procent(s.vaerdi) : s.enhed === "kr_aar" ? `${kr(s.vaerdi)} kr.` : decimal(s.vaerdi));
   $("#metode-satser").replaceChildren(tabel(`Satser og kilder for ${m.satsaar}`, ["Sats", "Værdi", "Status", "Kilde"],
-    m.satser.map((s) => [SATS_NAVNE[s.id] || s.id, vaerdi(s), STATUS[s.status], s.kilde])));
+    m.satser.map((s) => [SATS_NAVNE[s.id] || s.id, s.aar === m.satsaar ? vaerdi(s) : `${vaerdi(s)} (${s.aar}, reguleres)`,
+      STATUS[s.status], s.kilde])));
 }
 
 async function hentEksport(slags) {

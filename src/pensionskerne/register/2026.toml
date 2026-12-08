@@ -137,24 +137,24 @@ reguleres = true
 
 [[post]]
 id = "skat.seniorfradrag.sats"
-vaerdi = 0.014
+vaerdi = 0.085
 enhed = "brok"
-kilde = "Ligningsloven § 9 J, stk. 5 og 6 (gældende lov, indkomstår 2026–2028); Den juridiske vejledning C.A.4.3.7, version 3.16. Finanslovsaftalen for 2026 vil hæve satsen til 8,5 pct.; lovforslaget er ikke vedtaget (26.10.2026)"
+kilde = "Ligningsloven § 9 J, stk. 6, efter L 36 (2026/1), vedtaget 12.11.2026 med virkning fra indkomståret 2026; Skatteministeriet, satser og beløbsgrænser i ligningsloven (18.11.2026): 8,5 pct. i 2026 og 2027, 10 pct. fra 2030; skat.dk, beskæftigelses- og jobfradrag"
 status = "verificeret"
 
 [[post]]
 id = "skat.seniorfradrag.maks"
-vaerdi = 6100
+vaerdi = 37000
 enhed = "kr_aar"
-kilde = "Ligningsloven § 9 J, stk. 5 og 6 (grundbeløb 4.400 kr., 2010-niveau, reguleret efter PSL § 20); Den juridiske vejledning C.A.4.3.7: 6.100 kr. i 2026"
+kilde = "Ligningsloven § 9 J, stk. 6, efter L 36 (2026/1): grundbeløb 26.900 kr. (2010-niveau), reguleret efter PSL § 20; Skatteministeriet, satser og beløbsgrænser i ligningsloven (18.11.2026): 37.000 kr. i 2026"
 status = "verificeret"
 reguleres = true
 
 [[post]]
 id = "skat.seniorfradrag.aar_foer_fp"
-vaerdi = 2
+vaerdi = 5
 enhed = "aar"
-kilde = "Ligningsloven § 9 J, stk. 5: de to seneste indkomstår før folkepensionsalderen; bortfalder i det indkomstår, hvor folkepensionsalderen nås (Den juridiske vejledning C.A.4.3.7)"
+kilde = "Ligningsloven § 9 J, stk. 5, efter L 36 (2026/1), vedtaget 12.11.2026 med virkning fra 2026: perioden udvidet fra to til fem år; skat.dk: 'alle i beskæftigelse med 1–5 år til folkepensionsalderen'; ikke i det indkomstår, hvor folkepensionsalderen nås (Den juridiske vejledning C.A.4.3.7)"
 status = "verificeret"
 
 [[post]]
@@ -350,9 +350,8 @@ status = "verificeret"
 id = "tp.arbejdsindkomst.bundfradrag"
 vaerdi = 122004
 enhed = "kr_aar"
-kilde = "Lov om social pension (personlig tillægsprocent); borger.dk, \"Din personlige tillægsprocent\": for folkepensionister indgår de første 122.004 kr. (2026) af egen arbejdsindkomst ikke. Egen arbejdsindkomst indgår ikke i pensionstillæggets indtægtsgrundlag (L 117, 2022-23)"
+kilde = "Lov om social pension (personlig tillægsprocent); borger.dk, \"Din personlige tillægsprocent\": for folkepensionister indgår de første 122.004 kr. (2026) af egen arbejdsindkomst ikke. Egen arbejdsindkomst indgår ikke i pensionstillæggets indtægtsgrundlag (L 117, 2022-23). bm.dk, satser for 2026 (folkepension), note: 'op til 122.004 kr. i indtægt ved personligt arbejde. Beløbet reguleres ikke.' (044)"
 status = "verificeret"
-reguleres = true
 
 [[post]]
 id = "tp.enlig.bund"

@@ -57,13 +57,15 @@ def test_loen_giver_raekker_fra_i_dag_med_am_bidrag_og_skat():
     assert kilde(res.aar_ved(64), "loen") is None
 
 
-def test_seniorfradraget_gives_de_to_sidste_aar():
+def test_seniorfradraget_gives_de_fem_sidste_aar():
+    # Ændret i 044: L 36 (vedtaget 12.11.2026 med virkning fra 2026) gav 8,5 % i fem år i stedet for
+    # 1,4 % i to år (Skatteministeriet, satser i ligningsloven; skat.dk, beskæftigelses- og jobfradrag).
     res = regn(person(Loen(500_000, stop_alder=68)))
-    skat = {alder: kilde(res.aar_ved(alder), "loen").skat for alder in (65, 66, 67)}
-    # Folkepensionsalder 68: fradraget gives som 66- og 67-årig. 1,4 % af 500.000 = 7.000 kr. > loftet.
+    skat = {alder: kilde(res.aar_ved(alder), "loen").skat for alder in (62, 63, 67)}
+    # Folkepensionsalder 68: fradraget gives som 63- til 67-årig. 8,5 % af 500.000 = 42.500 kr. > loftet.
     forskel = O.v("skat.seniorfradrag.maks") * O.kommuneskat("aarhus")
-    assert skat[65] - skat[66] == pytest.approx(forskel)
-    assert skat[66] == pytest.approx(skat[67])
+    assert skat[62] - skat[63] == pytest.approx(forskel)
+    assert skat[63] == pytest.approx(skat[67])
 
 
 def test_pensionsindbetaling_fradrages_og_stopper_ved_stopalderen():
