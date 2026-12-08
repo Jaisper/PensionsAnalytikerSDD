@@ -66,16 +66,26 @@ arbejdsgiveren administrerer. Private ordninger uden om arbejdsgiveren er ikke m
 - Unge har lavere andel (20–24 år: 9,7 %; 25–29: 12,2 %), fordi pensionen ofte først starter efter
   en karens eller et vist antal år. Første version bruger fagets andel fra første job (forenkling);
   aldersprofilen for pensionsandelen kan komme senere.
-- ATP er med i tallet. ATP regnes af kernen, så ATP-bidraget trækkes ud (beløb fra registret,
-  afklares i planen).
+- ATP er med i tallet. ATP regnes af kernen, så ATP-bidraget trækkes ud: A-sats for månedslønnede med
+  mindst 117 timer pr. måned, 297 kr. pr. måned i 2026 (lønmodtager 99 kr., arbejdsgiver 198 kr.). **Afklaret.**
+  Kilde: borger.dk, "ATP-satser for 2026 i privat virksomhed"
+  (https://www.borger.dk/pension-og-efterloen/atp-livslang-pension-oversigt/atp-bidraget/atp-satser-for-privat-virksomhed),
+  samme tal på virk.dk, "Gældende satser for ATP-bidrag" (https://virk.dk/vejledning/atp/atp-arbejdsgiver/atp-satser/).
 
 Overenskomster som kontrol (Q1): **uverificeret**. Skal læses for de 10 største fag, før tallene
 vises med kilde.
 
-## R4 Real lønvækst – uverificeret
+## R4 Real lønvækst – afklaret
 
-U00 peger på Finansministeriets langsigtede fremskrivning. Den konkrete rate og kilde er ikke slået op
-endnu. Indtil da er raten en antagelse i registret med status "uverificeret", og siden viser den.
+Finansministeriet, "Nøgletalskatalog", notat juni 2026, s. 2: "Udvikling i reallønnen, langt sigt" **1,2 pct.**
+Fodnote 1: "Med langt sigt henvises der til den gennemsnitlige vækstrate i perioden 2026-2130 i den seneste
+mellemfristede fremskrivning, DK2035 – Et stærkt Danmark i en usikker verden, februar 2026 (loftsforløbet)."
+Fodnote 2: "Reallønnen er opgjort som den gennemsnitlige timeløn i industrien deflateret med
+forbrugerprisindekset." Timeproduktiviteten for hele økonomien er 1,0 pct. på langt sigt.
+
+- Kilde: https://fm.dk/media/4tkj2o4w/noegletalskatalog_juni-2026.pdf
+- Registret: `ung.real_loenvaekst` = 0,012, verificeret. Satserne antages at følge lønnen, så de vokser med samme
+  rate i dagens kroner (forenkling `ung_satser_foelger_loennen`).
 
 ## R5 Licens – afklaret
 
@@ -89,7 +99,5 @@ PDF-publikationer er ikke omfattet.
 ## Uverificeret
 
 - Overenskomsternes pensionsprocent for de største fag (Q1).
-- Real lønvækst (R4).
-- ATP-bidraget, der skal trækkes ud af pensionsandelen (R3).
 - Om satserne bør antages at følge lønudviklingen eller priserne frem til pensionsalderen (forenkling i
   modellen, punkt 4).
