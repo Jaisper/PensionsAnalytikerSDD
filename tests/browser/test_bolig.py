@@ -1,6 +1,7 @@
 """014a T013–T014: boligerne på deres egen side i guiden og i resultatet (FR-010, FR-014, SC-007)."""
 import json
 import time
+from datetime import date
 
 import pytest
 
@@ -654,5 +655,10 @@ def test_boligskattegaeld_i_tre_dele_og_pensionistlaan(side):
     b = side.evaluate("([g, d]) => kald('beregn', g, d)", [g, IDAG])
     c = app.beregn(g, IDAG)
     assert b["data"]["boliger"] == c["data"]["boliger"]
-    assert c["data"]["boliger"]["liste"][0]["gaeld_gammel"][0] == 20_000
+    # Den rentefri gæld står i dagens kroner: 20.000 kr. gange årets realfaktor fra kernen
+    from pensionskerne import beregn
+    from pensionsoverblik.oversaet import til_kerne
+    profil, ant = til_kerne(json.loads(g))
+    realfaktor = beregn(profil, ant, 2026, date.fromisoformat(IDAG)).aar[0].realfaktor
+    assert c["data"]["boliger"]["liste"][0]["gaeld_gammel"][0] == pytest.approx(20_000 * realfaktor)
     assert side.fejl == []
