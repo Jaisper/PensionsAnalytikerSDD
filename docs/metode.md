@@ -11,7 +11,7 @@ den er. Ændres koden, skal dokumentet følge med.
 
 <!-- /teknisk -->
 
-**Gælder for** satsår 2026.
+**Gælder for** satsår 2026 og 2027. Hvert år regnes med sine egne satser (afsnit 5.2).
 
 **Satser og kilder** står ikke her. De ligger ét sted, i regelregistret, med kilde og status pr. sats
 (afsnit 5). Borgeren og revisor kan se dem i løsningen under "Sådan regner PensionsAnalytikeren"
@@ -475,8 +475,12 @@ Domænegrundlaget<!-- teknisk --> ([`beregningskerne.md`](domaene/beregningskern
 
 Beregningen henter alle satser gennem én indgang til registret:
 
-- Værdien hentes for det kalenderår, der regnes. Er posten et beløb, der reguleres, ganges med
-  reguleringsfaktoren (1 + satsregulering)^(kalenderår − satsår).
+- Værdien hentes for det kalenderår, der regnes (044). Året bruger sit eget satsår, hvis det findes i
+  registret: 2026 regnes med 2026-satserne og 2027 med 2027-satserne. Senere år bruger det nyeste satsår.
+- Har satsåret ikke en værdi for en post endnu (fx sociale satser, der først offentliggøres i december),
+  bruges værdien fra det nyeste tidligere satsår. Metodesidens tabel viser året ved den slags satser.
+- Er posten et beløb, der reguleres, ganges med reguleringsfaktoren
+  (1 + satsregulering)^(kalenderår − postens satsår).
 - Hvert opslag og hver antagelse noteres i årets **sporing**, og resultatet har den samlede sporing. Det er
   den, borgeren ser under "Sådan har vi regnet".
 - Poster, der ikke er verificerede, sætter automatisk et **flag** på året. I streng tilstand afvises de.
@@ -594,7 +598,8 @@ folkepensionsalderen nås, udbetales den fra måneden efter fødselsdagen (andel
 **3. Løn** (017): AM-bidrag af hele lønnen (AMBL § 1<!-- teknisk -->, `skat.am_bidrag`<!-- /teknisk -->). Indbetaling til rate- og livsvarig
 pension fradrages i den personlige indkomst (regnet som arbejdsgiverordning, forenkling).
 Beskæftigelses-, job- og seniorfradrag (LL §§ 9 J og 9 K) er ligningsmæssige fradrag og nedsætter kun
-grundlaget for kommune- og kirkeskat.
+grundlaget for kommune- og kirkeskat. Seniorfradraget gives i de fem år før folkepensionsalderen (L 36,
+vedtaget 12.11.2026 med virkning fra 2026).
 
 **4. Indtægtsgrundlaget** (lov om social pension § 29<!-- teknisk -->, `indtaegtsgrundlag`<!-- /teknisk -->):
 skattepligtige private pensionsudbetalinger + ATP + kapitalindkomst (bufferens og opsparingens afkast og

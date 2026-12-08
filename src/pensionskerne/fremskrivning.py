@@ -525,7 +525,7 @@ def beregn(
             o = aarets_opslag.get(alder) or aarets_opslag.setdefault(alder, opslag(alder))
             kommuneskat = o.kommuneskat(profil.kommune)
             kirkeskat = o.kirkeskat(profil.kommune) if profil.folkekirkemedlem else 0.0
-            if kalenderaar > satsaar:
+            if o.kalenderaar > o.satsaar:
                 o.antagelse("satsregulering", satsregulering)
             if alder == tabel_start and bank_foer_udbetaling:
                 o.marker("forenkling:opsparing_skat_foer_udbetaling")

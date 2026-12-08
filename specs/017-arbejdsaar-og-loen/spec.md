@@ -85,7 +85,7 @@ Forslagene er godkendt af projektejeren. Spørgsmål 4 er slået op.
 Nye satser SKAL ind i regelregistret med kilde og status, før der merges (Princip II):
 - beskæftigelsesfradrag (12,75 %, 63.300 kr.)
 - jobfradrag (4,5 %, 235.200 kr., 3.100 kr.)
-- seniorfradrag (1,4 %, 6.100 kr., to år)
+- seniorfradrag (1,4 %, 6.100 kr., to år; fra 044: 8,5 %, 37.000 kr., fem år efter L 36, vedtaget 12.11.2026)
 - tillægsprocentens bundfradrag for arbejdsindkomst (122.004 kr.)
 
 ## User Scenarios & Testing *(mandatory)*

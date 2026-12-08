@@ -64,7 +64,7 @@ def test_k4_streng_tilstand_afviser_sekundaer_kilde():
 
 
 def test_register_api():
-    assert register.satsaar() == [2026]
+    assert register.satsaar() == [2026, 2027]  # 044
     assert register.post(2026, "skat.bundskat").vaerdi == 0.1201
     assert len(register.kommuner(2026)) == 100  # 98 + 2 aliaser
     assert pensionskerne.beregn is beregn
