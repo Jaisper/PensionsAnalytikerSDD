@@ -113,6 +113,10 @@ def _boliger(res: Fremskrivning, advarsler: list[dict], profil=None) -> dict | N
             "vaerdi": serie(lambda b: b.vaerdi), "frivaerdi": serie(lambda b: b.frivaerdi),
             "indefrosset_gaeld": serie(lambda b: b.indefrosset_gaeld),
             "indefrosset_maaned": serie(lambda b: b.indefrosset / MAANEDER),
+            # 014k: boligskattegælden i tre dele og årets pensionistlån
+            "gaeld_gammel": serie(lambda b: b.gaeld_gammel), "gaeld_indefrysning": serie(lambda b: b.gaeld_indefrysning),
+            "gaeld_pensionistlaan": serie(lambda b: b.gaeld_pensionistlaan),
+            "pensionistlaan_maaned": serie(lambda b: b.pensionistlaan / MAANEDER),
             "ydelse_maaned": serie(lambda b: b.ydelse / MAANEDER),  # 014b
             "restgaeld": serie(lambda b: b.restgaeld),
             # 014e: værdi og friværdi ved lav og høj prisudvikling, og områdets reale prisindeks (første år = 100)
@@ -135,6 +139,7 @@ def _boliger(res: Fremskrivning, advarsler: list[dict], profil=None) -> dict | N
                 ("grundskyld", "Grundskyld", lambda b: b.grundskyld),
                 ("skatterabat", "Skatterabat", lambda b: -b.skatterabat),
                 ("indefrosset", "Indefrosset (lånt af staten)", lambda b: -b.indefrosset),
+                ("pensionistlaan", "Pensionistlån til grundskylden", lambda b: -b.pensionistlaan),  # 014k
                 ("rente_bidrag", "Rente og bidrag", lambda b: b.rente + b.bidrag),
                 ("tilskrevet", "Renter lagt til gælden", lambda b: -b.tilskrevet),                 # 014d
                 ("afdrag", "Afdrag", lambda b: b.afdrag),

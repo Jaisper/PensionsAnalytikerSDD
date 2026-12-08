@@ -62,6 +62,9 @@ skifter til enlig-satser, livrenten kan ophøre, og skattefordelene mellem ægte
   overgangsregler i dødsåret og de tre måneder efter.
 - **FR-002**: Livrentens dækning er et input pr. ordning. Uden oplysning ophører den (forsigtigt).
 - **FR-003**: Alle nye satser og frister i registret med kilde (Princip II).
+- **014k (2026-12-08)**: Ved dødsfald kan en efterlevende ægtefælle overtage pensionistlånet, så det
+  ikke forfalder (014 research-014k R902). Efterladte MUST vise, om ægtefællen kan bære boligudgiften
+  med grundskylden betalt eller lånt videre.
 
 ## Afhængigheder og størrelse
 

@@ -849,6 +849,20 @@ status = "verificeret"
 # ── Feature 014c: salg og køb af bolig ───────────────────────────────────────
 
 [[post]]
+id = "ejendom.indefrysning.rente_gammel"
+vaerdi = 0.0
+enhed = "brok"
+kilde = "Lån for indefrosne grundskyldsstigninger 2018–2023 ligger i kommunerne og 'er fortsat rentefri' (Vurderingsportalen, indefrysningslån, læst 2026-12-08). Nordea (15.4.2025) forventede forrentning i løbet af 2026; ingen myndighed har bekræftet det (014k, research-014k R901)"
+status = "verificeret"
+
+[[post]]
+id = "ejendom.pensionistlaan.rente"
+vaerdi = 0.0216
+enhed = "brok"
+kilde = "ESL §§ 53–55 og 57–65 (lov nr. 678 af 3.6.2023, ændret ved lov nr. 1214/2024); Vurderingsportalen, pensionistlån: samme rente som indefrysningslån, 'I 2026: 2,16 %'; 'Der opkræves ikke renters rente af pensionistlån'"
+status = "verificeret"
+
+[[post]]
 id = "bolig.salg.omkostninger_andel"
 vaerdi = 0.04
 enhed = "brok"

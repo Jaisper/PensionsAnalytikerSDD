@@ -136,7 +136,12 @@ class Bolig:
     ejerandel: float = 1.0              # profilens andel (0–1)
     skatterabat: float | None = None    # kr. pr. år, fast i kroner (ESL § 40, stk. 5); None = ikke oplyst
     indefrysning_aar: float | None = None   # årets indefrosne beløb; None = ikke oplyst
-    indefrosset_gaeld: float | None = None  # samlet indefrosset gæld i dag (primo)
+    indefrosset_gaeld: float | None = None  # indefrysningslån fra 2024 i dag (primo); ældre input: al gæld
+    # 014k: boligskattegælden i tre dele (boligskattelaan.skat.dk). Hver del har sin rente i registret.
+    indefrosset_gaeld_gammel: float | None = None  # gamle lån for grundskyld 2018–2023 hos kommunen
+    pensionistlaan_gaeld: float | None = None      # pensionistlån i dag (hovedstol og tilskrevne renter)
+    pensionistlaan: bool = False                   # lån til grundskylden fra folkepensionsalderen (ESL §§ 53–65)
+    indefrysning_stop_aar: int | None = None       # første kalenderår uden indefrysning; None = altid (FR-019)
     vaerdi: float | None = None         # borgerens skøn over handelsværdien (visningen); None = ejendomsværdien
     navn: str = ""
     land: str = "DK"                    # "DK", "SE" eller "andet" (014g)
@@ -326,7 +331,7 @@ class BoligAar:
     grundskyld: float
     skatterabat: float
     indefrosset: float              # årets lån (ESL §§ 46–51)
-    indefrosset_gaeld: float        # ved årets udgang
+    indefrosset_gaeld: float        # al boligskattegæld ved årets udgang (014k: summen af de tre dele)
     betalt: float
     ejerandel: float = 1.0
     vaerdi: float = 0.0             # hele boligens værdi (borgerens skøn, ellers ejendomsværdien), fremskrevet
@@ -356,6 +361,12 @@ class BoligAar:
     @property
     def ydelse(self) -> float:
         return self.rente + self.bidrag + self.afdrag - self.tilskrevet
+    # 014k: boligskattegælden i tre dele ved årets udgang, årets pensionistlån, og om nye pensionistlån er stoppet
+    gaeld_gammel: float = 0.0
+    gaeld_indefrysning: float = 0.0
+    gaeld_pensionistlaan: float = 0.0
+    pensionistlaan: float = 0.0
+    pensionistlaan_stoppet: bool = False
 
 
 @dataclass(frozen=True)
