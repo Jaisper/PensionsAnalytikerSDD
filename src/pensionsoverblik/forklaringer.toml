@@ -49,7 +49,10 @@ inventar = [
   "Lejebolig og boligydelse: husleje, areal, husstandsindkomst og formuetillæg",
   "Lån i friværdien: tillægslån, nedsparingslån, belåningsgrænser og arven",
   "Andelsbolig: andelsværdi, boligafgift, banklån og salg",
-    "Lånestrategier for boligen: afdragsfri fra pension, nedsparing og indfri med frie midler",
+  "Lånestrategier for boligen: afdragsfri fra pension, nedsparing og indfri med frie midler",
+  "Ung: rente-på-rente og realt afkast",
+  "Ung: horisont, tidligste udbetaling og forventet folkepensionsalder",
+  "Ung: omkostninger og aktivklasser",
 ]
 
 [[emne]]
@@ -735,3 +738,33 @@ advarsler = ["OMLAEGNING_FORBEHOLD"]
 niveau1 = "Vi kan prøve nogle måder at bruge dit boliglån på. Du kan lægge lånet om, så du ikke betaler af i de første år som pensionist. Du kan låne lidt hvert år i huset. Eller du kan betale af på lånet med penge fra banken. Vi viser, hvad hver måde giver dig om måneden. Det er ikke rådgivning. Banken skal sige ja."
 niveau2 = "Vi regner hver strategi med din plan, som den er nu. Afdragsfri fra pension lægger lånet om det år, du går på pension. Ydelsen falder i de afdragsfrie år og stiger bagefter. Nedsparing giver dig penge fra huset hvert år, og renterne lægges til gælden. Pengene er et lån og ikke indkomst, så de mindsker ikke din folkepension. Indfri bruger penge fra banken til at betale af på lånet. Det kan give ældrecheck, fordi din formue bliver mindre. En strategi er robust, når gælden også holder sig under grænsen, hvis boligpriserne udvikler sig dårligt. Når du har valgt en strategi, finder vi den bedste plan for din pension igen."
 niveau3 = "Strategierne og søgetrinene står i boligstrategier.toml (data, ikke kode). Hver kandidat er en fuld beregning med borgerens nuværende pensionsplan; målet er det faste beløb efter skat og boligudgifter (maal_niveau), og værnene fra Find bedste plan gælder. Omlægning: nyt lån med samme restgæld, rente og bidrag, løbetid og afdragsfrihed højst registrets grænser (lov om realkreditlån §§ 3 og 5; Finans Danmark), al gæld inden for realkreditgrænsen; omkostninger er ikke med. Nedsparing: det nuværende låns rente og bidrag, gælden inden for grænsen for nedsparing inkl. renter (institutternes praksis), renterne fradrag (LL § 5). Indfri: kun bankopsparing (ingen skat ved hævning), højst forrentede lån først, kurs pari uden kursgevinst. Robust: gælden under grænsen i det lave prisforløb (014e) i alle år. Kun helårsboligen."
+
+[[emne]]
+id = "ung_rente_paa_rente"
+titel = "Rente-på-rente"
+inventar = ["Ung: rente-på-rente og realt afkast"]
+registerposter = []
+advarsler = []
+niveau1 = "Når du sparer op, giver pengene afkast. Næste år giver afkastet også afkast. Det kaldes rente-på-rente. Jo længere tid pengene står, jo mere gør det. Derfor betyder de første år meget. Afkastet er ikke sikkert. Det kan blive lavere eller højere."
+niveau2 = "Vi lægger dit beløb ind sidst i hver måned. Hver måned vokser opsparingen med en del af årets afkast. Afkastet er realt. Det betyder, at inflationen er trukket fra, så alle beløb er i dagens kroner. Vi regner med en pensionsopsparing, hvor der er trukket omkostninger og skat af afkastet. Skatten ved udbetaling er ikke trukket fra. Det lave og det høje forløb viser et dårligt og et godt udfald."
+niveau3 = "Forventet afkast som i branchestandarden: Rådet for Afkastforventningers afkast for de første fem år, de næste fem år og derefter, minus investeringsomkostninger, for en standardprofil med livscyklus (aktieandelen falder frem mod udbetalingen). PAL-skat af afkastet (pensionsafkastbeskatningsloven § 2). Realt afkast = (1 + nominelt) / (1 + inflation) − 1 med Rådets inflation. Lavt og højt forløb er fraktilerne i F&P's henstilling. Månedlig rente (1 + r)^(1/12) − 1 med årets reale afkast."
+
+[[emne]]
+id = "ung_horisont"
+titel = "Hvornår kan du få pengene?"
+inventar = ["Ung: horisont, tidligste udbetaling og forventet folkepensionsalder"]
+registerposter = []
+advarsler = []
+niveau1 = "Penge på en pension kan du først få, når du er tæt på folkepension. Hvornår du får folkepension, afhænger af, hvornår du er født. Alderen stiger, når vi lever længere. Den alder, vi viser, er et skøn. Politikerne kan ændre den. Sparer du op til noget, der ligger tæt på, er en bankkonto eller et frit depot bedre end en pension."
+niveau2 = "Folkepensionsalderen følger levetiden. Den alder, der er vedtaget i loven, er den laveste. Stigningerne derefter er aftalt, men ikke vedtaget. Vi bruger derfor den forventede alder for din halvårgang. Du kan også se Pensionskommissionens forslag om en lavere stigning. Pensioner oprettet fra og med det år, reglen kom, kan tidligst udbetales et antal år før folkepensionsalderen. En kort horisont betyder normalt lavere risiko og lavere afkast."
+niveau3 = "Vedtaget alder: lov om social pension § 1 a. Forventet alder pr. halvårgang: DREAM, 'Reformer og folkepensionsalder' (gældende indeksering, befolkningsfremskrivningen fra Danmarks Statistik). Forslaget: Kommissionen om tilbagetrækning og nedslidning, faktaark om en lempeligere indeksering, tabellen pr. halvårgang. Tidligste udbetaling for ordninger oprettet fra og med reglens ikrafttræden: Den juridiske vejledning om udbetalingsalder for pensioner."
+
+[[emne]]
+id = "ung_omkostninger"
+titel = "Omkostninger og hvor pengene står"
+inventar = ["Ung: omkostninger og aktivklasser"]
+registerposter = []
+advarsler = []
+niveau1 = "Små omkostninger hvert år bliver til mange penge over lang tid. Det samme gælder, hvor pengene står. En bankkonto svinger ikke, men giver lidt. Aktier giver mest over tid, men kan falde meget i et dårligt år. Obligationer ligger midt imellem. Jo længere tid du har, jo bedre kan du tåle udsving."
+niveau2 = "Vi viser det samme beløb pr. måned i fire slags opsparing. Afkastet er før skat og omkostninger og trukket fra inflationen. Bankrenten er et skøn, som du kan ændre. Et dårligt år er afkastet omkring to standardafvigelser under det forventede. Omkostningerne viser vi som forskellen, hvis afkastet hvert år var lidt lavere."
+niveau3 = "Aktivklasserne: Rådet for Afkastforventningers 'Stats- og realkreditobligationer' og 'Globale aktier (developed markets)', fra år elleve Rådets langsigtede 'Obligationer' og 'Aktier'; blandet er halvt af hver. Standardafvigelse og korrelation fra Rådet for de første ti år. Et dårligt år = forventet afkast minus to standardafvigelser. Bankrenten er en antagelse. Ingen skat eller omkostninger i sammenligningen."

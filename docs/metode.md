@@ -1055,6 +1055,25 @@ Beløbene er rapportens udbetaling i dag. Skatten afhænger af skattekoden:
 
 Forsikringerne indgår ikke i det faste beløb.
 
+### 10.5 Ung: rente-på-rente (U08<!-- teknisk -->, `opsparing.py`<!-- /teknisk -->)
+
+Siden `/ung/` er for borgere på højst 35 år, født fra 1971. Borgeren skriver et beløb om måneden og sit
+fødselsår og -måned. Beløbet lægges ind sidst i hver måned, og opsparingen vokser hver måned med
+(1 + r)^(1/12) − 1, hvor r er årets reale afkast. Afkastet er pensionsopsparingens afkast efter
+omkostninger og PAL-skat som i branchestandarden (afsnit 8), med livscyklus frem mod horisonten, og
+trukket fra Rådets inflation. Alle beløb er i dagens kroner og før skat ved udbetaling.
+
+Horisonten er som standard folkepensionsalderen for borgerens halvårgang. Den vedtagne alder har
+forrang. Ellers bruges den forventede alder med gældende indeksering (DREAM) eller Pensionskommissionens
+forslag (BM's faktaark), begge med status sekundær<!-- teknisk --> i `ung.toml`<!-- /teknisk -->.
+Tidligste udbetaling, en alder eller 5 eller 10 år kan vælges.
+
+De faste sammenligninger regnes med kernen: afkastet i kroner, prisen for at vente ti år med at starte,
+de første ti år alene, værdien af én krone i dag og et halvt procentpoint højere omkostninger.
+Sammenligningen af bank, obligationer, halvt af hver og aktier bruger Rådets afkast før skat og
+omkostninger, og et dårligt år er det forventede afkast minus to standardafvigelser. Bankrenten er en
+antagelse, som borgeren kan ændre. Afkastet er fordelt jævnt på årets måneder (forenkling).
+
 ---
 
 ## 11. Fra resultat til skærm
@@ -1113,7 +1132,7 @@ build af siden, alle browsertests og først derefter udgivelse. Fejler en test, 
 
 ### 13.1 Forenklinger
 
-Forenklingsregistret<!-- teknisk --> ([`forenklinger.toml`](../src/pensionskerne/register/forenklinger.toml))<!-- /teknisk --> har 34
+Forenklingsregistret<!-- teknisk --> ([`forenklinger.toml`](../src/pensionskerne/register/forenklinger.toml))<!-- /teknisk --> har 35
 forenklinger med begrundelse og betydning for resultatet. Seks gælder altid, de øvrige kun i de år,
 kernen markerer dem, og de vises ved resultatet. Blandt de vigtigste:
 

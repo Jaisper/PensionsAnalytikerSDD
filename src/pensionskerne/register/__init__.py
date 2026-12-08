@@ -104,6 +104,19 @@ def _poster(aar: int) -> dict[str, Registerpost]:
 
 
 @lru_cache(maxsize=None)
+def ung_poster() -> dict[str, Registerpost]:
+    """Ungs forventninger og modelparametre (feature U08, `ung.toml`): ikke lov, derfor uden for satsregistret."""
+    poster: dict[str, Registerpost] = {}
+    for p in _laes("ung.toml")["post"]:
+        post = Registerpost(id=p["id"], vaerdi=p["vaerdi"], enhed=p["enhed"], kilde=p["kilde"], status=p["status"],
+                            reguleres=False)
+        if post.status not in STATUSSER or post.enhed not in ENHEDER or post.id in poster:
+            raise ValueError(f"{post.id}: ugyldig post i ung.toml")
+        poster[post.id] = post
+    return poster
+
+
+@lru_cache(maxsize=None)
 def boligstrategier() -> tuple[dict, ...]:
     """Boligstrategierne og deres søgetrin (feature 014i, `boligstrategier.toml`)."""
     return tuple(_laes("boligstrategier.toml")["strategi"])

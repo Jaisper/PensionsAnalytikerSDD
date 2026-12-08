@@ -1,0 +1,60 @@
+# Ung (feature U08): forventninger og modelparametre, ikke lov. Derfor ikke i satsregistret (2026.toml), som er
+# lovens satser. Hver post har kilde og status som i satsregistret.
+
+# U08: forventet folkepensionsalder pr. halvårgang (forventning, ikke lov). Den vedtagne alder i satsregistret
+# (fp.folkepensionsalder) har forrang, hvor den er højere; stigninger over 70 år er aftalt, men ikke vedtaget.
+[[post]]
+id = "fp.folkepensionsalder.forventet"
+enhed = "tabel"
+kilde = "DREAM, 'Reformer og folkepensionsalder', tabellen 'Efterløns- og folkepensionsalder efter fødselstidspunkt', opdateret 4.6.2025 (DREAM og Danmarks Statistiks befolkningsfremskrivning 2025), gældende indeksering. Samme aldre som 'Nuværende regler' i Faktaark 1a (maj 2022), tabel 1"
+status = "sekundaer"
+vaerdi = [
+  { foedt_fra = 1971-01-01, foedt_til = 1974-12-31, alder = 70 },
+  { foedt_fra = 1975-01-01, foedt_til = 1978-12-31, alder = 71 },
+  { foedt_fra = 1979-01-01, foedt_til = 1983-06-30, alder = 71.5 },
+  { foedt_fra = 1983-07-01, foedt_til = 1987-06-30, alder = 72.5 },
+  { foedt_fra = 1987-07-01, foedt_til = 1991-12-31, alder = 73 },
+  { foedt_fra = 1992-01-01, foedt_til = 1996-06-30, alder = 73.5 },
+  { foedt_fra = 1996-07-01, foedt_til = 2000-12-31, alder = 74 },
+  { foedt_fra = 2001-01-01, foedt_til = 2005-06-30, alder = 74.5 },
+  { foedt_fra = 2005-07-01, foedt_til = 2009-12-31, alder = 75 },
+  { foedt_fra = 2010-01-01, foedt_til = 2014-06-30, alder = 75.5 },
+]
+
+[[post]]
+id = "fp.folkepensionsalder.anbefaling"
+enhed = "tabel"
+kilde = "Kommissionen om tilbagetrækning og nedslidning, Faktaark 1a 'En lempeligere indeksering af folkepensionsalderen', maj 2022, tabel 1, kolonnen 'Anbefaling' (DREAM, Danmarks Statistik og egne beregninger). Ikke vedtaget"
+status = "sekundaer"
+vaerdi = [
+  { foedt_fra = 1971-01-01, foedt_til = 1974-12-31, alder = 70 },
+  { foedt_fra = 1975-01-01, foedt_til = 1979-06-30, alder = 70.5 },
+  { foedt_fra = 1979-07-01, foedt_til = 1988-12-31, alder = 71 },
+  { foedt_fra = 1989-01-01, foedt_til = 1993-06-30, alder = 71.5 },
+  { foedt_fra = 1993-07-01, foedt_til = 2002-12-31, alder = 72 },
+  { foedt_fra = 2003-01-01, foedt_til = 2007-06-30, alder = 72.5 },
+  { foedt_fra = 2007-07-01, foedt_til = 2016-12-31, alder = 73 },
+  { foedt_fra = 2017-01-01, foedt_til = 2021-12-31, alder = 73.5 },
+]
+
+# ── U08: Ung, rente-på-rente (modelparametre og antagelser, ikke lov) ─────────────────────────────────
+[[post]]
+id = "ung.bankrente"
+vaerdi = 0.01
+enhed = "brok"
+kilde = "Antagelse (U08): nominel rente på en bankkonto. Borgeren kan ændre den"
+status = "sekundaer"
+
+[[post]]
+id = "ung.sammenligning"
+enhed = "tabel"
+kilde = "Antagelse (U08, U00 FR-013 og FR-019): ti års udskydelse, 0,5 procentpoint i omkostninger og aktivklasserne for 5, 10, 20 og 40 år"
+status = "sekundaer"
+vaerdi = { udskydelse_aar = 10, omkostning = 0.005, horisonter = [5, 10, 20, 40] }
+
+[[post]]
+id = "ung.maks_alder"
+vaerdi = 35
+enhed = "aar"
+kilde = "U00 (produktspec): Ung er for borgere til og med 35 år; ældre henvises til hovedappen (U07)"
+status = "sekundaer"
