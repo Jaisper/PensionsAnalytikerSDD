@@ -83,8 +83,10 @@ def test_ekstra_beloeb_flytter_begge_svar(ung):
     assert ung.text_content("#fremtid-hovedtal") == hovedtal   # hovedtallet er uden den ekstra opsparing
     ung.select_option("#horisont", "aar10")
     ung.wait_for_function("() => document.querySelector('#ung-hovedtal').textContent.includes('Som 35')")
-    ung.check("input[name=niveau][value=hoej]")
-    assert "højt afkast" in ung.text_content("#ung-undertekst")
+    # Intet afkastvalg (produktejer 2026-12-09): forventet i tallene, lavt og højt i teksten.
+    assert ung.query_selector("input[name=niveau]") is None
+    tekst = ung.text_content("#ung-undertekst")
+    assert "forventede afkast" in tekst and "lavt afkast" in tekst and "højt" in tekst
 
 
 def test_rettelse_er_din_egen_og_regner_forfra(ung):
@@ -199,3 +201,12 @@ def test_en_arbejdsfunktion_fra_lonstatistikken_kan_vaelges(ung):
     vaelg_fag(ung, "stenhugger", "disco_7113")
     ung.wait_for_function("() => document.body.dataset.fremtid === 'klar' && fagId() === 'disco_7113'")
     assert "Uddannelsen efter arbejdsfunktionen" in ung.text_content("#fremtid-forenklinger")
+
+
+def test_tabellen_over_opsparinger_passer_i_boksen(ung):
+    # Produktejer 2026-12-09: uden "Et dårligt år" i cellerne, så tabellen ikke er bredere end boksen.
+    assert "dårligt år" not in ung.text_content("#ung-aktivklasser")
+    for bredde in (1000, 700):  # ved 360 px ruller tabellen vandret i sin ramme som appens øvrige tabeller
+        ung.set_viewport_size({"width": bredde, "height": 900})
+        assert ung.evaluate("(() => { const r = document.querySelector('#ung-aktivklasser'); "
+                            "return r.scrollWidth <= r.clientWidth + 1; })()"), bredde

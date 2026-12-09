@@ -164,8 +164,8 @@ async function regn() {
   document.body.dataset.fremtid = "klar";
 }
 
-const niveau = () => $("input[name=niveau]:checked").value;
-const NIVEAUNAVN = { lav: "et lavt afkast", forventet: "det forventede afkast", hoej: "et højt afkast" };
+// Tallene er med det forventede afkast; lavt og højt står i teksten og i grafen (produktejer 2026-12-09).
+const niveau = () => "forventet";
 
 function tegn() {
   const henvis = fremtid.henvis || ung.henvis;
@@ -263,9 +263,11 @@ function tegnEkstra(d, u) {
   const f = u.forloeb[niveau()];
   const slut = f.samlet.length - 1;
   $("#ung-hovedtal").textContent = `Som ${alder(h.slutalder)}-årig har du ca. ${kr(f.samlet[slut])}`;
+  const lav = u.forloeb.lav.samlet.at(-1);
+  const hoej = u.forloeb.hoej.samlet.at(-1);
   $("#ung-undertekst").textContent = `Du har selv sparet ${kr(f.indbetalt[slut])} op. Afkastet er ${kr(f.afkast[slut])} `
-    + `Med ${NIVEAUNAVN[niveau()]} på ${procent(u.afkast.pr_aar[niveau()])} om året efter inflation, omkostninger og skat af afkastet. `
-    + "I dagens kroner, før skat ved udbetaling. Beløbet om måneden som pensionist er med det forventede afkast.";
+    + `Med det forventede afkast på ${procent(u.afkast.pr_aar.forventet)} om året efter inflation, omkostninger og skat af afkastet. `
+    + `Med et lavt afkast ${kr(lav)}, med et højt ${kr(hoej)} I dagens kroner, før skat ved udbetaling.`;
   tegnUngGraf(f);
   tegnUngTabel(f);
   tegnHorisont(u);
@@ -322,13 +324,12 @@ const KLASSER = { bank: "Bankkonto", obligationer: "Obligationer", blandet: "Hal
 
 function tegnAktivklasser(a) {
   $("#ung-aktivklasser").replaceChildren(el("table", { class: "ung-klasser" },
-    el("caption", { class: "sr-only", tekst: "Opsparingen efter antal år i fire slags opsparing, i dagens kroner, med et dårligt år" }),
+    el("caption", { class: "sr-only", tekst: "Opsparingen efter antal år i fire slags opsparing, i dagens kroner" }),
     el("thead", {}, el("tr", {}, el("th", { scope: "col", tekst: "Opsparing" }),
       ...a.horisonter.map((x) => el("th", { scope: "col", tekst: `Om ${x} år` })))),
     el("tbody", {}, a.klasser.map((k) => el("tr", {},
       el("th", { scope: "row" }, KLASSER[k.id], el("span", { class: "ung-klasser__note", tekst: `ca. ${procent(k.real_aar_1)} om året` })),
-      ...k.saldo.map((x, i) => el("td", {}, kr(x),
-        el("span", { class: "ung-klasser__note", tekst: `Et dårligt år: ${k.daarligt_aar[i] < 0 ? "−" : "+"}${kr(Math.abs(k.daarligt_aar[i]))}` }))))))));
+      ...k.saldo.map((x) => el("td", { tekst: kr(x) })))))));
 }
 
 /* ── Forklaringer på tre niveauer (feature 020) ──────────────────────── */
@@ -455,7 +456,6 @@ for (const [felt, sel] of Object.entries(FELTER)) {
 }
 ["#beloeb", "#horisont-alder", "#bankrente"].forEach((s) => $(s).addEventListener("input", senere));
 ["#foedt-maaned", "#foedt-aar", "#har-pension", "#scenarie", "#arbejder", "#horisont"].forEach((s) => $(s).addEventListener("change", regn));
-$$("input[name=niveau]").forEach((i) => i.addEventListener("change", () => fremtid && !fremtid.henvis && tegn()));
 $$("form").forEach((f) => f.addEventListener("submit", (e) => { e.preventDefault(); regn(); }));
 // Årene fra i år og 70 år tilbage, nyeste først. Ældre end 35 år får en henvisning til hovedappen.
 const iAar = Number(idag().slice(0, 4));

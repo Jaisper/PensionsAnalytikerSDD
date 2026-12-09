@@ -538,7 +538,6 @@ thead th { background: var(--graa-50); position: sticky; top: 0; }
 .ung-saetning > .felt, .ung-valg > .felt { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; margin: 0 0 16px; }
 .ung-saetning > .felt > :first-child, .ung-valg > .felt > :first-child { align-self: end; }
 .felt__navn { display: block; font-weight: 700; margin-bottom: 4px; }
-.ung-niveau__valg { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; min-height: 3em; }
 .ung-hovedtal--lille { font-size: clamp(1.2rem, 4vw, 1.5rem); }
 .ung-saetninger { padding-left: 1.2em; display: grid; gap: 6px; }
 .ung-klasser td, .ung-klasser th { vertical-align: top; }
