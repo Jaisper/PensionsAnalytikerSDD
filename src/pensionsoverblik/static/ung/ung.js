@@ -109,6 +109,7 @@ function ungSvar() {
   return {
     foedt: foedt(),
     maaned_beloeb: ekstra(),
+    startsaldo: heltal($("#startsaldo").value) || "0",
     horisont: HORISONTER[$("#horisont").value](),
     scenarie: $("#scenarie").value,
     bankrente_pct: decimaltal($("#bankrente").value),
@@ -201,7 +202,9 @@ function tegnFremtid(d) {
   $("#fremtid-kilder").textContent = `Løn og pension: ${d.fag.kilde}`
     + (d.fag.fra_uddannelse ? " Faget har ikke tal i statistikken, så vi bruger lønnen for uddannelsen." : "")
     + ` Folkepensionsalder: ${h.kilde}. Afkast: ${d.afkast.kilde} (${d.afkast.dato}).`;
-  $("#fremtid-forenklinger").replaceChildren(...d.forenklinger.map((f) => el("li", {}, el("strong", { tekst: `${f.titel}. ` }), `${f.beskrivelse} ${f.betydning}`)));
+  // Forenklingerne fra "Spar ekstra op" står med, én gang hver.
+  const forenklinger = [...d.forenklinger, ...(ung?.forenklinger ?? []).filter((x) => !d.forenklinger.some((y) => y.titel === x.titel))];
+  $("#fremtid-forenklinger").replaceChildren(...forenklinger.map((f) => el("li", {}, el("strong", { tekst: `${f.titel}. ` }), `${f.beskrivelse} ${f.betydning}`)));
 }
 
 /* Statistikkens tal står i felterne, til borgeren retter dem; rettede felter er mærket "din egen". */
@@ -454,7 +457,7 @@ const senere = () => { clearTimeout(ventetid); ventetid = setTimeout(regn, 250);
 for (const [felt, sel] of Object.entries(FELTER)) {
   $(sel).addEventListener("input", () => { egne[felt] = $(sel).value.trim() !== ""; senere(); });
 }
-["#beloeb", "#horisont-alder", "#bankrente"].forEach((s) => $(s).addEventListener("input", senere));
+["#beloeb", "#startsaldo", "#horisont-alder", "#bankrente"].forEach((s) => $(s).addEventListener("input", senere));
 ["#foedt-maaned", "#foedt-aar", "#har-pension", "#scenarie", "#arbejder", "#horisont"].forEach((s) => $(s).addEventListener("change", regn));
 $$("input[name=niveau]").forEach((i) => i.addEventListener("change", () => fremtid && !fremtid.henvis && tegn()));
 $$("form").forEach((f) => f.addEventListener("submit", (e) => { e.preventDefault(); regn(); }));
