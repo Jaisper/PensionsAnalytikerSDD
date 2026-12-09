@@ -99,11 +99,36 @@ PDF-publikationer er ikke omfattet.
 
 - Kilde: https://www.dst.dk/da/Statistik/brug-statistikken/kildeangivelse
 
+## R6 Uddannelsernes længde – verificeret 2026-12-09
+
+Hvert fag i `ung_fag.toml` har UddannelsesGuidens "Varighed" ordret (`laengde_ug`) og sidens URL (`laengde_kilde`).
+
+- Bachelor og kandidat lægges sammen (kandidatsiderne har "Type: 2-årig" i stedet for "Varighed").
+- Erhvervsuddannelserne har et spænd uden forklaring af enderne (speciale, grundforløb 1, eux). Midten afrundet til
+  kvarte år bruges (produktejer 2026-12-09).
+- Rettet:
+  - socialrådgiver 3½ → 3¼
+  - politibetjent 2 → 3
+  - vejgodstransport (lastbilchauffør) 1 → 4¼
+  - lager 2 → 3½
+  - pædagogisk assistent 2½ → 3½
+  - social- og sundhedsassistent 3½ → 4¼
+  - social- og sundhedshjælper 1½ → 2¼
+  - kontor og bogholder 2½ → 4
+  - butik 2½ → 4
+  - elektriker 4 → 4¾
+  - murer og vvs 4 → 4½
+  - maler 3½ → 4¼
+  - mekaniker og smed 4 → 3¾
+  - kok 4 → 3½
+  - bager 4 → 3¾
+  - frisør 4 → 4½
+- Ingeniørerne regnes som civilingeniør (3 + 2 år). Diplomingeniør er 3½ år.
+- Uverificeret: tømrer (siden findes ikke på ug.dk, søgt 2026-12-09).
+
 ## Uverificeret
 
 - Overenskomsternes pensionsprocent for de største fag (Q1).
-- Uddannelsernes normerede længde i `ung_fag.toml` (UddannelsesGuiden, ikke efterprøvet pr. uddannelse; status
-  "uverificeret" i kataloget).
 - Valget af DISCO-kode for fag, hvor flere koder er mulige (fx social- og sundhedsassistent som 5321, pædagog som
   2343).
 - Satserne antages at følge lønudviklingen frem til pensionsalderen (forenkling `ung_satser_foelger_loennen`).
