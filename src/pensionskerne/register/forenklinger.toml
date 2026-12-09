@@ -338,3 +338,13 @@ beskrivelse = "Pensionistlånet kræver friværdi i den offentlige vurdering. Vi
 begrundelse = "Skatteforvaltningen vurderer sikkerheden ved hvert lån. Det kan vi ikke gøre efter. Efterløn er ikke en del af beregningen."
 betydning = "Lånet kan stoppe et år før eller efter, end vi viser."
 kilde = "Feature 014k, research-014k R903; ESL §§ 53–65"
+
+# ── 014v: verifikation af boligreglerne ───────────────────────────────────────
+[[forenkling]]
+id = "indefrysning_gaeld_som_hovedstol"
+omfang = "markeret"
+titel = "Din boligskattegæld i dag regnes som lånt beløb"
+beskrivelse = "Renten af indefrysningslån og pensionistlån regnes kun af det lånte beløb, ikke af renterne. Vi kender kun din samlede gæld i dag, så vi regner hele gælden som lånt beløb."
+begrundelse = "Loven siger, at der ikke beregnes renters rente. Hvor meget af din gæld i dag der er renter, står kun hos Skattestyrelsen."
+betydning = "Renten bliver en smule for høj, fordi en lille del af gælden er renter. Det er få kroner om året."
+kilde = "Ejendomsskatteloven § 61, stk. 1 (research-014v R1006)"

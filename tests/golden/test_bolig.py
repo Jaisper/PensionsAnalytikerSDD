@@ -122,14 +122,17 @@ def test_vurderingen_foelger_inflationen():
 def test_indefrysning_over_tre_aar():
     frys = replace(HUS, indefrysning_aar=1_000, indefrosset_gaeld=10_000)
     res = beregn(pensionist(frys), NUL, 2026, BEREGNINGSDATO)
-    gaeld = 10_000
+    # Renten af hovedstolen, ingen renters rente (ESL § 61, stk. 1). Golden case ændret 2026-12-09 fra 13.727,36
+    # (rentes rente) til 13.712,80 (research-014v R1006).
+    gaeld = hovedstol = 10_000
     for a in res.aar[:3]:
         b = a.boliger[0]
-        gaeld = gaeld * 1.0216 + 1_000
+        gaeld += hovedstol * 0.0216 + 1_000
+        hovedstol += 1_000
         assert b.indefrosset == 1_000
         assert b.indefrosset_gaeld == pytest.approx(gaeld)
         assert b.betalt == pytest.approx(12_240 - 6_000 + 4_800 - 1_000)
-    assert res.aar[2].boliger[0].indefrosset_gaeld == pytest.approx(13_727.36, abs=0.01)
+    assert res.aar[2].boliger[0].indefrosset_gaeld == pytest.approx(13_712.80, abs=0.01)
 
 
 def test_indefrysning_under_bagatelgraensen_laanes_ikke():

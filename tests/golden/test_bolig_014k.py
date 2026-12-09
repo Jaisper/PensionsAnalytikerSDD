@@ -3,8 +3,10 @@
 Kilder (research-014k):
 - Gamle indefrysningslån (før 2024) ligger i kommunerne og "er fortsat rentefri" (Vurderingsportalen,
   indefrysningslån). Rente 0 i registret (`ejendom.indefrysning.rente_gammel`).
-- Indefrysningslån fra 2024: grundrenten med 25 % nedslag, 2,16 % i 2026, renten tilskrives ved årets
-  udgang (ESL § 61, stk. 3; rentes rente).
+- Indefrysningslån fra 2024: grundrenten med 25 % nedslag, 2,16 % i 2026 (ESL § 61, stk. 2–3). "Der beregnes
+  ikke renters rente" (ESL § 61, stk. 1, 2. pkt., lov nr. 678 af 3.6.2023, læst; uændret af lov nr. 1214/2024 og
+  1779/2025). Golden case ændret 2026-12-09 fra rentes rente til simpel rente af hovedstolen (research-014v
+  R1006). Gælden i dag regnes som hovedstol (forenkling `indefrysning_gaeld_som_hovedstol`).
 - Pensionistlån: ESL §§ 53–55 og 57–65 (lov nr. 678 af 3.6.2023). Lån til hele grundskylden, samme rente
   (2,16 % i 2026), "Der opkræves ikke renters rente af pensionistlån", sikkerhed i friværdien af den
   seneste offentlige ejendomsværdi; "Lånet stopper, hvis der ikke er friværdi" (Vurderingsportalen,
@@ -45,7 +47,7 @@ def test_tre_gaeldsdele_vokser_med_hver_sin_rente():
     for n, a in enumerate(res.aar[:3], start=1):
         b = a.boliger[0]
         assert b.gaeld_gammel == pytest.approx(20_000)                      # rentefri
-        assert b.gaeld_indefrysning == pytest.approx(30_000 * (1 + RENTE) ** n)  # rentes rente
+        assert b.gaeld_indefrysning == pytest.approx(30_000 * (1 + n * RENTE))  # ingen renters rente (§ 61)
         assert b.gaeld_pensionistlaan == pytest.approx(10_000 * (1 + n * RENTE))  # ingen rentes rente
         assert b.indefrosset_gaeld == pytest.approx(b.gaeld_gammel + b.gaeld_indefrysning + b.gaeld_pensionistlaan)
         assert b.frivaerdi == pytest.approx(b.vaerdi - b.indefrosset_gaeld)
@@ -129,7 +131,7 @@ def test_indefrysning_fravalgt_fra_naeste_aar():
     res = regn(hus)
     b0, b1 = res.aar[0].boliger[0], res.aar[1].boliger[0]
     assert b0.indefrosset == 1_000 and b1.indefrosset == 0
-    assert b1.gaeld_indefrysning == pytest.approx(b0.gaeld_indefrysning * (1 + RENTE))
+    assert b1.gaeld_indefrysning == pytest.approx(b0.gaeld_indefrysning + (10_000 + 1_000) * RENTE)  # af hovedstolen
     assert b1.betalt == pytest.approx(b0.betalt + 1_000)
 
 
@@ -153,3 +155,34 @@ def test_al_boligskattegaeld_indfries_ved_salg():
     b = salgsaar.boliger[0]
     assert b.provenu == pytest.approx(3_500_000 - 100_000 - b.indefrosset_gaeld)
     assert all(not a.boliger or a.boliger[0].indefrosset_gaeld == 0 for a in res.aar if a.kalenderaar > 2028)
+
+
+# ── research-014v R1006: ingen renters rente, heller ikke på nye indefrysningslån ─────────────────
+
+def test_aarets_indefrysning_forrentes_af_hovedstolen():
+    from pensionskerne.regler.ejendomsskat import Boligskattegaeld
+    from pensionskerne.register.opslag import Regelopslag
+
+    o = Regelopslag(2026, 2026, 0.0)
+    g = Boligskattegaeld(indefrysning=10_000)
+    g.aar(o, 1_000, 0.0)                       # år 1: rente af 10.000, årets lån lægges til ved udgangen
+    assert g.indefrysning == pytest.approx(10_000 * (1 + RENTE) + 1_000)
+    g.aar(o, 0.0, 0.0)                         # år 2: rente af hovedstolen 11.000, ikke af renterne
+    assert g.indefrysning == pytest.approx(10_000 * (1 + RENTE) + 1_000 + 11_000 * RENTE)
+
+
+# ── research-014v R1004: indefrysning af ejendomsværdiskat for en bolig i udlandet (ESL §§ 47, 56, stk. 2) ──
+
+def test_udenlandsk_bolig_kan_indefryse_ejendomsvaerdiskat():
+    from tests.golden.test_bolig_udland import SVENSK
+    hus = replace(SVENSK, indefrysning_aar=2_000, indefrosset_gaeld=5_000)
+    b = regn(hus).aar[0].boliger[0]
+    assert b.indefrosset == pytest.approx(2_000) and b.grundskyld == 0
+    assert b.gaeld_indefrysning == pytest.approx(5_000 * (1 + RENTE) + 2_000)
+
+
+def test_udenlandsk_bolig_har_ingen_gamle_laan_eller_pensionistlaan():
+    from tests.golden.test_bolig_udland import SVENSK
+    with pytest.raises(UgyldigtInput) as e:
+        regn(replace(SVENSK, indefrosset_gaeld_gammel=1_000))
+    assert e.value.felt.endswith("indefrosset_gaeld_gammel")

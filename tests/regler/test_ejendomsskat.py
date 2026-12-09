@@ -13,7 +13,8 @@ import pytest
 
 from pensionskerne.register.opslag import Regelopslag
 from pensionskerne.regler.ejendomsskat import (
-    boligskat, ejendomsvaerdiskat, grundskyld, indefrysning, indefrosset_gaeld, nedslag_1998, pensionistnedslag,
+    Boligskattegaeld,
+    boligskat, ejendomsvaerdiskat, grundskyld, indefrysning, nedslag_1998, pensionistnedslag,
 )
 
 O = Regelopslag(2026, 2026, 0.0)
@@ -107,6 +108,10 @@ def test_bagatelgraensen(forskel, forventet):
     assert indefrysning(forskel, O) == pytest.approx(forventet)
 
 
-def test_gaelden_forrentes_ved_aarets_udgang():
-    # 10.000 × 1,0216 + 1.000
-    assert indefrosset_gaeld(10_000, 1_000, O) == pytest.approx(11_216)
+def test_gaelden_forrentes_af_hovedstolen():
+    # ESL § 61, stk. 1: ingen renters rente (research-014v R1006). År 1: 10.000 × 1,0216 + 1.000; år 2: + 11.000 × 2,16 %
+    g = Boligskattegaeld(indefrysning=10_000)
+    g.aar(O, 1_000, 0.0)
+    assert g.indefrysning == pytest.approx(11_216)
+    g.aar(O, 0.0, 0.0)
+    assert g.indefrysning == pytest.approx(11_216 + 237.6)

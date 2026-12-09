@@ -172,7 +172,7 @@ def _pensionistlaan(profil: Pensionsprofil, bolig: Bolig):
 
 def _betal_boligskat(profil: Pensionsprofil, bolig: Bolig, trin: dict, i_aar: int):
     """Fravælg indefrysning fra i år og/eller indfri boligskattegælden med bankopsparingen (FR-014, R808). Den dyreste
-    gæld først: indefrysningslån (rentes rente), pensionistlån, de gamle rentefri lån."""
+    gæld først: indefrysningslån, pensionistlån (samme rente), de gamle rentefri lån."""
     dele = [("indefrosset_gaeld", bolig.indefrosset_gaeld or 0.0), ("pensionistlaan_gaeld", bolig.pensionistlaan_gaeld or 0.0),
             ("indefrosset_gaeld_gammel", bolig.indefrosset_gaeld_gammel or 0.0)]
     gaeld = sum(v for _, v in dele)

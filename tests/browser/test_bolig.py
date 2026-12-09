@@ -284,6 +284,10 @@ def test_boliger_i_udlandet(side):
     side.fill(f"#{se}-vaerdi", "2.500.000")
     assert side.locator(f"#{se}-laen option").count() == 21            # 014g T314: Riket og 20 län fra SCB
     side.select_option(f"#{se}-laen", "12")
+    # research-014v R1004: indefrysning af den danske ejendomsværdiskat også i udlandet; ingen gamle lån eller pensionistlån
+    side.fill(f"#{se}-indefrysning_aar", "2.000")
+    assert side.locator(f"#{se}-indefrosset_gaeld").count() == 1
+    assert side.locator(f"#{se}-indefrosset_gaeld_gammel").count() == 0 and side.locator(f"#{se}-pensionistlaan").count() == 0
     side.click(f"#{se}-tilfoej-laan")
     assert "(SEK)" in side.inner_text(f"label[for='{se}-l1-restgaeld']")
     side.fill(f"#{se}-l1-restgaeld", "500.000")

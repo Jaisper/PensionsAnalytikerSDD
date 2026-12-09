@@ -91,16 +91,16 @@ når en strategi ikke er lånbar.
 | 30 års afdragsfrihed kræver typisk belåningsgrad på højst 60 % ved optagelse | Institutternes produktvilkår (Nordea, Totalkredit m.fl.) | sekundær |
 | Nedsparing: belåningsgrænse 60 %; salgsprovenu ved udløb skal kunne indfri lånet. Instituttet fastsætter egne kreditregler | Finanstilsynet; Ældre Sagen | sekundær |
 | Bidragssats afhænger af belåningsinterval (0–40, 40–60, 60–80 %), låntype og afdragsfrihed | Institutternes prisblade (fx Totalkredit pr. 1.7.2026) | sekundær (pr. institut og dato) |
-| Renter og bidrag fradrages i kapitalindkomsten | PSL § 4 | sekundær (bidrag: uverificeret) |
-| Lån er ikke indkomst i pensionstillæggets indtægtsgrundlag | LSP § 29 | uverificeret |
-| Lånte og brugte midler er ikke likvid formue; ubrugte lånte midler på konto er | LSP § 72 d | uverificeret |
-| Kreditværdighedsvurdering: boligkredit må kun ydes, hvis vurderingen sandsynliggør, at låntager kan overholde aftalen; rådighedsbeløb og gældsfaktor indgår | Bekendtgørelse om god skik for boligkredit §§ 19–22; kreditaftaleloven § 7 c; Finanstilsynets vejledninger | sekundær – gældende BEK-nr. slås op |
+| Renter og bidrag fradrages i kapitalindkomsten | PSL § 4, stk. 1, nr. 1; LL § 5, stk. 1 og § 15 J, stk. 1 | verificeret: fradragsretten, LL § 5, stk. 1 og § 15 J (research-014v R1010). At bidrag er kapitalindkomst, er praksis |
+| Lån er ikke indkomst i pensionstillæggets indtægtsgrundlag | LSP § 29, stk. 1, nr. 1 (LBK nr. 970/2026, læst) | verificeret (research-014v R1001) |
+| Lånte og brugte midler er ikke likvid formue; ubrugte lånte midler på konto er | LSP § 72 d, stk. 2, jf. § 14 b, stk. 2–3 (LBK nr. 970/2026, læst) | verificeret (research-014v R1002) |
+| Kreditværdighedsvurdering: boligkredit må kun ydes, hvis vurderingen sandsynliggør, at låntager kan overholde aftalen; rådighedsbeløb og gældsfaktor indgår | BEK nr. 1443 af 27/11/2025 om god skik for boligkredit §§ 17–18 (læst); kreditaftaleloven § 7 c; Finanstilsynets vejledninger | verificeret (research-014v R1011). Rådighedsbeløb og gældsfaktor er praksis |
 | Gældsfaktor ca. 2 som praksis for pensionister uden betydelig formue (tabsrisiko og indberetning), ikke en lovgrænse | Finanstilsynet, notat om boliglån til ældre; Bolius | sekundær – praksis, vises som "typisk" |
 | Rentestress: fast rente 1 procentpoint over aktuel, mindst 4 % | Vækstvejledningen; Nationalbanken (2024) | sekundær |
 | Prioritetslån: bankens lån med pant i ejerbolig, individuelt forhandlede vilkår; godt 6 % af nyudlånet i 2020–2021, 18 % i efteråret 2025 (knap 8 % af det samlede udlån) | Finanstilsynet, "Markant vækst i prioritetslån" (feb. 2026); KFST, Realkredit- og prioritetslån (aug. 2026) | sekundær |
 | Pensionistlån og indefrysning | Se 014 (014k) | se 014 |
 | Kursgevinst ved indfrielse af kontantlån er som udgangspunkt skattepligtig, undtagen ved køb/salg af ejendom | Kursgevinstloven; ligningsloven § 6 | sekundær – kun forbehold i denne feature |
-| Tinglysningsafgift ved nyt pant; afgiftsfri overførsel af pantsum ved omlægning | Tinglysningsafgiftsloven | uverificeret |
+| Tinglysningsafgift ved nyt pant; afgiftsfri overførsel af pantsum ved omlægning | Tinglysningsafgiftsloven § 5 a, stk. 1–3 (LBK nr. 307/2025, læst) | verificeret (research-014v R1009) |
 
 Bidragssatser og tillæg for afdragsfrihed ligger i registret **pr. institut og dato**. Standard er
 et gennemsnit af de største institutter (antagelse, vist). Borgeren kan vælge sit institut.
@@ -302,10 +302,10 @@ lånet etableres eller fornyes.
 014d → 014h). Den kræver 014d (P3) og 014e, så den kommer efter 014d. Kun 014a og 014b er bygget.
 
 **Status i lovgrundlaget kan opdateres fra 014b** ([research-014b.md](research-014b.md), R101):
-- Renter og bidrag er kapitalindkomst: bidrag efter LL § 5, stk. 1, og DJV C.H.3.2.3.3. Status:
+- Renter og bidrag er kapitalindkomst: bidrag efter LL § 5, stk. 1 (løbende provisioner) og § 15 J, stk. 1 (research-014v R1010), og DJV C.H.3.2.3.3. Status:
   verificeret.
 - Pensionstillægget medregner kun positiv kapitalindkomst (LSP § 29, stk. 1). Verificeret og bygget.
-  At selve låneprovenuet ikke er indkomst, er stadig uverificeret.
+  At selve låneprovenuet ikke er indkomst, er verificeret i research-014v R1001.
 - Kapitalpensionens afgift på 40 % ligger i registret (`ordning.kapitalpension.afgift`, PBL § 25).
 
 **Konflikt med en beslutning**: User Story 3 og acceptkriterie 1.3 bruger "boligens række på
