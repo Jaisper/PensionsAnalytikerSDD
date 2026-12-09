@@ -4,9 +4,9 @@ Test først (Princip IV). Hver golden case nævner sin paragraf i research.md. `
 
 ## Fase 0: spike
 
-- [ ] T001 Spike på ny plan fra dødsåret X. Kan `beregn_jaevn` køre på rækkerne fra X med bufferen og arven i
-  `engangs_i_buffer[X]`, uden at bufferens fastpunkt (009) går i stykker? Resultatet skrives i plan.md. Ellers bliver
-  det en ny beregning med `beregningsdato` 1. januar X og startsaldier.
+- [x] T001 Spike på ny plan fra dødsåret X. Kan `beregn_jaevn` køre på rækkerne fra X med bufferen og arven i
+  `engangs_i_buffer[X]`, uden at bufferens fastpunkt (009) går i stykker? Afgjort: et trin mere i `udjaevn` med
+  `fast_foer` (plan.md).
 
 ## Fase 1: kernen
 
