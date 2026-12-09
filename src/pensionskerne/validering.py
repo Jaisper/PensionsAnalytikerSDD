@@ -159,6 +159,9 @@ def valider(profil: Pensionsprofil, antagelser: Antagelser, satsaar: int, beregn
         bolig_ids.add(bolig.id)
         if bolig.type not in BOLIGTYPER:
             raise UgyldigtInput(f"{felt}.type", f"Ukendt boligtype: {bolig.type}")
+        if bolig.land != DANMARK and bolig.indefrosset_gaeld_gammel:  # research-014v R1004: kun dansk grundskyld
+            raise UgyldigtInput(f"{felt}.indefrosset_gaeld_gammel",
+                                "De gamle lån fra 2018–2023 gælder kun grundskyld af en dansk bolig")
         if bolig.pensionistlaan:  # 014k: ESL §§ 53–65, kun én dansk ejerbolig (research-014k R903)
             if bolig.land != DANMARK or bolig.type in ("leje", "andel"):
                 raise UgyldigtInput(f"{felt}.pensionistlaan", "Pensionistlån gives kun til en dansk ejerbolig")

@@ -843,7 +843,7 @@ reguleres = true
 id = "ejendom.indefrysning.rente"
 vaerdi = 0.0216
 enhed = "brok"
-kilde = "ESL § 61, stk. 3: rentesatsen er den statslige udlånsrente nedsat med 25 pct.; 2,88 pct. i 2026 giver 2,16 pct. Renten tilskrives ved årets udgang og kan ikke fradrages (Vurderingsportalen, indefrysningslån). Frem i tiden holdes renten fast (modelvalg)"
+kilde = "ESL § 61, stk. 2–3 (lov nr. 678 af 3.6.2023, læst): gennemsnittet af den effektive rente på alle udestående realkreditobligationer med 25 pct. nedslag; 2,88 pct. i 2026 giver 2,16 pct. ESL § 61, stk. 1: renten tilskrives månedligt, og der beregnes ikke renters rente (research-014v R1006). Kan ikke fradrages (Vurderingsportalen, indefrysningslån). Frem i tiden holdes renten fast (modelvalg)"
 status = "verificeret"
 
 # ── Feature 014c: salg og køb af bolig ───────────────────────────────────────
@@ -852,7 +852,7 @@ status = "verificeret"
 id = "ejendom.indefrysning.rente_gammel"
 vaerdi = 0.0
 enhed = "brok"
-kilde = "Lån for indefrosne grundskyldsstigninger 2018–2023 ligger i kommunerne og 'er fortsat rentefri' (Vurderingsportalen, indefrysningslån, læst 2026-12-08). Nordea (15.4.2025) forventede forrentning i løbet af 2026; ingen myndighed har bekræftet det (014k, research-014k R901)"
+kilde = "Lov om lån til betaling af grundskyld m.v. (LBK nr. 256 af 25.2.2021), kapitel 2 (§§ 9–9 c, læst): lånene til grundskyldsstigninger fra 2018 har ingen rentebestemmelse og ligger i kommunerne (Vurderingsportalen: 'er fortsat rentefri'). ESL §§ 66–68: Skattestyrelsen overtager lånene til kurs pari, og derefter gælder ESL § 61 (rente); skatteministeren fastsætter tidspunktet (ESL § 83, stk. 3), og det var ikke sket 2026-12-09 (research-014v R1005)"
 status = "verificeret"
 
 [[post]]
@@ -887,14 +887,14 @@ status = "verificeret"
 id = "tinglysning.pant.fast"
 vaerdi = 1825
 enhed = "kr_aar"
-kilde = "Tinglysningsafgiftsloven § 5: fast afgift 1.825 kr. ved tinglysning af pant (2026); skat.dk, nyhedsbrev \"Tinglysningsafgift – ny afgiftssats pr. 1. januar 2026\""
+kilde = "Tinglysningsafgiftsloven § 5 a, stk. 1 (LBK nr. 307 af 13.3.2025, læst): fast afgift 1.825 kr. ved tinglysning af pant i fast ejendom (2026); skat.dk, nyhedsbrev \"Tinglysningsafgift – ny afgiftssats pr. 1. januar 2026\""
 status = "verificeret"
 
 [[post]]
 id = "tinglysning.pant.sats"
 vaerdi = 0.0125
 enhed = "brok"
-kilde = "Tinglysningsafgiftsloven § 5: 1,25 % af pantets beløb fra 1.1.2026 (før 1,45 %); skat.dk, nyhedsbrev \"Tinglysningsafgift – ny afgiftssats pr. 1. januar 2026\""
+kilde = "Tinglysningsafgiftsloven § 5 a, stk. 1: 1,25 % af det pantsikrede beløb fra 1.1.2026 (før 1,45 %; trinvis nedsættelse efter lov nr. 168 af 29.2.2020). Pant, der erstatter et eksisterende pant, er fritaget for den procentvise afgift op til den gamle hovedstol (§ 5 a, stk. 1, 2. pkt., og stk. 2); skat.dk, nyhedsbrev \"Tinglysningsafgift – ny afgiftssats pr. 1. januar 2026\""
 status = "verificeret"
 
 # ── 014f: boligydelse til folkepensionister, der lejer (lov om individuel boligstøtte) ──────────────
