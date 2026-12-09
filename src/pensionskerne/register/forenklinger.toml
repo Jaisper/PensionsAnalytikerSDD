@@ -330,6 +330,79 @@ begrundelse = "SCB's indeks og den svenske inflation er de officielle tal for Sv
 betydning = "Stiger priserne i Sverige mere end i Danmark, eller ændrer kursen sig, bliver værdien i kroner en anden end vist."
 kilde = "Feature 014g, research-014g R307"
 
+# ── Ung U01: Din fremtid på 2 minutter ───────────────────────────────────────
+[[forenkling]]
+id = "ung_faelles_aldersprofil"
+omfang = "markeret"
+titel = "Samme lønkurve over alderen for alle fag"
+beskrivelse = "Lønnen over livet er fagets gennemsnitsløn gange én fælles kurve for, hvordan lønnen stiger med alderen. Kurven er fra lønstatistikken for alle lønmodtagere."
+begrundelse = "Danmarks Statistik har ingen tabel med løn efter både fag og alder."
+betydning = "Lønnen stiger mere end kurven for lange uddannelser og mindre for korte. Du kan rette startlønnen og lønnen ved 40 år."
+kilde = "Feature U01, research R2 (LONS50)"
+
+[[forenkling]]
+id = "ung_loen_statistikaar"
+omfang = "markeret"
+titel = "Lønnen er fra lønstatistikken"
+beskrivelse = "Lønnen er gennemsnittet for faget i det seneste år i lønstatistikken. Vi bruger den som dagens løn."
+begrundelse = "Lønstatistikken kommer én gang om året."
+betydning = "Lønnen kan være lidt lavere end i dag, fordi lønningerne er steget siden."
+kilde = "Feature U01, research R1 (LONS20, LONS11)"
+
+[[forenkling]]
+id = "ung_enlig"
+omfang = "markeret"
+titel = "Regnet som enlig"
+beskrivelse = "Folkepensionen og skatten er regnet for en enlig pensionist."
+begrundelse = "Ingen ved, om de har en partner som pensionist. Det kræver også partnerens indkomst."
+betydning = "Har du en partner med indkomst, bliver pensionstillægget mindre."
+kilde = "Feature U01, afgrænsning"
+
+[[forenkling]]
+id = "ung_livsvarig_hele_depotet"
+omfang = "markeret"
+titel = "Hele pensionen som livsvarig pension"
+beskrivelse = "Hele pensionen fra arbejdsgiveren udbetales som en livsvarig pension fra det første hele år med folkepension."
+begrundelse = "De fleste arbejdsmarkedspensioner udbetaler det meste som livsvarig pension (afklaring Q3)."
+betydning = "En del som ratepension giver mere om måneden de første år og mindre bagefter."
+kilde = "Feature U01, afklaring Q3"
+
+[[forenkling]]
+id = "ung_satser_foelger_loennen"
+omfang = "markeret"
+titel = "Folkepensionen følger lønnen"
+beskrivelse = "Folkepensionen og skattens grænser stiger lige så meget som lønnen frem til din pension. Satserne er ellers som i dag."
+begrundelse = "Satserne reguleres efter lønudviklingen (satsreguleringen). Fremtidige lovændringer kender ingen."
+betydning = "Ændrer politikerne folkepensionen eller skatten, bliver tallet et andet."
+kilde = "Feature U01, research R4"
+
+[[forenkling]]
+id = "ung_gennemsnitskommune"
+omfang = "markeret"
+titel = "Gennemsnitlig kommuneskat"
+beskrivelse = "Skatten er regnet med kommuneskatten i den kommune, der ligger nærmest landsgennemsnittet, og uden kirkeskat."
+begrundelse = "Ingen ved, hvor de bor som pensionist."
+betydning = "Kommuneskatten varierer med et par procentpoint. Det flytter pensionen efter skat med nogle hundrede kroner om måneden."
+kilde = "Feature U01"
+
+[[forenkling]]
+id = "ung_pensionsandel_fra_foerste_job"
+omfang = "markeret"
+titel = "Fuld pension fra første job"
+beskrivelse = "Pensionsprocenten er fagets gennemsnit, og den gælder fra dit første job."
+begrundelse = "Lønstatistikken giver fagets samlede pensionsbidrag, ikke den enkelte overenskomst."
+betydning = "Mange unge får først pension efter en ventetid, og procenten kan være lavere de første år. Pensionen bliver så lidt mindre."
+kilde = "Feature U01, research R3, afklaring Q1"
+
+[[forenkling]]
+id = "ung_fag_fra_uddannelse"
+omfang = "markeret"
+titel = "Løn efter uddannelse"
+beskrivelse = "Lønstatistikken har ikke tal for dit fag. Vi bruger lønnen for uddannelsen i stedet."
+begrundelse = "Danmarks Statistik offentliggør ikke tal, når der er for få i gruppen."
+betydning = "Lønnen kan ligge et stykke fra dit fag. Ret den, hvis du ved bedre."
+kilde = "Feature U01, edge cases"
+
 [[forenkling]]
 id = "pensionistlaan_frivaerdi"
 omfang = "markeret"

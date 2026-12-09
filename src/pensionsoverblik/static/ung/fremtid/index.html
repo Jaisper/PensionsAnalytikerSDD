@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <!-- Samme sikkerhed som hovedappen: intet forlader browseren (Princip XI). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Din fremtid på 2 minutter – Pensionsoverblik Ung</title>
+  <meta name="description" content="Fire spørgsmål, ét svar: din pension om måneden efter skat, i dagens kroner.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%23123845'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23f0c46a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../app.css">
+  <script src="../../chart.umd.min.js" defer></script>
+  <script src="fremtid.js" defer></script>
+</head>
+<body class="ung">
+  <a class="spring-over" href="#indhold">Gå til indhold</a>
+  <div class="infobjaelke" role="note">
+    <span class="ikon" aria-hidden="true">i</span>
+    <p>Information, ikke rådgivning. Afkast er ikke garanteret.</p>
+  </div>
+  <header class="topbjaelke">
+    <div class="ramme topbjaelke__indhold">
+      <a class="logo" href="../../" aria-label="Pensionsoverblik – forside"><span class="logo__maerke" aria-hidden="true"></span>Pensionsoverblik</a>
+    </div>
+  </header>
+
+  <main id="indhold" class="ramme ung-side">
+    <h1>Din fremtid på 2 minutter</h1>
+    <p class="ung-intro">Fire spørgsmål, ét svar: hvad du får om måneden som pensionist, efter skat og i dagens kroner.</p>
+
+    <div class="motor" id="motor" role="status" hidden>
+      <p id="motor-tekst"></p>
+      <progress id="motor-fremdrift" max="1" value="0" aria-label="Gør beregningen klar"></progress>
+    </div>
+
+    <form class="ung-saetning" id="fremtid-form" novalidate>
+      <fieldset class="felt" data-felt="foedt">
+        <legend>1. Jeg er født i</legend>
+        <div class="ung-foedt">
+          <select id="foedt-maaned" aria-label="Måned" autocomplete="bday-month">
+            <option value="">Måned</option>
+            <option value="01">januar</option><option value="02">februar</option><option value="03">marts</option>
+            <option value="04">april</option><option value="05">maj</option><option value="06">juni</option>
+            <option value="07">juli</option><option value="08">august</option><option value="09">september</option>
+            <option value="10">oktober</option><option value="11">november</option><option value="12">december</option>
+          </select>
+          <select id="foedt-aar" aria-label="År" autocomplete="bday-year"><option value="">År</option></select>
+        </div>
+      </fieldset>
+      <div class="felt" data-felt="fag">
+        <label for="fag">2. Jeg arbejder eller vil arbejde som</label>
+        <input id="fag" list="fag-liste" autocomplete="off" placeholder="Søg, fx sygeplejerske" aria-describedby="fag-hjaelp">
+        <datalist id="fag-liste"></datalist>
+        <p class="felt__hjaelp" id="fag-hjaelp">Findes dit fag ikke, så vælg "Andet" med din uddannelse.</p>
+      </div>
+      <div class="felt" data-felt="startloen">
+        <label for="startloen">3. Løn som ny (kr. om måneden før skat)</label>
+        <input id="startloen" inputmode="numeric" class="beloeb" autocomplete="off" aria-describedby="startloen-hjaelp">
+        <p class="felt__hjaelp" id="startloen-hjaelp">Fra statistikken for faget.</p>
+      </div>
+      <div class="felt" data-felt="har_pension">
+        <label for="har-pension">4. Pension fra arbejdsgiveren</label>
+        <select id="har-pension">
+          <option value="ja">Ja</option>
+          <option value="nej">Nej</option>
+        </select>
+      </div>
+    </form>
+
+    <section id="fremtid-henvis" class="ung-henvis" hidden aria-live="polite">
+      <p>Ung er for dig, der er højst 35 år. <a href="../../">Brug Pensionsoverblik</a>, så regner vi på hele din pension efter skat.</p>
+    </section>
+
+    <section id="fremtid-resultat" hidden aria-labelledby="fremtid-hovedtal">
+      <p class="ung-hovedtal" id="fremtid-hovedtal" aria-live="polite"></p>
+      <p class="felt__hjaelp" id="fremtid-undertekst"></p>
+      <ul class="ung-saetninger" id="fremtid-opdeling"></ul>
+
+      <h2>Én ting, der flytter mest</h2>
+      <p id="fremtid-en-ting"></p>
+
+      <h2>Ret tallene</h2>
+      <div class="ung-valg">
+        <div class="felt" data-felt="loen_40">
+          <label for="loen-40">Løn som 40-årig (kr. om måneden før skat)</label>
+          <input id="loen-40" inputmode="numeric" class="beloeb" autocomplete="off" aria-describedby="loen-40-hjaelp">
+          <p class="felt__hjaelp" id="loen-40-hjaelp">Fra statistikken for faget.</p>
+        </div>
+        <div class="felt" data-felt="pensionsandel">
+          <label for="pension-pct">Pension (% af lønnen, du og arbejdsgiveren)</label>
+          <input id="pension-pct" inputmode="decimal" class="alder" autocomplete="off" aria-describedby="pension-pct-hjaelp">
+          <p class="felt__hjaelp" id="pension-pct-hjaelp">Fagets gennemsnit.</p>
+        </div>
+        <div class="felt">
+          <label class="valg"><input type="checkbox" id="arbejder"> Jeg arbejder allerede i faget</label>
+        </div>
+        <fieldset class="felt ung-niveau">
+          <legend>Afkast</legend>
+          <label class="valg"><input type="radio" name="niveau" value="lav"> Lavt</label>
+          <label class="valg"><input type="radio" name="niveau" value="forventet" checked> Forventet</label>
+          <label class="valg"><input type="radio" name="niveau" value="hoej"> Højt</label>
+        </fieldset>
+        <div class="felt">
+          <label for="scenarie">Folkepensionsalder</label>
+          <select id="scenarie">
+            <option value="gaeldende">Som reglerne er nu (forventet)</option>
+            <option value="anbefaling">Pensionskommissionens forslag</option>
+          </select>
+        </div>
+      </div>
+
+      <h2>Din opsparing og din løn</h2>
+      <figure class="graf-ramme"><canvas id="fremtid-graf" role="img" aria-label="Diagram over din pensionsopsparing pr. alder i dagens kroner. Tallene findes også i tabellen under diagrammet."></canvas></figure>
+      <details class="tabel-alternativ"><summary>Se år for år</summary><div class="tabel-rul" id="fremtid-tabel" tabindex="0" role="region" aria-label="Løn og opsparing år for år"></div></details>
+      <p class="felt__hjaelp" id="fremtid-kilder"></p>
+
+      <h2>Sådan regner vi</h2>
+      <div id="fremtid-forklaringer"></div>
+      <h3>Det har vi gjort enklere</h3>
+      <ul class="ung-saetninger" id="fremtid-forenklinger"></ul>
+    </section>
+  </main>
+
+  <footer class="bund">
+    <div class="ramme">
+      <p><strong>Pensionsoverblik Ung</strong> er information, ikke rådgivning. Vi gemmer ikke dine oplysninger. De bruges kun til beregningen i din browser.</p>
+      <p><a href="../">Hvad bliver det til? Se hvad rente-på-rente gør</a></p>
+      <p><a href="../../">Pensionsoverblik: hele din pension efter skat</a></p>
+    </div>
+  </footer>
+</body>
+</html>

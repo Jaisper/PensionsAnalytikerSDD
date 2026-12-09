@@ -122,6 +122,18 @@ def ung_poster() -> dict[str, Registerpost]:
 
 
 @lru_cache(maxsize=None)
+def ung_fag() -> dict:
+    """Ungs fagkatalog (feature U01, `ung_fag.toml`): fag med DISCO- og LONS11-kode, niveau og uddannelseslængde."""
+    return _laes("ung_fag.toml")
+
+
+@lru_cache(maxsize=None)
+def ung_loen() -> dict:
+    """Det fastfrosne udtræk fra lønstatistikken (feature U01, `ung_loen.toml`, scripts/hent_loen.py)."""
+    return _laes("ung_loen.toml")
+
+
+@lru_cache(maxsize=None)
 def boligstrategier() -> tuple[dict, ...]:
     """Boligstrategierne og deres søgetrin (feature 014i, `boligstrategier.toml`)."""
     return tuple(_laes("boligstrategier.toml")["strategi"])

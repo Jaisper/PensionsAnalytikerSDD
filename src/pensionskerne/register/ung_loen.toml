@@ -1,0 +1,107 @@
+# Ung U01: løn og pension fra Danmarks Statistiks lønstatistik. Skrevet af scripts/hent_loen.py;
+# ret ikke i hånden. mdrsnit = standardberegnet månedsfortjeneste (kr.), stand = standardberegnet
+# timefortjeneste (kr.), pensst = pension inkl. ATP pr. standard time (kr.). Pensionsandelen er
+# pensst / (stand - pensst) (research-U01 R3).
+
+aar = 2025
+hentet = "2026-12-09"
+status = "verificeret"
+kilde_lons20 = "Danmarks Statistik, Statistikbanken LONS20: Løn efter arbejdsfunktion, sektor, aflønningsform, lønmodtagergruppe, lønkomponenter og køn, 2025 (alle sektorer, time- og fastlønnede i alt, lønmodtagergrupper i alt, køn i alt). https://www.statistikbanken.dk/LONS20"
+kilde_lons11 = "Danmarks Statistik, Statistikbanken LONS11: Løn efter uddannelse, sektor, aflønningsform, lønmodtagergruppe, lønkomponenter og køn, 2025. https://www.statistikbanken.dk/LONS11"
+kilde_lons50 = "Danmarks Statistik, Statistikbanken LONS50: Løn efter alder, sektor, aflønningsform, lønmodtagergruppe, lønkomponenter og køn, 2025. https://www.statistikbanken.dk/LONS50"
+
+[lons20]
+"2142" = { mdrsnit = 68240.9, stand = 425.63, pensst = 51.26 }
+"2144" = { mdrsnit = 68837.1, stand = 429.35, pensst = 53.26 }
+"2151" = { mdrsnit = 70948.6, stand = 442.52, pensst = 53.58 }
+"2161" = { mdrsnit = 60803.4, stand = 379.24, pensst = 52.12 }
+"2166" = { mdrsnit = 48485.6, stand = 302.41, pensst = 34.87 }
+"2211" = { mdrsnit = 82193.2, stand = 512.65, pensst = 82.75 }
+"2221" = { mdrsnit = 51753.5, stand = 322.79, pensst = 39.92 }
+"2222" = { mdrsnit = 50763.6, stand = 316.62, pensst = 42.33 }
+"2261" = { mdrsnit = 74078.4, stand = 462.04, pensst = 66.02 }
+"2262" = { mdrsnit = 82411.8, stand = 514.01, pensst = 70.91 }
+"2264" = { mdrsnit = 46073.8, stand = 287.37, pensst = 44.29 }
+"2341" = { mdrsnit = 51799.5, stand = 323.08, pensst = 47.29 }
+"2343" = { mdrsnit = 42894.8, stand = 267.54, pensst = 34.85 }
+"2411" = { mdrsnit = 68112.3, stand = 424.83, pensst = 52.66 }
+"2423" = { mdrsnit = 71026.4, stand = 443, pensst = 62.93 }
+"2431" = { mdrsnit = 59985.1, stand = 374.14, pensst = 43.47 }
+"2511" = { mdrsnit = 71961, stand = 448.83, pensst = 55.54 }
+"2512" = { mdrsnit = 69686.4, stand = 434.64, pensst = 52.97 }
+"2611" = { mdrsnit = 80926.1, stand = 504.75, pensst = 56.51 }
+"2631" = { mdrsnit = 62400.6, stand = 389.2, pensst = 56.62 }
+"2634" = { mdrsnit = 55474.9, stand = 346, pensst = 55.46 }
+"2635" = { mdrsnit = 47100.8, stand = 293.77, pensst = 41.28 }
+"2642" = { mdrsnit = 57516.9, stand = 358.74, pensst = 45.68 }
+"3112" = { mdrsnit = 58428.8, stand = 364.43, pensst = 45.96 }
+"3212" = { mdrsnit = 45163.6, stand = 281.69, pensst = 34.95 }
+"3251" = { mdrsnit = 43419.6, stand = 270.81, pensst = 38.81 }
+"4110" = { mdrsnit = 47469.3, stand = 296.07, pensst = 37.74 }
+"4311" = { mdrsnit = 47261.2, stand = 294.77, pensst = 35.81 }
+"4321" = { mdrsnit = 39926.1, stand = 249.02, pensst = 27.36 }
+"5120" = { mdrsnit = 36404.8, stand = 227.06, pensst = 22.66 }
+"5131" = { mdrsnit = 31273.3, stand = 195.06, pensst = 12.91 }
+"5141" = { mdrsnit = 33955.5, stand = 211.79, pensst = 22.3 }
+"5223" = { mdrsnit = 32259.6, stand = 201.21, pensst = 17.71 }
+"5311" = { mdrsnit = 32686, stand = 203.87, pensst = 21.46 }
+"5321" = { mdrsnit = 42476.8, stand = 264.93, pensst = 26.08 }
+"5322" = { mdrsnit = 39292.4, stand = 245.07, pensst = 24.46 }
+"5412" = { mdrsnit = 48125.2, stand = 300.16, pensst = 47.98 }
+"7112" = { mdrsnit = 49887.7, stand = 311.16, pensst = 35.24 }
+"7115" = { mdrsnit = 46670.6, stand = 291.09, pensst = 33.53 }
+"7126" = { mdrsnit = 52554.8, stand = 327.79, pensst = 37.84 }
+"7131" = { mdrsnit = 42133, stand = 262.79, pensst = 28.3 }
+"7212" = { mdrsnit = 49718, stand = 310.1, pensst = 32.99 }
+"7231" = { mdrsnit = 44497.8, stand = 277.54, pensst = 31.99 }
+"7411" = { mdrsnit = 48682.1, stand = 303.64, pensst = 35.16 }
+"7512" = { mdrsnit = 38235.1, stand = 238.48, pensst = 25.78 }
+"8332" = { mdrsnit = 44114.8, stand = 275.15, pensst = 31.91 }
+"9112" = { mdrsnit = 35251.9, stand = 219.87, pensst = 23.03 }
+
+[lons11]
+"H10" = { mdrsnit = 39184.8, stand = 244.4, pensst = 26.14 }
+"H20" = { mdrsnit = 41677.6, stand = 259.95, pensst = 27.17 }
+"H30" = { mdrsnit = 48895.6, stand = 304.97, pensst = 37 }
+"H3010" = { mdrsnit = 43093.3, stand = 268.78, pensst = 30.29 }
+"H3015" = { mdrsnit = 50223.6, stand = 313.25, pensst = 40.2 }
+"H3020" = { mdrsnit = 43975.4, stand = 274.28, pensst = 32.72 }
+"H3030" = { mdrsnit = 41120.7, stand = 256.48, pensst = 30.28 }
+"H3035" = { mdrsnit = 49648.2, stand = 309.66, pensst = 36.39 }
+"H3040" = { mdrsnit = 57042.7, stand = 355.78, pensst = 42.99 }
+"H3050" = { mdrsnit = 51222, stand = 319.48, pensst = 38.06 }
+"H3055" = { mdrsnit = 52429.8, stand = 327.01, pensst = 39.48 }
+"H3065" = { mdrsnit = 46378.4, stand = 289.27, pensst = 34 }
+"H3090" = { mdrsnit = 47356.2, stand = 295.37, pensst = 34.05 }
+"H40" = { mdrsnit = 54841.8, stand = 342.06, pensst = 44.12 }
+"H4024" = { mdrsnit = 49104.6, stand = 306.27, pensst = 35.42 }
+"H4038" = { mdrsnit = 55829.3, stand = 348.21, pensst = 45.04 }
+"H4058" = { mdrsnit = 62220.4, stand = 388.08, pensst = 49.44 }
+"H50" = { mdrsnit = 54577.6, stand = 340.41, pensst = 44.93 }
+"H5020" = { mdrsnit = 48986.4, stand = 305.53, pensst = 42.65 }
+"H5024" = { mdrsnit = 53778.8, stand = 335.43, pensst = 40.79 }
+"H5039" = { mdrsnit = 57260.3, stand = 357.14, pensst = 39.36 }
+"H5058" = { mdrsnit = 65655.5, stand = 409.5, pensst = 51.06 }
+"H5089" = { mdrsnit = 50212.7, stand = 313.18, pensst = 40.29 }
+"H5095" = { mdrsnit = 71082.7, stand = 443.35, pensst = 61.73 }
+"H60" = { mdrsnit = 52595, stand = 328.04, pensst = 36.97 }
+"H70" = { mdrsnit = 67654.4, stand = 421.97, pensst = 56.43 }
+"H7030" = { mdrsnit = 57172.4, stand = 356.59, pensst = 48.84 }
+"H7035" = { mdrsnit = 64538.8, stand = 402.54, pensst = 55.13 }
+"H7039" = { mdrsnit = 73362.7, stand = 457.57, pensst = 61.91 }
+"H7059" = { mdrsnit = 70706, stand = 441, pensst = 56.78 }
+"H7090" = { mdrsnit = 72950.8, stand = 455, pensst = 69.08 }
+"TOT" = { mdrsnit = 52846.2, stand = 329.61, pensst = 41.13 }
+
+[lons50]
+"-19" = { mdrsnit = 22482, stand = 140.22, pensst = 4.9 }
+"20-24" = { mdrsnit = 32650.8, stand = 203.65, pensst = 17.96 }
+"25-29" = { mdrsnit = 43088.9, stand = 268.75, pensst = 29.21 }
+"30-34" = { mdrsnit = 50034.7, stand = 312.07, pensst = 36.57 }
+"35-39" = { mdrsnit = 54349.8, stand = 338.99, pensst = 41.22 }
+"40-44" = { mdrsnit = 57006.8, stand = 355.56, pensst = 44.6 }
+"45-49" = { mdrsnit = 58791.2, stand = 366.69, pensst = 47.47 }
+"50-54" = { mdrsnit = 59641, stand = 371.99, pensst = 49.3 }
+"55-59" = { mdrsnit = 58549, stand = 365.18, pensst = 49.9 }
+"60-" = { mdrsnit = 55916.8, stand = 348.76, pensst = 47.22 }
+"TOT" = { mdrsnit = 52846.2, stand = 329.61, pensst = 41.13 }
