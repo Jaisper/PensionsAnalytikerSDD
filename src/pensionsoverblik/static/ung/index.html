@@ -47,9 +47,14 @@
       </div>
       <div class="felt" data-felt="fag">
         <label for="fag">2. Mit fag (nu eller senere)</label>
-        <input id="fag" list="fag-liste" autocomplete="off" placeholder="Søg, fx sygeplejerske" aria-describedby="fag-hjaelp">
-        <datalist id="fag-liste"></datalist>
-        <p class="felt__hjaelp" id="fag-hjaelp">Findes dit fag ikke, så vælg "Andet" med din uddannelse.</p>
+        <div class="kombo">
+          <input id="fag" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="fag-liste"
+                 autocomplete="off" placeholder="Søg eller vælg, fx sygeplejerske" aria-describedby="fag-hjaelp">
+          <button type="button" class="kombo__knap" id="fag-knap" tabindex="-1" aria-label="Vis alle fag"
+                  aria-controls="fag-liste" aria-expanded="false">▾</button>
+          <ul id="fag-liste" class="kombo__liste" role="listbox" aria-label="Fag" hidden></ul>
+        </div>
+        <p class="felt__hjaelp" id="fag-hjaelp">Skriv for at søge, eller vælg på listen. Findes dit fag ikke, så vælg "Andet" med din uddannelse nederst.</p>
       </div>
       <div class="felt" data-felt="startloen">
         <label for="startloen">3. Løn som ny (kr./md. før skat)</label>

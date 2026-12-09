@@ -86,8 +86,8 @@ const decimaltal = (s) => s.trim().replace(/\s/g, "").replace(",", ".");
 /* Fødselsmåned som to rullelister (måned og år). type="month" virker dårligt i flere browsere. */
 const foedt = () => ($("#foedt-maaned").value && $("#foedt-aar").value ? `${$("#foedt-aar").value}-${$("#foedt-maaned").value}` : "");
 const fagId = () => {
-  const navn = $("#fag").value.trim().toLowerCase();
-  return fagListe.find((f) => f.navn.toLowerCase() === navn)?.id || "";
+  const id = $("#fag").dataset.id || "";
+  return fagListe.some((f) => f.id === id) ? id : "";
 };
 const ekstra = () => heltal($("#beloeb").value) || "0";
 
@@ -348,10 +348,104 @@ async function tegnForklaringer() {
 async function hentFag() {
   let r;
   try { r = await kald("fagkatalog"); } catch { return; }
-  fagListe = r.data.fag;
-  $("#fag-liste").replaceChildren(...fagListe.map((f) => el("option", { value: f.navn })));
+  // Alfabetisk på dansk; "Andet …" samlet nederst.
+  const orden = (a, b) => a.navn.localeCompare(b.navn, "da");
+  fagListe = [...r.data.fag.filter((f) => !f.id.startsWith("andet_")).sort(orden),
+    ...r.data.fag.filter((f) => f.id.startsWith("andet_")).sort(orden)];
   regn();
 }
+
+/* ── Fag: søgning og liste i ét felt (WAI-ARIA combobox med listbox) ──────
+   Skriv for at filtrere på navn og søgeord, eller åbn hele listen med pilen. */
+const fagInput = $("#fag");
+const fagListeEl = $("#fag-liste");
+const fagKnap = $("#fag-knap");
+let fagAktiv = -1;
+let fagVist = [];
+
+const normaliser = (t) => t.toLocaleLowerCase("da").trim();
+function fagMatch(f, q) {
+  return !q || normaliser(f.navn).includes(q) || f.soeg.some((s) => normaliser(s).includes(q));
+}
+
+function aabnFag(alle = false) {
+  const q = alle ? "" : normaliser(fagInput.value);
+  fagVist = fagListe.filter((f) => fagMatch(f, q));
+  fagAktiv = Math.max(0, fagVist.findIndex((f) => f.id === fagInput.dataset.id));
+  const raekker = [];
+  fagVist.forEach((f, i) => {
+    if (f.id.startsWith("andet_") && (i === 0 || !fagVist[i - 1].id.startsWith("andet_"))) {
+      raekker.push(el("li", { role: "presentation", class: "kombo__gruppe", tekst: "Andet, efter uddannelse" }));
+    }
+    const li = el("li", { role: "option", id: `fag-${f.id}`, "data-id": f.id, class: "kombo__valg",
+      "aria-selected": String(i === fagAktiv), tekst: f.navn });
+    li.addEventListener("mousedown", (e) => { e.preventDefault(); vaelgFag(f); });
+    raekker.push(li);
+  });
+  if (!fagVist.length) {
+    raekker.push(el("li", { role: "presentation", class: "kombo__tom", tekst: "Intet fag passer. Prøv et andet ord, eller vælg \"Andet\"." }));
+  }
+  fagListeEl.replaceChildren(...raekker);
+  fagListeEl.hidden = false;
+  fagInput.setAttribute("aria-expanded", "true");
+  fagKnap.setAttribute("aria-expanded", "true");
+  visAktivFag();
+}
+
+function lukFag() {
+  fagListeEl.hidden = true;
+  fagInput.setAttribute("aria-expanded", "false");
+  fagKnap.setAttribute("aria-expanded", "false");
+  fagInput.removeAttribute("aria-activedescendant");
+}
+
+function visAktivFag() {
+  $$(".kombo__valg", fagListeEl).forEach((li, i) => li.setAttribute("aria-selected", String(i === fagAktiv)));
+  const f = fagVist[fagAktiv];
+  if (!f) { fagInput.removeAttribute("aria-activedescendant"); return; }
+  fagInput.setAttribute("aria-activedescendant", `fag-${f.id}`);
+  $(`#fag-${f.id}`)?.scrollIntoView({ block: "nearest" });
+}
+
+function vaelgFag(f) {
+  const nyt = fagInput.dataset.id !== f.id;
+  fagInput.value = f.navn;
+  fagInput.dataset.id = f.id;
+  lukFag();
+  if (nyt) {  // et nyt fag: statistikkens løn igen
+    egne.startloen = egne.loen_40 = egne.pensionsandel = false;
+    regn();
+  }
+}
+
+fagInput.addEventListener("input", () => { fagInput.dataset.id = ""; aabnFag(); });
+fagInput.addEventListener("click", () => { if (fagListeEl.hidden) aabnFag(true); });
+fagInput.addEventListener("keydown", (e) => {
+  const aaben = !fagListeEl.hidden;
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    if (!aaben) { aabnFag(e.altKey || !fagInput.value); return; }
+    if (!fagVist.length) return;
+    fagAktiv = (fagAktiv + (e.key === "ArrowDown" ? 1 : -1) + fagVist.length) % fagVist.length;
+    visAktivFag();
+  } else if (e.key === "Enter" && aaben && fagVist[fagAktiv]) {
+    e.preventDefault();
+    vaelgFag(fagVist[fagAktiv]);
+  } else if (e.key === "Escape" && aaben) {
+    e.preventDefault();
+    lukFag();
+  }
+});
+fagInput.addEventListener("blur", () => {
+  // Skrevet præcist et navn (fx sygeplejerske) uden at vælge: det tæller som valgt.
+  const f = fagListe.find((x) => normaliser(x.navn) === normaliser(fagInput.value));
+  if (f && !fagInput.dataset.id) vaelgFag(f);
+  lukFag();
+});
+fagKnap.addEventListener("mousedown", (e) => e.preventDefault());
+fagKnap.addEventListener("click", () => {
+  if (fagListeEl.hidden) { aabnFag(true); fagInput.focus(); } else lukFag();
+});
 
 /* ── Opstart ─────────────────────────────────────────────────────────── */
 let ventetid = null;
@@ -359,10 +453,6 @@ const senere = () => { clearTimeout(ventetid); ventetid = setTimeout(regn, 250);
 for (const [felt, sel] of Object.entries(FELTER)) {
   $(sel).addEventListener("input", () => { egne[felt] = $(sel).value.trim() !== ""; senere(); });
 }
-$("#fag").addEventListener("change", () => {  // et nyt fag: statistikkens løn igen
-  egne.startloen = egne.loen_40 = egne.pensionsandel = false;
-  regn();
-});
 ["#beloeb", "#horisont-alder", "#bankrente"].forEach((s) => $(s).addEventListener("input", senere));
 ["#foedt-maaned", "#foedt-aar", "#har-pension", "#scenarie", "#arbejder", "#horisont"].forEach((s) => $(s).addEventListener("change", regn));
 $$("input[name=niveau]").forEach((i) => i.addEventListener("change", () => fremtid && !fremtid.henvis && tegn()));
