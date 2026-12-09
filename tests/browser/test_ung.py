@@ -21,13 +21,17 @@ def ung(ny_side):
     s.on("request", lambda r: s.requests.append(r.url))
     s.goto(s.base_url + "ung/")
     s.evaluate("motorKlar")
-    s.wait_for_function("() => document.querySelectorAll('#fag-liste option').length > 30")
+    s.wait_for_function("() => fagListe.length > 30")
     s.select_option("#foedt-maaned", "01")
     s.select_option("#foedt-aar", "2001")
-    s.fill("#fag", "Sygeplejerske")
-    s.dispatch_event("#fag", "change")
+    vaelg_fag(s, "syge", "sygeplejerske")
     s.wait_for_function(KLAR, timeout=10000)
     return s
+
+
+def vaelg_fag(side, soeg, id):
+    side.fill("#fag", soeg)
+    side.click(f'#fag-liste [data-id="{id}"]')
 
 
 def idag(side):
@@ -160,3 +164,25 @@ def test_indgang_fra_forsiden(ny_side):
     assert ny_side.get_attribute("#ung-link", "href") == "ung/"
     # Boksen står lige over rapporten fra PensionsInfo.
     assert ny_side.evaluate("() => document.querySelector('.ung-indgang').nextElementSibling.id") == "upload"
+
+
+def test_fag_kan_soeges_og_vaelges_paa_listen(ung):
+    # Pilen viser hele listen alfabetisk med "Andet" nederst.
+    ung.click("#fag-knap")
+    assert ung.get_attribute("#fag", "aria-expanded") == "true"
+    navne = ung.evaluate("[...document.querySelectorAll('#fag-liste [role=option]')].map(o => o.textContent)")
+    ider = ung.evaluate("[...document.querySelectorAll('#fag-liste [role=option]')].map(o => o.dataset.id)")
+    fag = [n for n, i in zip(navne, ider) if not i.startswith("andet_")]
+    assert len(fag) > 30 and fag == ung.evaluate("n => [...n].sort((a, b) => a.localeCompare(b, 'da'))", fag)
+    assert all(i.startswith("andet_") for i in ider[len(fag):])
+    ung.keyboard.press("Escape")
+    assert ung.is_hidden("#fag-liste")
+    # Søgning på et søgeord: "børnehave" finder pædagog. Pil og Enter vælger.
+    ung.fill("#fag", "børnehave")
+    assert "pædagog" in ung.text_content("#fag-liste").lower()
+    ung.keyboard.press("ArrowDown")
+    ung.keyboard.press("Enter")
+    assert ung.input_value("#fag").lower().startswith("pædagog")
+    assert ung.evaluate("fagId()").startswith("paedagog")
+    ung.fill("#fag", "xyzzy")
+    assert "Intet fag passer" in ung.text_content("#fag-liste")
