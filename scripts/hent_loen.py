@@ -4,7 +4,7 @@
     uv run python scripts/hent_loen.py
 
 Læser fagkataloget `src/pensionskerne/register/ung_fag.toml` og skriver `src/pensionskerne/register/ung_loen.toml`:
-- LONS20 (arbejdsfunktion, DISCO-08) for katalogets fag,
+- LONS20 (arbejdsfunktion, DISCO-08) for alle arbejdsfunktioner på 4 cifre, med DST's navn,
 - LONS11 (uddannelse) for katalogets uddannelser og niveauer,
 - LONS50 (alder) for aldersprofilen,
 alle med "Standardberegnet månedsfortjeneste" (MDRSNIT), "Standardberegnet timefortjeneste" (STAND) og "Pension
@@ -36,10 +36,19 @@ FAELLES = {"SEKTOR": "1000", "AFLOEN": "TIFA", "LONGRP": "LTOT", "LØNMÅL": ","
 AGENT = {"User-Agent": "loenstatistik-udtraek"}
 
 
-def seneste_aar(tabel: str) -> str:
+def tabelinfo(tabel: str) -> dict:
     with urllib.request.urlopen(urllib.request.Request(f"{API}/tableinfo/{tabel}?lang=da&format=JSON", headers=AGENT)) as s:
-        info = json.load(s)
-    return next(v for v in info["variables"] if v["id"] == "Tid")["values"][-1]["id"]
+        return json.load(s)
+
+
+def seneste_aar(tabel: str) -> str:
+    return next(v for v in tabelinfo(tabel)["variables"] if v["id"] == "Tid")["values"][-1]["id"]
+
+
+def arbejdsfunktioner() -> dict[str, str]:
+    """Alle arbejdsfunktioner på 4 cifre i LONS20 med DST's navn (DISCO-08)."""
+    arbf = next(v for v in tabelinfo("LONS20")["variables"] if v["id"] == "ARBF")["values"]
+    return {v["id"]: v["text"].removeprefix(v["id"]).strip() for v in arbf if len(v["id"]) == 4 and v["id"].isdigit()}
 
 
 def hent(tabel: str, variabel: str, koder: list[str], aar: str) -> dict[str, dict[str, float]]:
@@ -57,11 +66,13 @@ def hent(tabel: str, variabel: str, koder: list[str], aar: str) -> dict[str, dic
     return ud
 
 
-def toml_tabel(navn: str, data: dict[str, dict[str, float]], koder: list[str]) -> list[str]:
+def toml_tabel(navn: str, data: dict[str, dict[str, float]], koder: list[str],
+               navne: dict[str, str] | None = None) -> list[str]:
     l = [f"[{navn}]"]
     for k in koder:
         if k in data and all(m in data[k] for m in MAAL):
-            l.append(f'"{k}" = {{ {", ".join(f"{m.lower()} = {data[k][m]:g}" for m in MAAL)} }}')
+            tekst = f'navn = {json.dumps(navne[k], ensure_ascii=False)}, ' if navne else ""
+            l.append(f'"{k}" = {{ {tekst}{", ".join(f"{m.lower()} = {data[k][m]:g}" for m in MAAL)} }}')
         else:
             l.append(f'# "{k}": ikke offentliggjort')
     return l + [""]
@@ -69,13 +80,17 @@ def toml_tabel(navn: str, data: dict[str, dict[str, float]], koder: list[str]) -
 
 def main() -> None:
     katalog = tomllib.loads(KATALOG.read_text(encoding="utf-8"))
-    disco = sorted({f["disco"] for f in katalog["fag"]})
+    # Alle arbejdsfunktioner (produktejer 2026-12-09), ikke kun katalogets fag.
+    navne = arbejdsfunktioner()
+    disco = sorted(navne | {f["disco"]: "" for f in katalog["fag"]})
     lons11 = sorted({f["lons11"] for f in (*katalog["fag"], *katalog["andet"])} | {"TOT"})
     aldre = ["-19", "20-24", "25-29", "30-34", "35-39", "40-44", "45-49", "50-54", "55-59", "60-", "TOT"]
     aar = seneste_aar("LONS20")
     if seneste_aar("LONS11") != aar or seneste_aar("LONS50") != aar:
         raise SystemExit("LONS20, LONS11 og LONS50 har ikke samme seneste år")
-    l20 = hent("LONS20", "ARBF", disco, aar)
+    l20 = {}
+    for i in range(0, len(disco), 100):  # i bidder, så URL'en ikke bliver for lang
+        l20 |= hent("LONS20", "ARBF", disco[i:i + 100], aar)
     l11 = hent("LONS11", "UDDANNELSE", lons11, aar)
     l50 = hent("LONS50", "ALDER1", aldre, aar)
     if "TOT" not in l50 or "TOT" not in l11:
@@ -99,12 +114,12 @@ def main() -> None:
         f'kilde_lons50 = "Danmarks Statistik, Statistikbanken LONS50: Løn efter alder, sektor, aflønningsform, '
         f'lønmodtagergruppe, lønkomponenter og køn, {aar}. {tabel}LONS50"',
         "",
-        *toml_tabel("lons20", l20, disco),
+        *toml_tabel("lons20", l20, disco, navne),
         *toml_tabel("lons11", l11, lons11),
         *toml_tabel("lons50", l50, aldre),
     ]
     UD.write_text("\n".join(linjer), encoding="utf-8", newline="\n")
-    mangler = [k for k in disco if k not in l20]
+    mangler = [k for k in sorted({f["disco"] for f in katalog["fag"]}) if k not in l20]
     print(f"Skrev {UD.relative_to(ROD)}: {len(l20)} fag, {len(l11)} uddannelser, {len(l50)} aldre ({aar}).",
           f"Uden tal: {', '.join(mangler) or 'ingen'}", file=sys.stderr)
 

@@ -68,7 +68,8 @@ def test_fejl_ved_feltet(kw, felt):
 def test_fagkataloget():
     r = app.fagkatalog()
     fag = r["data"]["fag"]
-    assert r["ok"] and 37 <= len(fag) <= 57
+    # Produktejer 2026-12-09: de kuraterede fag, alle øvrige arbejdsfunktioner i LONS20 og "andet".
+    assert r["ok"] and 300 <= len(fag) <= 450
     assert {"id": "sygeplejerske", "navn": "Sygeplejerske", "soeg": ["sygeplejerske", "sygepleje"]} in fag
 
 

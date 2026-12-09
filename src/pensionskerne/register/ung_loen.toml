@@ -11,53 +11,429 @@ kilde_lons11 = "Danmarks Statistik, Statistikbanken LONS11: Løn efter uddannels
 kilde_lons50 = "Danmarks Statistik, Statistikbanken LONS50: Løn efter alder, sektor, aflønningsform, lønmodtagergruppe, lønkomponenter og køn, 2025. https://www.statistikbanken.dk/LONS50"
 
 [lons20]
-"2142" = { mdrsnit = 68240.9, stand = 425.63, pensst = 51.26 }
-"2144" = { mdrsnit = 68837.1, stand = 429.35, pensst = 53.26 }
-"2151" = { mdrsnit = 70948.6, stand = 442.52, pensst = 53.58 }
-"2161" = { mdrsnit = 60803.4, stand = 379.24, pensst = 52.12 }
-"2166" = { mdrsnit = 48485.6, stand = 302.41, pensst = 34.87 }
-"2211" = { mdrsnit = 82193.2, stand = 512.65, pensst = 82.75 }
-"2221" = { mdrsnit = 51753.5, stand = 322.79, pensst = 39.92 }
-"2222" = { mdrsnit = 50763.6, stand = 316.62, pensst = 42.33 }
-"2261" = { mdrsnit = 74078.4, stand = 462.04, pensst = 66.02 }
-"2262" = { mdrsnit = 82411.8, stand = 514.01, pensst = 70.91 }
-"2264" = { mdrsnit = 46073.8, stand = 287.37, pensst = 44.29 }
-"2341" = { mdrsnit = 51799.5, stand = 323.08, pensst = 47.29 }
-"2343" = { mdrsnit = 42894.8, stand = 267.54, pensst = 34.85 }
-"2411" = { mdrsnit = 68112.3, stand = 424.83, pensst = 52.66 }
-"2423" = { mdrsnit = 71026.4, stand = 443, pensst = 62.93 }
-"2431" = { mdrsnit = 59985.1, stand = 374.14, pensst = 43.47 }
-"2511" = { mdrsnit = 71961, stand = 448.83, pensst = 55.54 }
-"2512" = { mdrsnit = 69686.4, stand = 434.64, pensst = 52.97 }
-"2611" = { mdrsnit = 80926.1, stand = 504.75, pensst = 56.51 }
-"2631" = { mdrsnit = 62400.6, stand = 389.2, pensst = 56.62 }
-"2634" = { mdrsnit = 55474.9, stand = 346, pensst = 55.46 }
-"2635" = { mdrsnit = 47100.8, stand = 293.77, pensst = 41.28 }
-"2642" = { mdrsnit = 57516.9, stand = 358.74, pensst = 45.68 }
-"3112" = { mdrsnit = 58428.8, stand = 364.43, pensst = 45.96 }
-"3212" = { mdrsnit = 45163.6, stand = 281.69, pensst = 34.95 }
-"3251" = { mdrsnit = 43419.6, stand = 270.81, pensst = 38.81 }
-"4110" = { mdrsnit = 47469.3, stand = 296.07, pensst = 37.74 }
-"4311" = { mdrsnit = 47261.2, stand = 294.77, pensst = 35.81 }
-"4321" = { mdrsnit = 39926.1, stand = 249.02, pensst = 27.36 }
-"5120" = { mdrsnit = 36404.8, stand = 227.06, pensst = 22.66 }
-"5131" = { mdrsnit = 31273.3, stand = 195.06, pensst = 12.91 }
-"5141" = { mdrsnit = 33955.5, stand = 211.79, pensst = 22.3 }
-"5223" = { mdrsnit = 32259.6, stand = 201.21, pensst = 17.71 }
-"5311" = { mdrsnit = 32686, stand = 203.87, pensst = 21.46 }
-"5321" = { mdrsnit = 42476.8, stand = 264.93, pensst = 26.08 }
-"5322" = { mdrsnit = 39292.4, stand = 245.07, pensst = 24.46 }
-"5412" = { mdrsnit = 48125.2, stand = 300.16, pensst = 47.98 }
-"7112" = { mdrsnit = 49887.7, stand = 311.16, pensst = 35.24 }
-"7115" = { mdrsnit = 46670.6, stand = 291.09, pensst = 33.53 }
-"7126" = { mdrsnit = 52554.8, stand = 327.79, pensst = 37.84 }
-"7131" = { mdrsnit = 42133, stand = 262.79, pensst = 28.3 }
-"7212" = { mdrsnit = 49718, stand = 310.1, pensst = 32.99 }
-"7231" = { mdrsnit = 44497.8, stand = 277.54, pensst = 31.99 }
-"7411" = { mdrsnit = 48682.1, stand = 303.64, pensst = 35.16 }
-"7512" = { mdrsnit = 38235.1, stand = 238.48, pensst = 25.78 }
-"8332" = { mdrsnit = 44114.8, stand = 275.15, pensst = 31.91 }
-"9112" = { mdrsnit = 35251.9, stand = 219.87, pensst = 23.03 }
+"0110" = { navn = "Militært arbejde på officersniveau", mdrsnit = 64967.8, stand = 405.21, pensst = 59.7 }
+"0210" = { navn = "Militært arbejde på befalingsmandsniveau (underofficersarbejde)", mdrsnit = 46888.4, stand = 292.45, pensst = 27.33 }
+"0310" = { navn = "Militært arbejde, øvrige rangordener", mdrsnit = 38334.2, stand = 239.1, pensst = 22.97 }
+"1111" = { navn = "Øverste ledelse i lovgivende myndigheder", mdrsnit = 105998, stand = 661.12, pensst = 89.68 }
+"1112" = { navn = "Øverste ledelse i offentlige virksomheder", mdrsnit = 127343, stand = 794.26, pensst = 115.71 }
+"1114" = { navn = "Øverste ledelse i interesseorganisationer", mdrsnit = 84447.8, stand = 526.71, pensst = 77.36 }
+"1120" = { navn = "Øverste virksomhedsledelse", mdrsnit = 126860, stand = 791.24, pensst = 102.08 }
+"1211" = { navn = "Ledelse inden for økonomifunktioner", mdrsnit = 96460.2, stand = 601.64, pensst = 82.08 }
+"1212" = { navn = "Ledelse inden for HR-funktioner", mdrsnit = 88759.7, stand = 553.61, pensst = 74.74 }
+"1213" = { navn = "Ledelse inden for offentlig administration og virksomhedsstrategi/policy området", mdrsnit = 95070.7, stand = 592.97, pensst = 92.4 }
+"1219" = { navn = "Ledelse inden for anden forretningsservice og andre administrative funktioner", mdrsnit = 80625.7, stand = 502.87, pensst = 66.31 }
+"1221" = { navn = "Ledelse af salg og marketing", mdrsnit = 91244.1, stand = 569.1, pensst = 70.52 }
+"1222" = { navn = "Ledelse af reklame og PR", mdrsnit = 94633, stand = 590.24, pensst = 74.37 }
+"1223" = { navn = "Ledelse af kommerciel forskning og udvikling", mdrsnit = 106490, stand = 664.2, pensst = 87.86 }
+"1311" = { navn = "Ledelse af produktion i landbrug og skovbrug", mdrsnit = 75571.2, stand = 471.35, pensst = 60.52 }
+"1312" = { navn = "Ledelse af produktion inden for akvakultur og fiskeri", mdrsnit = 89037, stand = 555.34, pensst = 65.17 }
+"1321" = { navn = "Ledelse af hovedaktiviteten inden for fremstillingsvirksomhed (undtagen landbrug, skovbrug og fiskeri)", mdrsnit = 84936.8, stand = 529.76, pensst = 69.28 }
+"1322" = { navn = "Ledelse af hovedaktiviteten inden for råstofudvinding", mdrsnit = 127538, stand = 795.47, pensst = 111.68 }
+"1323" = { navn = "Ledelse af hovedaktiviteten inden for bygge- og anlægsvirksomhed", mdrsnit = 78394.6, stand = 488.96, pensst = 61.65 }
+"1324" = { navn = "Ledelse af hovedaktiviteten inden for forsyning, distribution o.l.", mdrsnit = 79195.7, stand = 493.95, pensst = 63.4 }
+"1330" = { navn = "Ledelse af hovedaktiviteten inden for informations- og kommunikationsteknologi", mdrsnit = 98959.5, stand = 617.22, pensst = 80.06 }
+"1341" = { navn = "Ledelse af hovedaktiviteten inden for pædagogisk arbejde med og omsorg for børn", mdrsnit = 61534.7, stand = 383.8, pensst = 63.39 }
+"1342" = { navn = "Ledelse af hovedaktiviteten inden for sundhedsområdet", mdrsnit = 84787.2, stand = 528.83, pensst = 72.88 }
+"1343" = { navn = "Ledelse af hovedaktiviteten inden for ældreplejen", mdrsnit = 59984.7, stand = 374.13, pensst = 51.07 }
+"1344" = { navn = "Ledelse af hovedaktiviteten inden for det sociale område", mdrsnit = 66240.6, stand = 413.15, pensst = 58.36 }
+"1345" = { navn = "Ledelse af hovedaktiviteten inden for undervisningsområdet", mdrsnit = 73746.3, stand = 459.97, pensst = 69.54 }
+"1346" = { navn = "Ledelse af hovedaktiviteten inden for finans-, pension- og forsikringsområdet", mdrsnit = 114642, stand = 715.04, pensst = 113.34 }
+"1349" = { navn = "Anden ledelse af hovedaktiviteten inden for servicefag", mdrsnit = 90021.9, stand = 561.48, pensst = 69.75 }
+"1411" = { navn = "Ledelse af hovedaktiviteten af hoteller", mdrsnit = 69948.2, stand = 436.28, pensst = 55.57 }
+"1412" = { navn = "Ledelse af hovedaktiviteten inden for restauration", mdrsnit = 47758.4, stand = 297.88, pensst = 28.64 }
+"1420" = { navn = "Ledelse af hovedaktiviteten inden for detail- og engroshandel", mdrsnit = 51993.3, stand = 324.29, pensst = 39.04 }
+"1431" = { navn = "Ledelse af hovedaktiviteten inden for sport, forlystelse og kultur", mdrsnit = 60261.9, stand = 375.86, pensst = 45.87 }
+"1439" = { navn = "Ledelse af hovedaktiviteten inden for andre serviceområder", mdrsnit = 73135.8, stand = 456.16, pensst = 57.64 }
+"2111" = { navn = "Arbejde inden for fysik og astronomi", mdrsnit = 69095.7, stand = 430.96, pensst = 47.48 }
+"2112" = { navn = "Arbejde inden for meteorologi", mdrsnit = 56878.5, stand = 354.76, pensst = 52.28 }
+"2113" = { navn = "Arbejde inden for kemi", mdrsnit = 72206.8, stand = 450.36, pensst = 60.92 }
+"2114" = { navn = "Arbejde inden for geologi og geofysik", mdrsnit = 69911.7, stand = 436.05, pensst = 61.87 }
+"2120" = { navn = "Arbejde med matematiske, aktuariske og statistiske metoder og teorier", mdrsnit = 78685.9, stand = 490.77, pensst = 69.64 }
+"2131" = { navn = "Arbejde inden for biokemi, biologi, botanik, zoologi og beslægtede områder", mdrsnit = 71021.6, stand = 442.97, pensst = 58.43 }
+"2132" = { navn = "Rådgivning inden for landbrug, skovbrug og fiskeri", mdrsnit = 56393.9, stand = 351.74, pensst = 46.36 }
+"2133" = { navn = "Arbejde inden for miljøbeskyttelse", mdrsnit = 55963, stand = 349.05, pensst = 50.11 }
+"2141" = { navn = "Ingeniørarbejde i industri og produktion", mdrsnit = 70227.9, stand = 438.02, pensst = 55.63 }
+"2142" = { navn = "Ingeniørarbejde vedrørende bygninger og anlæg", mdrsnit = 68240.9, stand = 425.63, pensst = 51.26 }
+"2143" = { navn = "Ingeniørarbejde inden for miljø", mdrsnit = 62309.9, stand = 388.64, pensst = 44.51 }
+"2144" = { navn = "Ingeniørarbejde inden for mekaniske systemer", mdrsnit = 68837.1, stand = 429.35, pensst = 53.26 }
+"2145" = { navn = "Ingeniørarbejde inden for kemi", mdrsnit = 78047.2, stand = 486.79, pensst = 66.29 }
+"2146" = { navn = "Ingeniørarbejde inden for minedrift, metallurgi og beslægtede områder", mdrsnit = 83303.3, stand = 519.57, pensst = 55.4 }
+"2149" = { navn = "Andet ingeniørarbejde (undtagen elektroteknologi)", mdrsnit = 70708.1, stand = 441.02, pensst = 57.06 }
+"2151" = { navn = "Ingeniørarbejde inden for elektricitet", mdrsnit = 70948.6, stand = 442.52, pensst = 53.58 }
+"2152" = { navn = "Ingeniørarbejde inden for elektronik", mdrsnit = 71198.3, stand = 444.07, pensst = 54.88 }
+"2153" = { navn = "Ingeniørarbejde inden for telekommunikation", mdrsnit = 74110.4, stand = 462.24, pensst = 57.77 }
+"2161" = { navn = "Arbejde med bygningsarkitektur", mdrsnit = 60803.4, stand = 379.24, pensst = 52.12 }
+"2162" = { navn = "Arbejde med landskabsarkitektur", mdrsnit = 57061.1, stand = 355.9, pensst = 50.32 }
+"2163" = { navn = "Arbejde med produkt- og tøjdesign", mdrsnit = 53439.7, stand = 333.31, pensst = 36.03 }
+"2164" = { navn = "Arbejde med by- og trafikplanlægning", mdrsnit = 62173.5, stand = 387.78, pensst = 55.96 }
+"2165" = { navn = "Arbejde med kartografi og landinspektørarbejde", mdrsnit = 63967.1, stand = 398.97, pensst = 59.37 }
+"2166" = { navn = "Arbejde med grafisk og multimediedesign", mdrsnit = 48485.6, stand = 302.41, pensst = 34.87 }
+"2211" = { navn = "Almindeligt lægearbejde", mdrsnit = 82193.2, stand = 512.65, pensst = 82.75 }
+"2212" = { navn = "Speciallægearbejde", mdrsnit = 103070, stand = 642.86, pensst = 97.18 }
+"2221" = { navn = "Sygeplejerskearbejde", mdrsnit = 51753.5, stand = 322.79, pensst = 39.92 }
+"2222" = { navn = "Jordemoderarbejde", mdrsnit = 50763.6, stand = 316.62, pensst = 42.33 }
+# "2230": ikke offentliggjort
+"2240" = { navn = "Paramedicinsk arbejde", mdrsnit = 51831.6, stand = 323.28, pensst = 37.31 }
+"2250" = { navn = "Dyrlægearbejde", mdrsnit = 62984, stand = 392.84, pensst = 47.85 }
+"2261" = { navn = "Tandlægearbejde", mdrsnit = 74078.4, stand = 462.04, pensst = 66.02 }
+"2262" = { navn = "Farmaceutarbejde", mdrsnit = 82411.8, stand = 514.01, pensst = 70.91 }
+"2263" = { navn = "Arbejde inden for arbejdsmiljø og hygiejne", mdrsnit = 63957.3, stand = 398.91, pensst = 56.52 }
+"2264" = { navn = "Fysioterapeut- og afspændingspædagogarbejde", mdrsnit = 46073.8, stand = 287.37, pensst = 44.29 }
+"2265" = { navn = "Kost- og ernæringsarbejde", mdrsnit = 41758.4, stand = 260.45, pensst = 34.1 }
+"2266" = { navn = "Arbejde inden for audiologi og logopædi", mdrsnit = 54171.5, stand = 337.88, pensst = 37.45 }
+"2267" = { navn = "Optiker/optometristarbejde", mdrsnit = 49633.2, stand = 309.57, pensst = 35.73 }
+"2269" = { navn = "Sundhedsarbejde ikke klassificeret andetsteds", mdrsnit = 47611.8, stand = 296.96, pensst = 45.62 }
+"2310" = { navn = "Undervisning og forskning på universiteter og højere læreanstalter", mdrsnit = 57221.1, stand = 356.9, pensst = 50.39 }
+"2320" = { navn = "Undervisning ved erhvervsuddannelser", mdrsnit = 49754.3, stand = 310.32, pensst = 45.53 }
+"2330" = { navn = "Almen undervisning efter grundskoleniveau", mdrsnit = 57789.3, stand = 360.44, pensst = 54.96 }
+"2341" = { navn = "Undervisning på grundskoleniveau (inkl. 10. klasse)", mdrsnit = 51799.5, stand = 323.08, pensst = 47.29 }
+"2342" = { navn = "Undervisning før grundskoleniveau", mdrsnit = 44658.9, stand = 278.54, pensst = 34.67 }
+"2343" = { navn = "Pædagogisk arbejde", mdrsnit = 42894.8, stand = 267.54, pensst = 34.85 }
+"2351" = { navn = "Forskning, udvikling og rådgivning inden for undervisningsmetoder", mdrsnit = 59098.6, stand = 368.61, pensst = 54.23 }
+"2352" = { navn = "Specialundervisning", mdrsnit = 55014.9, stand = 343.14, pensst = 50.32 }
+"2353" = { navn = "Anden sprogundervisning", mdrsnit = 55431.8, stand = 345.74, pensst = 46.51 }
+"2354" = { navn = "Anden musik- og sangundervisning", mdrsnit = 47429.1, stand = 295.82, pensst = 41.45 }
+"2355" = { navn = "Anden undervisning inden for kreative fag", mdrsnit = 48209.5, stand = 300.69, pensst = 34.54 }
+"2356" = { navn = "Anden undervisning inden for informationsteknologi", mdrsnit = 52959.2, stand = 330.31, pensst = 39.45 }
+"2357" = { navn = "Specialpædagogisk arbejde", mdrsnit = 45563.2, stand = 284.18, pensst = 34.86 }
+"2359" = { navn = "Undervisnings- og pædagogisk arbejde ikke klassificeret andetsteds", mdrsnit = 49623.4, stand = 309.51, pensst = 38.53 }
+"2411" = { navn = "Revisions- og regnskabscontrollerarbejde", mdrsnit = 68112.3, stand = 424.83, pensst = 52.66 }
+"2412" = { navn = "Rådgivning inden for finans, pension, forsikring og investering", mdrsnit = 68575.1, stand = 427.71, pensst = 63.02 }
+"2413" = { navn = "Arbejde med analyse, produktudvikling og vedligeholdelse inden for finans, pension og forsikring", mdrsnit = 79647.1, stand = 496.77, pensst = 73.59 }
+"2421" = { navn = "Analytikerarbejde inden for ledelse og virksomhedsorganisation", mdrsnit = 80306.4, stand = 500.88, pensst = 61.2 }
+"2422" = { navn = "Arbejde med virksomhedsstrategi/policy", mdrsnit = 73526.1, stand = 458.59, pensst = 59.2 }
+"2423" = { navn = "Arbejde med analyse og rådgivning inden for HR", mdrsnit = 71026.4, stand = 443, pensst = 62.93 }
+"2424" = { navn = "Arbejde med personaleudvikling og -oplæring", mdrsnit = 68431.9, stand = 426.82, pensst = 54.34 }
+"2431" = { navn = "Arbejde inden for reklame og marketing", mdrsnit = 59985.1, stand = 374.14, pensst = 43.47 }
+"2432" = { navn = "Arbejde inden for PR", mdrsnit = 60091.8, stand = 374.8, pensst = 45.59 }
+"2433" = { navn = "Arbejde inden for teknisk og medicinsk salg (undtagen informations- og kommunikationsteknologi)", mdrsnit = 75438.6, stand = 470.52, pensst = 59.37 }
+"2434" = { navn = "Arbejde inden for salg af informations- og kommunikationsteknologi", mdrsnit = 79336.5, stand = 494.83, pensst = 57.63 }
+"2511" = { navn = "Systemanalytikerarbejde", mdrsnit = 71961, stand = 448.83, pensst = 55.54 }
+"2512" = { navn = "Softwareudvikling", mdrsnit = 69686.4, stand = 434.64, pensst = 52.97 }
+"2513" = { navn = "Web- og multimedieudvikling", mdrsnit = 57237.6, stand = 357, pensst = 40.69 }
+"2514" = { navn = "Vedligeholdelse og dokumentation af software", mdrsnit = 70917.7, stand = 442.32, pensst = 61.07 }
+"2519" = { navn = "Andet arbejde med software, herunder test og kvalitetssikring", mdrsnit = 64897.7, stand = 404.78, pensst = 49.59 }
+"2521" = { navn = "Design og administration af databaser", mdrsnit = 67113.1, stand = 418.59, pensst = 53.07 }
+"2522" = { navn = "Systemadministration", mdrsnit = 62749.9, stand = 391.38, pensst = 52.95 }
+"2523" = { navn = "Arbejde med computernetværk", mdrsnit = 62873.7, stand = 392.15, pensst = 49.75 }
+"2529" = { navn = "Andet arbejde med databaser og netværk", mdrsnit = 64917.3, stand = 404.9, pensst = 53.06 }
+"2611" = { navn = "Advokatarbejde", mdrsnit = 80926.1, stand = 504.75, pensst = 56.51 }
+"2612" = { navn = "Dommerarbejde", mdrsnit = 90694.9, stand = 565.68, pensst = 104.99 }
+"2619" = { navn = "Andet juridisk arbejde", mdrsnit = 64573.2, stand = 402.75, pensst = 57.88 }
+"2621" = { navn = "Arkivar- og museumsinspektørarbejde", mdrsnit = 51743.9, stand = 322.73, pensst = 50.45 }
+"2622" = { navn = "Bibliotekararbejde og andet informationsarbejde", mdrsnit = 53793, stand = 335.51, pensst = 55.23 }
+"2631" = { navn = "Arbejde inden for samfundsøkonomi", mdrsnit = 62400.6, stand = 389.2, pensst = 56.62 }
+"2632" = { navn = "Arbejde inden for sociologi, antropologi og beslægtede områder", mdrsnit = 56095.7, stand = 349.88, pensst = 50.33 }
+"2633" = { navn = "Arbejde inden for filosofi, historie og statskundskab", mdrsnit = 58687.6, stand = 366.04, pensst = 57.43 }
+"2634" = { navn = "Arbejde inden for psykologi", mdrsnit = 55474.9, stand = 346, pensst = 55.46 }
+"2635" = { navn = "Socialrådgivningsarbejde", mdrsnit = 47100.8, stand = 293.77, pensst = 41.28 }
+"2636" = { navn = "Arbejde inden for religion", mdrsnit = 53176.8, stand = 331.67, pensst = 38.02 }
+"2641" = { navn = "Forfatterarbejde", mdrsnit = 50789.6, stand = 316.78, pensst = 32.79 }
+"2642" = { navn = "Journalistisk arbejde", mdrsnit = 57516.9, stand = 358.74, pensst = 45.68 }
+"2643" = { navn = "Translatørarbejde og andet sprogvidenskabeligt arbejde", mdrsnit = 47707.8, stand = 297.56, pensst = 35.01 }
+"2651" = { navn = "Kunstnerisk arbejde inden for visuelle kunstarter", mdrsnit = 49030.5, stand = 305.81, pensst = 31.75 }
+"2652" = { navn = "Kunstnerisk arbejde inden for musik og sang", mdrsnit = 47375, stand = 295.48, pensst = 39.06 }
+"2653" = { navn = "Kunstnerisk arbejde inden for dans og koreografi", mdrsnit = 39616.1, stand = 247.09, pensst = 13.94 }
+"2654" = { navn = "Arbejde med instruktion og produktion af film, teater og beslægtede funktioner", mdrsnit = 47941.8, stand = 299.02, pensst = 26.65 }
+"2655" = { navn = "Skuespilarbejde", mdrsnit = 46279.5, stand = 288.65, pensst = 27.75 }
+# "2656": ikke offentliggjort
+"2659" = { navn = "Andet arbejde med kunst og kreative fag", mdrsnit = 75321.1, stand = 469.79, pensst = 54.55 }
+"3111" = { navn = "Teknikerarbejde inden for kemisk, fysisk, biologisk og bioteknologisk videnskab", mdrsnit = 52745, stand = 328.98, pensst = 44.33 }
+"3112" = { navn = "Teknikerarbejde inden for byggeri- og anlæg", mdrsnit = 58428.8, stand = 364.43, pensst = 45.96 }
+"3113" = { navn = "Teknikerarbejde inden for det elektriske område", mdrsnit = 62231.3, stand = 388.14, pensst = 46.97 }
+"3114" = { navn = "Teknikerarbejde inden for det elektroniske område", mdrsnit = 59041.3, stand = 368.25, pensst = 44.79 }
+"3115" = { navn = "Teknikerarbejde inden for det mekaniske område", mdrsnit = 59674.9, stand = 372.2, pensst = 44.91 }
+"3116" = { navn = "Teknikerarbejde inden for det kemiske område", mdrsnit = 62216.7, stand = 388.05, pensst = 53.03 }
+"3117" = { navn = "Teknikerarbejde inden for minedrift og metallurgi", mdrsnit = 75176.6, stand = 468.89, pensst = 52.59 }
+"3118" = { navn = "Teknisk tegnearbejde", mdrsnit = 51949, stand = 324.01, pensst = 40.33 }
+"3119" = { navn = "Andet teknikerarbejde inden for fysisk videnskab og ingeniørvirksomhed", mdrsnit = 59979.6, stand = 374.1, pensst = 45.22 }
+"3131" = { navn = "Teknisk kontrolarbejde på kraftværker", mdrsnit = 67225.4, stand = 419.29, pensst = 54.85 }
+"3132" = { navn = "Teknisk kontrolarbejde på forbrændings- og vandrensningsanlæg", mdrsnit = 58554.7, stand = 365.21, pensst = 49.84 }
+# "3133": ikke offentliggjort
+"3134" = { navn = "Teknisk kontrolarbejde på olie- og naturgasraffinaderier", mdrsnit = 71852.7, stand = 448.15, pensst = 52.01 }
+"3135" = { navn = "Teknisk kontrolarbejde ved metalproduktion", mdrsnit = 59144, stand = 368.89, pensst = 44.57 }
+"3139" = { navn = "Andet teknisk kontrolarbejde inden for processtyring", mdrsnit = 63575.8, stand = 396.53, pensst = 51.63 }
+"3141" = { navn = "Teknikerarbejde inden for biovidenskab (undtagen medicinsk område)", mdrsnit = 54886.4, stand = 342.33, pensst = 42.65 }
+"3142" = { navn = "Landbrugsteknikerarbejde", mdrsnit = 49850.5, stand = 310.92, pensst = 42.28 }
+"3143" = { navn = "Skovbrugsteknikerarbejde", mdrsnit = 53262.2, stand = 332.2, pensst = 50.28 }
+"3151" = { navn = "Teknikerarbejde inden for skibsfart", mdrsnit = 73130, stand = 456.12, pensst = 57.38 }
+"3152" = { navn = "Skibsførerarbejde", mdrsnit = 59764.5, stand = 372.76, pensst = 44.96 }
+"3153" = { navn = "Flypilotarbejde", mdrsnit = 102859, stand = 641.54, pensst = 113.42 }
+"3154" = { navn = "Flyvelederarbejde", mdrsnit = 67936.7, stand = 423.73, pensst = 54.61 }
+"3155" = { navn = "Teknikerarbejde inden for luftfartssikkerhed", mdrsnit = 56917.4, stand = 355, pensst = 49.64 }
+"3211" = { navn = "Teknikerarbejde inden for brug af medicinsk røntgen- og behandlingsudstyr", mdrsnit = 47745.7, stand = 297.8, pensst = 37 }
+"3212" = { navn = "Teknikerarbejde i medicinske og patologiske laboratorier", mdrsnit = 45163.6, stand = 281.69, pensst = 34.95 }
+"3213" = { navn = "Arbejde inden for farmaci", mdrsnit = 46776.1, stand = 291.75, pensst = 41.73 }
+"3214" = { navn = "Teknikerarbejde inden for fremstilling af proteser", mdrsnit = 48645.1, stand = 303.41, pensst = 37.26 }
+"3221" = { navn = "Assisterende arbejde inden for sygepleje", mdrsnit = 41753.9, stand = 260.42, pensst = 19.93 }
+"3222" = { navn = "Assisterende arbejde inden for fødselshjælp", mdrsnit = 56162.1, stand = 350.29, pensst = 36.67 }
+# "3230": ikke offentliggjort
+"3240" = { navn = "Assisterende veterinærarbejde og veterinærteknisk arbejde", mdrsnit = 35696.7, stand = 222.64, pensst = 22.05 }
+"3251" = { navn = "Arbejde med tandpleje", mdrsnit = 43419.6, stand = 270.81, pensst = 38.81 }
+"3252" = { navn = "Teknikerarbejde inden for medicinsk registrering og sundhedsinformation", mdrsnit = 68744.7, stand = 428.77, pensst = 58.46 }
+# "3253": ikke offentliggjort
+# "3254": ikke offentliggjort
+# "3255": ikke offentliggjort
+"3256" = { navn = "Assisterende arbejde inden for sundhedsområdet", mdrsnit = 49742.6, stand = 310.25, pensst = 32.36 }
+"3257" = { navn = "Arbejde med kontrol af arbejdsmiljø og sikkerhed", mdrsnit = 60487.3, stand = 377.27, pensst = 47.02 }
+"3258" = { navn = "Redningsarbejde (Ambulancebehandler)", mdrsnit = 44904.1, stand = 280.07, pensst = 29.02 }
+"3259" = { navn = "Tekniker- og assistentarbejde inden for sundhedsområdet ikke klassificeret andetsteds", mdrsnit = 59304.9, stand = 369.89, pensst = 48.09 }
+"3311" = { navn = "Arbejde med omsætning af værdipapirer og valuta", mdrsnit = 77872.2, stand = 485.7, pensst = 65.09 }
+"3312" = { navn = "Arbejde med kredit- og långivning", mdrsnit = 57955, stand = 361.47, pensst = 51.36 }
+"3313" = { navn = "Regnskabsarbejde", mdrsnit = 53551.2, stand = 334.01, pensst = 39.08 }
+"3314" = { navn = "Arbejde med statistik og matematik", mdrsnit = 65942.2, stand = 411.29, pensst = 52.6 }
+"3315" = { navn = "Vurderings- og takseringsarbejde", mdrsnit = 62018.8, stand = 386.82, pensst = 55.57 }
+"3321" = { navn = "Forsikringsarbejde", mdrsnit = 66605.2, stand = 415.43, pensst = 56.77 }
+"3322" = { navn = "Salgsarbejde (agenter)", mdrsnit = 58892.4, stand = 367.32, pensst = 42.07 }
+"3323" = { navn = "Indkøbsarbejde (agenter)", mdrsnit = 56509.5, stand = 352.46, pensst = 43.3 }
+"3324" = { navn = "Erhvervsmæglerarbejde", mdrsnit = 68850.3, stand = 429.43, pensst = 47.84 }
+"3331" = { navn = "Speditørarbejde", mdrsnit = 54529.6, stand = 340.11, pensst = 40.52 }
+"3332" = { navn = "Konference- og eventplanlægning", mdrsnit = 47813.2, stand = 298.22, pensst = 34.8 }
+"3333" = { navn = "Jobformidling", mdrsnit = 48335.1, stand = 301.47, pensst = 41.92 }
+"3334" = { navn = "Ejendomsmægler- og ejendomsadministratorarbejde", mdrsnit = 55160.4, stand = 344.04, pensst = 38.99 }
+"3339" = { navn = "Andet arbejde inden for forretningsservice", mdrsnit = 63353, stand = 395.14, pensst = 45.07 }
+"3342" = { navn = "Advokatsekretærarbejde", mdrsnit = 48941.6, stand = 305.26, pensst = 38.78 }
+"3343" = { navn = "Chef- og direktionssekretærarbejde", mdrsnit = 54297.4, stand = 338.66, pensst = 48.98 }
+"3344" = { navn = "Lægesekretærarbejde", mdrsnit = 42591.4, stand = 265.65, pensst = 37.3 }
+"3351" = { navn = "Told- og grænsebetjentarbejde", mdrsnit = 48546, stand = 302.79, pensst = 41.67 }
+"3352" = { navn = "Administration af skatte- og afgiftslovgivning", mdrsnit = 57577.8, stand = 359.12, pensst = 52.63 }
+"3353" = { navn = "Formidling af offentlige ydelser", mdrsnit = 50892, stand = 317.42, pensst = 44.57 }
+"3354" = { navn = "Udstedelse af pas, kørekort o.l.", mdrsnit = 41823.4, stand = 260.86, pensst = 38.45 }
+"3355" = { navn = "Politimæssigt undersøgelsesarbejde", mdrsnit = 67432.9, stand = 420.59, pensst = 66.12 }
+"3359" = { navn = "Andet arbejde med forvaltning og udøvelse af lovgivning", mdrsnit = 54795.7, stand = 341.77, pensst = 49.96 }
+"3411" = { navn = "Juridisk arbejde på mellemniveau", mdrsnit = 54276.6, stand = 338.53, pensst = 45.62 }
+"3412" = { navn = "Social rådgivningsarbejde på mellemniveau", mdrsnit = 48449.5, stand = 302.19, pensst = 36.88 }
+"3413" = { navn = "Arbejde med tilknytning til religion på mellemniveau", mdrsnit = 45154.9, stand = 281.64, pensst = 41.68 }
+"3421" = { navn = "Sportsudøvere", mdrsnit = 47669.6, stand = 297.32, pensst = 15.85 }
+"3422" = { navn = "Træner-, instruktør- og dommerarbejde inden for sport", mdrsnit = 40830.7, stand = 254.67, pensst = 16.93 }
+"3423" = { navn = "Instruktørarbejde inden for fitness og beslægtede områder", mdrsnit = 37360.4, stand = 233.02, pensst = 8.66 }
+"3431" = { navn = "Fotografarbejde", mdrsnit = 42472.8, stand = 264.91, pensst = 27.43 }
+"3432" = { navn = "Indretningsarkitekt- og dekoratørarbejde", mdrsnit = 44125.5, stand = 275.22, pensst = 31.05 }
+"3433" = { navn = "Galleri-, museums- og biblioteksteknikerarbejde", mdrsnit = 48344.6, stand = 301.53, pensst = 43.06 }
+"3434" = { navn = "Køkkenchefarbejde", mdrsnit = 45124.9, stand = 281.45, pensst = 33.82 }
+"3435" = { navn = "Andet arbejde inden for kunstneriske, kulturelle og kulinariske områder", mdrsnit = 54851.6, stand = 342.12, pensst = 35.95 }
+"3511" = { navn = "Driftsteknikerarbejde inden for informations- og kommunikationsteknologi", mdrsnit = 60446.5, stand = 377.01, pensst = 49.24 }
+"3512" = { navn = "Brugersupportarbejde inden for informations- og kommunikationsteknologi", mdrsnit = 51769.9, stand = 322.9, pensst = 38.67 }
+"3513" = { navn = "Netværks- og systemteknikerarbejde inden for informations- og kommunikationsteknologi", mdrsnit = 62119.8, stand = 387.45, pensst = 48.22 }
+"3514" = { navn = "Internetteknikerarbejde", mdrsnit = 50018, stand = 311.97, pensst = 36.92 }
+"3521" = { navn = "Teknikerarbejde inden for audiovisuelle medier", mdrsnit = 47256.3, stand = 294.74, pensst = 30.45 }
+"3522" = { navn = "Teknikerarbejde inden for telekommunikation", mdrsnit = 54607.5, stand = 340.59, pensst = 41.16 }
+"4110" = { navn = "Almindeligt kontorarbejde", mdrsnit = 47469.3, stand = 296.07, pensst = 37.74 }
+"4120" = { navn = "Almindeligt sekretærarbejde", mdrsnit = 48679.2, stand = 303.62, pensst = 40.72 }
+"4131" = { navn = "Tekstbehandlingsarbejde", mdrsnit = 51017.9, stand = 318.21, pensst = 38.89 }
+"4132" = { navn = "Dataregistreringsarbejde", mdrsnit = 49333.7, stand = 307.7, pensst = 37.2 }
+"4211" = { navn = "Kundebetjening og kassererarbejde i finansvirksomheder", mdrsnit = 46211.2, stand = 288.23, pensst = 40.94 }
+"4212" = { navn = "Bookmaker- og croupierarbejde samt beslægtede funktioner", mdrsnit = 46537.2, stand = 290.26, pensst = 33.91 }
+# "4213": ikke offentliggjort
+"4214" = { navn = "Inkassatorarbejde og beslægtede funktioner", mdrsnit = 48450.3, stand = 302.19, pensst = 39.45 }
+"4221" = { navn = "Rejsebureauarbejde", mdrsnit = 42685.6, stand = 266.24, pensst = 30.01 }
+"4222" = { navn = "Informationsarbejde på kundekontaktcentre", mdrsnit = 40021.8, stand = 249.62, pensst = 27.84 }
+"4223" = { navn = "Telefonomstillingsarbejde", mdrsnit = 41161, stand = 256.73, pensst = 32.17 }
+"4224" = { navn = "Hotelreceptionistarbejde", mdrsnit = 37976.9, stand = 236.87, pensst = 25.46 }
+"4225" = { navn = "Oplysnings- og forespørgselsarbejde", mdrsnit = 51659.9, stand = 322.21, pensst = 42.24 }
+"4226" = { navn = "Almindeligt receptionistarbejde, ekskl. hotelreceptionistarbejde", mdrsnit = 36829.4, stand = 229.71, pensst = 23.99 }
+"4227" = { navn = "Interviewarbejde inden for markedsundersøgelse", mdrsnit = 34667.7, stand = 216.23, pensst = 11.67 }
+"4229" = { navn = "Andet kundeinformationsarbejde", mdrsnit = 47240.6, stand = 294.65, pensst = 33.67 }
+"4311" = { navn = "Almindeligt regnskabs- og bogføringsarbejde", mdrsnit = 47261.2, stand = 294.77, pensst = 35.81 }
+"4312" = { navn = "Almindeligt kontorarbejde vedrørende statistik, finansielle transaktioner og forsikringer", mdrsnit = 53877.8, stand = 336.04, pensst = 46.67 }
+"4313" = { navn = "Almindeligt kontorarbejde inden for lønbehandling", mdrsnit = 52406.4, stand = 326.87, pensst = 42.88 }
+"4321" = { navn = "Lagerekspeditionsarbejde", mdrsnit = 39926.1, stand = 249.02, pensst = 27.36 }
+"4322" = { navn = "Registreringsarbejde inden for produktion", mdrsnit = 40992.6, stand = 255.68, pensst = 28.57 }
+"4323" = { navn = "Registreringsarbejde inden for transport- og trafikstyring", mdrsnit = 51263.9, stand = 319.74, pensst = 38.45 }
+"4411" = { navn = "Biblioteksservicearbejde", mdrsnit = 45698.5, stand = 285.03, pensst = 37.5 }
+"4412" = { navn = "Postbud- og betjentarbejde samt postsorteringsarbejde", mdrsnit = 41385.3, stand = 258.13, pensst = 31.21 }
+"4413" = { navn = "Korrekturlæsning og beslægtede funktioner", mdrsnit = 46458.4, stand = 289.77, pensst = 38.68 }
+"4415" = { navn = "Arbejde med arkivering og kopiering", mdrsnit = 34286.9, stand = 213.85, pensst = 26.09 }
+"4416" = { navn = "Almindeligt kontorarbejde inden for HR", mdrsnit = 54722, stand = 341.31, pensst = 42.61 }
+"4419" = { navn = "Almindeligt kontor- og kundeservicearbejde ikke klassificeret andetsteds", mdrsnit = 45051, stand = 280.99, pensst = 32.92 }
+"5111" = { navn = "Servicearbejde af passagerer i forbindelse med rejser", mdrsnit = 46564.3, stand = 290.43, pensst = 37.89 }
+"5112" = { navn = "Kontrolarbejde under rejser", mdrsnit = 50329.9, stand = 313.91, pensst = 38.07 }
+"5113" = { navn = "Turist- og rejselederarbejde", mdrsnit = 33127.1, stand = 206.62, pensst = 13.25 }
+"5120" = { navn = "Kokkearbejde (ekskl. køkkenchefarbejde)", mdrsnit = 36404.8, stand = 227.06, pensst = 22.66 }
+"5131" = { navn = "Tjenerarbejde", mdrsnit = 31273.3, stand = 195.06, pensst = 12.91 }
+"5132" = { navn = "Bartenderarbejde", mdrsnit = 27833.2, stand = 173.6, pensst = 7.29 }
+"5141" = { navn = "Frisørarbejde", mdrsnit = 33955.5, stand = 211.79, pensst = 22.3 }
+"5142" = { navn = "Kosmetologarbejde og beslægtede funktioner", mdrsnit = 36022.1, stand = 224.67, pensst = 14.71 }
+"5151" = { navn = "Rengøringsinspektørarbejde", mdrsnit = 44587.5, stand = 278.1, pensst = 32.84 }
+"5152" = { navn = "Husbestyrerarbejde", mdrsnit = 37898.8, stand = 236.38, pensst = 28.03 }
+"5153" = { navn = "Ejendomsinspektørarbejde", mdrsnit = 43202.1, stand = 269.46, pensst = 34.25 }
+# "5161": ikke offentliggjort
+# "5162": ikke offentliggjort
+"5163" = { navn = "Bedemandsarbejde", mdrsnit = 40041.8, stand = 249.75, pensst = 24.69 }
+"5164" = { navn = "Arbejde med kæledyr", mdrsnit = 35100.3, stand = 218.93, pensst = 22.71 }
+"5165" = { navn = "Kørelærerarbejde", mdrsnit = 44801, stand = 279.43, pensst = 32.61 }
+"5169" = { navn = "Servicearbejde ikke klassificeret andetsteds", mdrsnit = 35123.4, stand = 219.07, pensst = 19.61 }
+# "5211": ikke offentliggjort
+# "5212": ikke offentliggjort
+"5223" = { navn = "Salgsarbejde i butik", mdrsnit = 32259.6, stand = 201.21, pensst = 17.71 }
+"5230" = { navn = "Kasseassistentarbejde og beslægtet kundebetjening", mdrsnit = 27801.4, stand = 173.4, pensst = 12.83 }
+# "5241": ikke offentliggjort
+"5242" = { navn = "Demonstrationsarbejde", mdrsnit = 37682.1, stand = 235.03, pensst = 19.89 }
+"5244" = { navn = "Salgsarbejde i kundekontaktcentre", mdrsnit = 43189.1, stand = 269.38, pensst = 28.21 }
+"5245" = { navn = "Salgsarbejde på servicestationer", mdrsnit = 37173.9, stand = 231.86, pensst = 23.38 }
+"5246" = { navn = "Kasseassistentarbejde inden for catering og fastfood", mdrsnit = 29423.1, stand = 183.52, pensst = 14.02 }
+"5249" = { navn = "Salgsarbejde ikke klassificeret andetsteds", mdrsnit = 52575.1, stand = 327.92, pensst = 36.53 }
+"5311" = { navn = "Børneomsorgsarbejde", mdrsnit = 32686, stand = 203.87, pensst = 21.46 }
+"5312" = { navn = "Hjælpelærerarbejde", mdrsnit = 41110.3, stand = 256.41, pensst = 30.26 }
+"5321" = { navn = "Omsorgsarbejde på institutioner og hospitaler (ekskl. plejehjem)", mdrsnit = 42476.8, stand = 264.93, pensst = 26.08 }
+"5322" = { navn = "Social- og sundhedsarbejde i private hjem (inkl. plejehjem)", mdrsnit = 39292.4, stand = 245.07, pensst = 24.46 }
+"5329" = { navn = "Andet omsorgsarbejde inden for sundhedsområdet", mdrsnit = 37600.7, stand = 234.52, pensst = 23.95 }
+"5411" = { navn = "Brandslukningsarbejde", mdrsnit = 49891.1, stand = 311.18, pensst = 38.54 }
+"5412" = { navn = "Politiarbejde", mdrsnit = 48125.2, stand = 300.16, pensst = 47.98 }
+"5413" = { navn = "Fængselsbetjentarbejde", mdrsnit = 45095.2, stand = 281.26, pensst = 40.21 }
+"5414" = { navn = "Sikkerhedsvagtarbejde", mdrsnit = 42406.9, stand = 264.5, pensst = 30.43 }
+"5419" = { navn = "Andet rednings- og overvågningsarbejde (ekskl. ambulancebehandlere)", mdrsnit = 39332.2, stand = 245.32, pensst = 24.24 }
+"6111" = { navn = "Dyrkning af markafgrøder inden for jordbrug", mdrsnit = 39658.8, stand = 247.36, pensst = 30.74 }
+# "6112": ikke offentliggjort
+"6113" = { navn = "Væksthus- og anlægsgartnerarbejde", mdrsnit = 40657.3, stand = 253.58, pensst = 30.47 }
+# "6114": ikke offentliggjort
+"6121" = { navn = "Arbejde med opdræt af husdyr, ekskl. fjerkræ", mdrsnit = 39486.8, stand = 246.28, pensst = 27.42 }
+# "6122": ikke offentliggjort
+# "6123": ikke offentliggjort
+"6129" = { navn = "Andet arbejde med dyreopdræt", mdrsnit = 41239.5, stand = 257.22, pensst = 31.11 }
+"6130" = { navn = "Arbejde med dyrkning af plantevækst og opdræt af dyr", mdrsnit = 34839.6, stand = 217.3, pensst = 22.07 }
+"6210" = { navn = "Skovbrugsarbejde", mdrsnit = 39662.7, stand = 247.38, pensst = 31.63 }
+# "6221": ikke offentliggjort
+# "6222": ikke offentliggjort
+# "6223": ikke offentliggjort
+# "6224": ikke offentliggjort
+"7112" = { navn = "Murer- og brolægningsarbejde", mdrsnit = 49887.7, stand = 311.16, pensst = 35.24 }
+"7113" = { navn = "Stenhuggerarbejde", mdrsnit = 43619.8, stand = 272.06, pensst = 31.87 }
+"7114" = { navn = "Arbejde med opførelse af betonkonstruktioner", mdrsnit = 48767.3, stand = 304.17, pensst = 34.53 }
+"7115" = { navn = "Tømrer- og bygningssnedkerarbejde", mdrsnit = 46670.6, stand = 291.09, pensst = 33.53 }
+"7119" = { navn = "Andet bygningsarbejde - basis", mdrsnit = 44721.2, stand = 278.93, pensst = 32.61 }
+"7121" = { navn = "Arbejde med tagdækning", mdrsnit = 52304.4, stand = 326.23, pensst = 36.42 }
+"7122" = { navn = "Arbejde med gulv- og klinkelægning", mdrsnit = 46213.4, stand = 288.24, pensst = 32.51 }
+"7123" = { navn = "Stukkatørarbejde", mdrsnit = 40692.9, stand = 253.81, pensst = 26.97 }
+"7124" = { navn = "Arbejde med isolering af bygninger", mdrsnit = 47049.7, stand = 293.46, pensst = 32.38 }
+"7125" = { navn = "Glarmesterarbejde", mdrsnit = 46743.5, stand = 291.55, pensst = 32.81 }
+"7126" = { navn = "VVS-arbejde", mdrsnit = 52554.8, stand = 327.79, pensst = 37.84 }
+"7127" = { navn = "Montørarbejde inden for klima- og køleteknik", mdrsnit = 54086.4, stand = 337.34, pensst = 38.06 }
+"7131" = { navn = "Malerarbejde", mdrsnit = 42133, stand = 262.79, pensst = 28.3 }
+"7132" = { navn = "Sprøjtelakererarbejde", mdrsnit = 43955.3, stand = 274.16, pensst = 30.49 }
+"7133" = { navn = "Rensning af bygninger", mdrsnit = 43968.6, stand = 274.24, pensst = 27.97 }
+"7211" = { navn = "Formning og støbning af emner i metal", mdrsnit = 46313.2, stand = 288.86, pensst = 34.52 }
+"7212" = { navn = "Svejsearbejde og skærebrænding", mdrsnit = 49718, stand = 310.1, pensst = 32.99 }
+"7213" = { navn = "Pladesmedarbejde", mdrsnit = 43819.8, stand = 273.31, pensst = 30.77 }
+"7214" = { navn = "Stålkonstruktionsarbejde", mdrsnit = 46549.3, stand = 290.33, pensst = 33.24 }
+# "7215": ikke offentliggjort
+"7221" = { navn = "Smedearbejde", mdrsnit = 49088.1, stand = 306.17, pensst = 35.41 }
+"7222" = { navn = "Værktøjsmagerarbejde", mdrsnit = 45744.4, stand = 285.31, pensst = 33.43 }
+"7223" = { navn = "Operatør- og opstillingsarbejde af metalforarbejdningsmaskiner", mdrsnit = 48947.3, stand = 305.29, pensst = 35.36 }
+"7224" = { navn = "Arbejde med polering og slibning af emner i metal", mdrsnit = 46578.9, stand = 290.52, pensst = 31.77 }
+"7231" = { navn = "Mekanikerarbejde inden for motorkøretøjer", mdrsnit = 44497.8, stand = 277.54, pensst = 31.99 }
+"7232" = { navn = "Flymekanikerarbejde", mdrsnit = 65664.8, stand = 409.56, pensst = 52.77 }
+"7233" = { navn = "Mekanikerarbejde, landbrugs- og industrimaskiner", mdrsnit = 48914.7, stand = 305.09, pensst = 36.32 }
+"7234" = { navn = "Mekanikerarbejde, cykler og tilsvarende køretøjer", mdrsnit = 35984.9, stand = 224.44, pensst = 21.32 }
+"7311" = { navn = "Finmekanikerarbejde", mdrsnit = 46902, stand = 292.53, pensst = 33.67 }
+# "7312": ikke offentliggjort
+"7313" = { navn = "Juveler-, guld- og sølvsmedearbejde", mdrsnit = 44127, stand = 275.23, pensst = 29.8 }
+# "7314": ikke offentliggjort
+# "7315": ikke offentliggjort
+"7316" = { navn = "Skiltemaler-, dekoratør- og gravørarbejde", mdrsnit = 37809.3, stand = 235.82, pensst = 27.22 }
+"7317" = { navn = "Håndfremstilling af produkter i træ og tilsvarende materialer", mdrsnit = 40012.4, stand = 249.56, pensst = 28.81 }
+# "7318": ikke offentliggjort
+"7319" = { navn = "Andet præcisionshåndværk", mdrsnit = 44332.8, stand = 276.51, pensst = 32.71 }
+"7321" = { navn = "Prepressarbejde og grafisk formfremstilling", mdrsnit = 46921.2, stand = 292.65, pensst = 35.03 }
+"7322" = { navn = "Trykkerarbejde", mdrsnit = 49634.3, stand = 309.58, pensst = 36.22 }
+"7323" = { navn = "Arbejde med færdiggørelse og indbinding af trykte produkter", mdrsnit = 40901.4, stand = 255.11, pensst = 29.9 }
+"7411" = { navn = "Elektrikerarbejde", mdrsnit = 48682.1, stand = 303.64, pensst = 35.16 }
+"7412" = { navn = "Elektromekanikerarbejde", mdrsnit = 53850.4, stand = 335.87, pensst = 42.27 }
+"7413" = { navn = "Installation og reparation af elektrisk ledningsføring inden for forsyningsvirksomhed", mdrsnit = 54552.5, stand = 340.25, pensst = 41.76 }
+"7421" = { navn = "Elektronikmekanikerarbejde", mdrsnit = 50811.5, stand = 316.92, pensst = 38.69 }
+"7422" = { navn = "Installation og service inden for informations- og kommunikationsteknologi", mdrsnit = 46629.5, stand = 290.83, pensst = 36.97 }
+"7511" = { navn = "Slagterarbejde, fiskehandel og beslægtet arbejde inden for fødevarefremstilling", mdrsnit = 38139, stand = 237.88, pensst = 26.89 }
+"7512" = { navn = "Bager- og konditorarbejde, ekskl. industri", mdrsnit = 38235.1, stand = 238.48, pensst = 25.78 }
+"7513" = { navn = "Fremstilling af mejeriprodukter", mdrsnit = 51220.1, stand = 319.47, pensst = 40.11 }
+"7514" = { navn = "Fremstilling og konservering af frugt, grøntsager og tilsvarende produkter", mdrsnit = 45103.5, stand = 281.32, pensst = 30.26 }
+# "7515": ikke offentliggjort
+"7516" = { navn = "Fremstilling af tobaksprodukter", mdrsnit = 37872.9, stand = 236.22, pensst = 31.92 }
+# "7521": ikke offentliggjort
+"7522" = { navn = "Møbelsnedkerarbejde", mdrsnit = 38215.9, stand = 238.36, pensst = 27.33 }
+"7523" = { navn = "Operatør- og opstillingsarbejde af træbearbejdningsmaskiner", mdrsnit = 40574.2, stand = 253.07, pensst = 28.77 }
+"7531" = { navn = "Skrædderarbejde og beslægtet arbejde", mdrsnit = 38768.3, stand = 241.8, pensst = 26.28 }
+# "7532": ikke offentliggjort
+"7533" = { navn = "Syarbejde og beslægtet arbejde", mdrsnit = 36446.4, stand = 227.32, pensst = 23.29 }
+"7534" = { navn = "Møbelpolstrerarbejde", mdrsnit = 38358.1, stand = 239.24, pensst = 26.93 }
+# "7535": ikke offentliggjort
+# "7536": ikke offentliggjort
+# "7541": ikke offentliggjort
+# "7542": ikke offentliggjort
+"7543" = { navn = "Kvalitetskontrol og testarbejde af produkter (undtagen nærings- og nydelsesmidler)", mdrsnit = 53276.3, stand = 332.29, pensst = 40.99 }
+"7544" = { navn = "Desinfektionsarbejde og skadedyrsbekæmpelse", mdrsnit = 44141.4, stand = 275.32, pensst = 31.91 }
+"7549" = { navn = "Håndværkspræget arbejde ikke klassificeret andetsteds", mdrsnit = 45598.6, stand = 284.4, pensst = 34.7 }
+# "8111": ikke offentliggjort
+"8112" = { navn = "Operatørarbejde ved anlæg til råstofudvinding", mdrsnit = 57164.5, stand = 356.54, pensst = 37.82 }
+"8113" = { navn = "Boreanlægsarbejde", mdrsnit = 59055.8, stand = 368.34, pensst = 33.24 }
+"8114" = { navn = "Operatørarbejde ved fremstilling af cement-, sten- og andre råstofprodukter", mdrsnit = 50021.5, stand = 311.99, pensst = 36.35 }
+"8121" = { navn = "Operatørarbejde ved forarbejdning af metal", mdrsnit = 44897, stand = 280.03, pensst = 31.89 }
+"8122" = { navn = "Operatørarbejde ved overfladebehandling af metal", mdrsnit = 43049.5, stand = 268.51, pensst = 30.83 }
+"8131" = { navn = "Operatørarbejde ved fremstilling af kemiske produkter", mdrsnit = 60043.8, stand = 374.5, pensst = 48.12 }
+"8132" = { navn = "Operatørarbejde ved fremstilling af fotografiske produkter", mdrsnit = 43423.7, stand = 270.84, pensst = 32.51 }
+"8141" = { navn = "Operatørarbejde ved fremstilling af gummiprodukter", mdrsnit = 43408.2, stand = 270.74, pensst = 29.91 }
+"8142" = { navn = "Operatørarbejde ved fremstilling af plast", mdrsnit = 45669.1, stand = 284.84, pensst = 32.35 }
+"8143" = { navn = "Operatørarbejde ved fremstilling af papirprodukter", mdrsnit = 45604.4, stand = 284.44, pensst = 32.97 }
+"8151" = { navn = "Operatørarbejde ved forarbejdning af materialer i fiber og tekstil", mdrsnit = 52560.2, stand = 327.83, pensst = 37.46 }
+"8152" = { navn = "Operatørarbejde ved vævning og strikning", mdrsnit = 43465.2, stand = 271.1, pensst = 29.79 }
+"8153" = { navn = "Operatørarbejde af symaskiner", mdrsnit = 37977.3, stand = 236.87, pensst = 27.02 }
+"8154" = { navn = "Operatørarbejde ved blegning, farvning og rensning af tekstiler", mdrsnit = 45722.6, stand = 285.18, pensst = 31.25 }
+# "8155": ikke offentliggjort
+# "8156": ikke offentliggjort
+# "8157": ikke offentliggjort
+"8159" = { navn = "Andet operatørarbejde ved fremstilling af tekstil-, pels- og læderprodukter", mdrsnit = 44894.6, stand = 280.01, pensst = 32.78 }
+"8160" = { navn = "Operatørarbejde ved fremstilling af nærings- og nydelsesmidler", mdrsnit = 43374.9, stand = 270.53, pensst = 30.49 }
+"8171" = { navn = "Operatørarbejde ved fremstilling af papirmasse og papirprodukter", mdrsnit = 48031.4, stand = 299.58, pensst = 34.58 }
+"8172" = { navn = "Operatørarbejde ved træforarbejdning", mdrsnit = 40667.2, stand = 253.65, pensst = 29.26 }
+"8181" = { navn = "Operatørarbejde ved fremstilling af glas og keramik", mdrsnit = 45155.9, stand = 281.64, pensst = 32.19 }
+"8182" = { navn = "Operatørarbejde ved dampmaskine- og kedelanlæg", mdrsnit = 58114.9, stand = 362.47, pensst = 47.41 }
+"8183" = { navn = "Operatørarbejde af maskiner til pakning, påfyldning og mærkning", mdrsnit = 50260.9, stand = 313.48, pensst = 38.41 }
+"8189" = { navn = "Andet operatørarbejde ved stationære anlæg og maskiner", mdrsnit = 49846.4, stand = 310.9, pensst = 37.62 }
+"8211" = { navn = "Monteringsarbejde af mekaniske maskiner", mdrsnit = 44574.6, stand = 278.02, pensst = 30.7 }
+"8212" = { navn = "Monteringsarbejde af elektrisk og elektronisk udstyr", mdrsnit = 43205.6, stand = 269.48, pensst = 30.37 }
+"8219" = { navn = "Andet monteringsarbejde", mdrsnit = 44255.7, stand = 276.03, pensst = 31.73 }
+"8311" = { navn = "Lokomotivførerarbejde", mdrsnit = 55257.9, stand = 344.65, pensst = 42.64 }
+"8312" = { navn = "Tograngering", mdrsnit = 48597.6, stand = 303.11, pensst = 33.6 }
+# "8321": ikke offentliggjort
+"8322" = { navn = "Chauffører af biler, taxier og varevogne", mdrsnit = 35844.4, stand = 223.57, pensst = 21.74 }
+"8331" = { navn = "Buschauffører", mdrsnit = 40546, stand = 252.89, pensst = 27.69 }
+"8332" = { navn = "Lastbilchauffører", mdrsnit = 44114.8, stand = 275.15, pensst = 31.91 }
+# "8341": ikke offentliggjort
+"8342" = { navn = "Entreprenørmaskinførerarbejde", mdrsnit = 45961.9, stand = 286.67, pensst = 33.39 }
+"8343" = { navn = "Kran- og liftførerarbejde", mdrsnit = 50070.3, stand = 312.3, pensst = 35.7 }
+"8344" = { navn = "Truckførerarbejde", mdrsnit = 46522.5, stand = 290.17, pensst = 32.77 }
+"8350" = { navn = "Dæksarbejde og medhjælp om bord på skibe", mdrsnit = 45768.5, stand = 285.46, pensst = 30.94 }
+"9111" = { navn = "Rengøringsarbejde i private hjem", mdrsnit = 30307.8, stand = 189.03, pensst = 14.9 }
+"9112" = { navn = "Rengøringsarbejde undtagen i private hjem", mdrsnit = 35251.9, stand = 219.87, pensst = 23.03 }
+"9121" = { navn = "Manuel vask og presning af tøj", mdrsnit = 37305.5, stand = 232.68, pensst = 25.21 }
+"9122" = { navn = "Rengøring af transportmidler", mdrsnit = 35889.1, stand = 223.84, pensst = 22.47 }
+"9123" = { navn = "Vinduespudsning", mdrsnit = 41077.8, stand = 256.21, pensst = 20.79 }
+"9129" = { navn = "Andet rengøringsarbejde", mdrsnit = 37695.2, stand = 235.11, pensst = 23.5 }
+# "9211": ikke offentliggjort
+"9212" = { navn = "Manuelt arbejde inden for husdyravl", mdrsnit = 39395.5, stand = 245.72, pensst = 27.7 }
+# "9213": ikke offentliggjort
+"9214" = { navn = "Manuelt arbejde inden for havebrug og væksthusgartneri", mdrsnit = 35223.4, stand = 219.69, pensst = 24.65 }
+"9215" = { navn = "Manuelt skovarbejde", mdrsnit = 41556.8, stand = 259.2, pensst = 32.9 }
+"9216" = { navn = "Manuelt arbejde inden for fiskeri og akvakultur", mdrsnit = 39652.8, stand = 247.32, pensst = 26.89 }
+"9311" = { navn = "Manuelt arbejde inden for råstofudvinding", mdrsnit = 46708.3, stand = 291.33, pensst = 34.1 }
+"9312" = { navn = "Manuelt arbejde inden for anlægssektoren", mdrsnit = 43661.7, stand = 272.32, pensst = 32.72 }
+"9313" = { navn = "Manuelt arbejde inden for byggesektoren", mdrsnit = 47119, stand = 293.89, pensst = 33.03 }
+"9321" = { navn = "Pakkeriarbejde", mdrsnit = 39963.8, stand = 249.26, pensst = 27.12 }
+"9329" = { navn = "Andet manuelt produktionsarbejde", mdrsnit = 40126.8, stand = 250.28, pensst = 27.27 }
+# "9331": ikke offentliggjort
+# "9332": ikke offentliggjort
+"9333" = { navn = "Arbejde med lastning og losning", mdrsnit = 49423.1, stand = 308.26, pensst = 34 }
+"9334" = { navn = "Arbejde med opfyldning af lager og butik", mdrsnit = 40897.6, stand = 255.08, pensst = 27.42 }
+"9411" = { navn = "Tilberedning af fastfood", mdrsnit = 32425.2, stand = 202.24, pensst = 20.49 }
+"9412" = { navn = "Køkkenhjælp mv.", mdrsnit = 31720.5, stand = 197.85, pensst = 17.95 }
+"9510" = { navn = "Servicearbejde på gaden", mdrsnit = 34785.5, stand = 216.96, pensst = 20.4 }
+# "9520": ikke offentliggjort
+"9611" = { navn = "Indsamling af skrald og genbrugsartikler", mdrsnit = 51374.9, stand = 320.43, pensst = 35.99 }
+"9612" = { navn = "Arbejde med affaldssortering", mdrsnit = 41368.6, stand = 258.02, pensst = 32.1 }
+"9613" = { navn = "Gadefejning og beslægtet arbejde", mdrsnit = 42373.7, stand = 264.29, pensst = 31.17 }
+"9621" = { navn = "Kurérarbejde og transport af bagage", mdrsnit = 41880.7, stand = 261.22, pensst = 23.69 }
+"9622" = { navn = "Forefaldende arbejde", mdrsnit = 35898.4, stand = 223.9, pensst = 21.94 }
+# "9623": ikke offentliggjort
+"9629" = { navn = "Andet manuelt arbejde", mdrsnit = 48221.6, stand = 300.76, pensst = 31.3 }
 
 [lons11]
 "H10" = { mdrsnit = 39184.8, stand = 244.4, pensst = 26.14 }
