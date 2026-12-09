@@ -75,6 +75,17 @@ persondata; alt er aggregeret og offentligt (Princip XI).
 
 ## Clarifications
 
+### Session 2026-12-09 (produktejer, UX)
+
+- Q: Skal "Hvad bliver det til?" (U08) og "Din fremtid på 2 minutter" være to sider? → A: **Én side på `/ung/`.** U01's
+  fire spørgsmål og hovedtal først. Derefter "Spar ekstra op": U08's beløb pr. måned er den ekstra opsparing i "én
+  ting, der flytter mest" (`din_fremtid(ekstra_maaned=...)`, standard registrets beløb), og samme beløb viser
+  rente-på-rente-grafen. Afkast og folkepensionsalder styrer begge. `/ung/fremtid/` viderestiller til `/ung/`.
+- Q: Felterne står ikke på linje, når etiketterne knækker. → A: Hvert felt er et CSS-subgrid (etiket, felt,
+  hjælpetekst, fejl), så felterne i en række står i samme højde.
+- Q: Indgangen fra forsiden? → A: En grå boks "Er du under 35?" lige over "Har du din rapport fra PensionsInfo?",
+  med en kort forklaring på, hvornår Ung passer, og hvornår hele beregningen passer.
+
 ### Session 2026-12-08
 
 - Q: Pensionsprocent: statistik eller overenskomst? → A: **Danmarks Statistiks lønstatistik (LONS20)**
