@@ -231,9 +231,14 @@ def beregn(
     aldersopsparing_indskud: dict[int, float] = {}  # betales af lønnen; trækkes fra rådighedsbeløbet (021)
     aldersopsparing_over_loft: int | None = None
 
+    # 022: hver ordnings saldo 1. januar pr. kalenderår til og med udbetalingsstarten (afdødes depoter i dødsåret).
+    saldo_primo: dict[str, dict[int, float]] = {x.id: {} for x in ordninger}
     for alder in range(alder_nu, max(start.values(), default=alder_nu)):
         o = opslag(alder)
         aar_frem = alder - alder_nu
+        for ordning in ordninger:
+            if alder < start[ordning.id]:
+                saldo_primo[ordning.id][foedselsaar + alder] = saldo[ordning.id]
         indbetaling: dict[str, float] = {}
         for ordning in ordninger:
             if alder >= start[ordning.id] or ordning.aarlig_indbetaling <= 0:
@@ -276,6 +281,9 @@ def beregn(
         o.antagelse("afkast_efter_pal", afkast)
         samlet.overtag(o)
 
+    for ordning in ordninger:
+        if start[ordning.id] >= alder_nu:
+            saldo_primo[ordning.id][foedselsaar + start[ordning.id]] = saldo[ordning.id]
     if overskud_saldo > 0:
         ordninger.append(Ordning(OVERSKUD_ID, "livsvarig", 0.0, overskud_start))
         start[OVERSKUD_ID] = overskud_start
@@ -1147,6 +1155,7 @@ def beregn(
         forbrug_baand=forbrug_baand,
         prisudvikling=prisudvikling if profil.boliger else {},
         boligvaluta={b.id: b.valuta for b in profil.boliger if b.valuta != "DKK"},
+        saldo_primo=saldo_primo,
     )
 
 

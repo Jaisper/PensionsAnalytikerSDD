@@ -16,9 +16,9 @@ Test først (Princip IV). Hver golden case nævner sin paragraf i research.md. `
   - En tom mapping giver et uændret resultat, også i differentialtesten mod legacy.
 - [x] T003 `model.py`, `fremskrivning.py`, `validering.py`: `Pensionsprofil.civilstand_fra`. Civilstanden slås op pr.
   år, og et årstal før i dag afvises.
-- [ ] T004 [P] `tests/golden/test_saldo_primo.py`: `Fremskrivning.saldo_primo[ordning][år]` stemmer med rateplanen og
+- [x] T004 [P] `tests/golden/test_saldo_primo.py`: `Fremskrivning.saldo_primo[ordning][år]` stemmer med rateplanen og
   livrentens ydelse.
-- [ ] T005 `fremskrivning.py`: `saldo_primo`.
+- [x] T005 `fremskrivning.py`: `saldo_primo`.
 - [ ] T006 [P] `tests/golden/test_efterladte.py`, ægtefæller:
   - Begge er folkepensionister: efterlevelsespension på 3/12 i år X (LSP § 48), og enlig derefter (§ 39, stk. 5).
   - Afdødes ratepension fortsætter som personlig indkomst (PBL § 20, stk. 1, nr. 2).

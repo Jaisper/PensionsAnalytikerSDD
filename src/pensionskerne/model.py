@@ -523,6 +523,8 @@ class Fremskrivning:
     # 014e: prisudviklingen pr. bolig-id, når boligpris = "historisk"
     prisudvikling: Mapping[str, Prisudvikling] = field(default_factory=dict)
     boligvaluta: Mapping[str, str] = field(default_factory=dict)  # 014g: bolig-id → valuta for boliger uden for DKK
+    # 022: ordnings-id → kalenderår → saldo 1. januar (nominelt), fra i dag til og med udbetalingsstarten.
+    saldo_primo: Mapping[str, Mapping[int, float]] = field(default_factory=dict)
 
     def formue_primo(self) -> dict[int, float]:
         """Opsparingen pr. 1. januar pr. alder: ultimo året før, og i dag startsaldoen (013)."""
