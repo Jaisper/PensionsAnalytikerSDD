@@ -1075,7 +1075,9 @@ Forsikringerne indgår ikke i det faste beløb.
 
 ### 10.5 Ung: rente-på-rente (U08<!-- teknisk -->, `opsparing.py`<!-- /teknisk -->)
 
-Siden `/ung/` er for borgere på højst 35 år, født fra 1971. Borgeren skriver et beløb om måneden og sit
+Siden `/ung/` er for borgere på højst 35 år, født fra 1971. Fra 2026-12-09 er rente-på-rente afsnittet "Spar
+ekstra op" på siden "Din fremtid på 2 minutter" (U01). Beløbet er den ekstra opsparing, og samme beløb giver, hvor
+meget mere borgeren får om måneden som pensionist. Borgeren skriver et beløb om måneden og sit
 fødselsår og -måned. Beløbet lægges ind sidst i hver måned, og opsparingen vokser hver måned med
 (1 + r)^(1/12) − 1, hvor r er årets reale afkast. Afkastet er pensionsopsparingens afkast efter
 omkostninger og PAL-skat som i branchestandarden (afsnit 8), med livscyklus frem mod horisonten, og
