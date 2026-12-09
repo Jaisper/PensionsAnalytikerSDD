@@ -536,7 +536,8 @@ function laenValg(b) {
 }
 
 /* 014g: en bolig i Sverige eller et andet land. Grundlaget for den danske skat står i kroner på forskudsopgørelsen;
-   værdi, lokal skat og lån er i boligens valuta. Der er ingen grundskyld, kommune eller indefrysning. */
+   værdi, lokal skat og lån er i boligens valuta. Der er ingen grundskyld eller kommune. Stigninger i den danske
+   ejendomsværdiskat kan indefryses mod sikkerhed (ESL §§ 47 og 56, stk. 2; research-014v R1004); gælden er i kroner. */
 function udlandFelter(b, anvendelse, afkryds, tal, pct) {
   const v = b.valuta;
   let valuta = null;
@@ -566,6 +567,11 @@ function udlandFelter(b, anvendelse, afkryds, tal, pct) {
       "Ejede du boligen før 2024, har du måske en rabat på den danske skat. Den står på din forskudsopgørelse.", tal("skatterabat")),
     boligFelt(b, "dbo_fritaget", "Boligen er fritaget for dansk ejendomsværdiskat efter en dobbeltbeskatningsoverenskomst",
       "Gælder kun i nogle lande, fx Frankrig for boliger købt før 29. november 2007. Står der ingen dansk skat ved boligen på din forskudsopgørelse, er du måske fritaget.", dbo),
+    boligFelt(b, "indefrysning_aar", "Indefrosset i år (kr., valgfrit)",
+      "Den del af årets danske ejendomsværdiskat, staten låner dig. Den står på din forskudsopgørelse. Skriv 0, hvis du ikke har indefrysning.", tal("indefrysning_aar")),
+    boligFelt(b, "indefrosset_gaeld", "Indefrysningslån i dag (kr., valgfrit)", SKATTELAAN_HJAELP, tal("indefrosset_gaeld")),
+    boligFelt(b, "indefrysning_stop_aar", "Stop indefrysning fra år (valgfrit)",
+      "Fra dette år betaler du stigningen i ejendomsværdiskatten i stedet for at låne den.", tal("indefrysning_stop_aar")),
   ];
 }
 

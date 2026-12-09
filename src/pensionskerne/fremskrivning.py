@@ -953,13 +953,13 @@ def beregn(
                 f"Vi har regnet uden indefrysning for {', '.join(uden_frys)}. Stiger din boligskat, låner staten "
                 "dig normalt stigningen, til du sælger. Beløbet står på din forskudsopgørelse.",
             ))
-        # 014k: de gamle lån er rentefri i dag, men kilderne er uenige om fremtiden (research-014k R901).
+        # 014k: de gamle lån er rentefri, til Skattestyrelsen overtager dem (ESL §§ 66–68, § 83, stk. 3; research-014v R1005).
         gamle = [b.navn or b.id for b in profil.boliger if (b.indefrosset_gaeld_gammel or 0) > 0]
         if gamle:
             advarsler.append(Advarsel(
                 "BOLIG_GAMLE_LAAN_RENTE",
                 f"Dine gamle lån til grundskyld fra før 2024 ({', '.join(gamle)}) er uden rente i dag. Vi har regnet "
-                "uden rente. Det kan ændre sig, så gælden vokser.", registerposter=("ejendom.indefrysning.rente_gammel",)))
+                "uden rente. Når Skattestyrelsen overtager lånene, kommer der rente på, og gælden vokser.", registerposter=("ejendom.indefrysning.rente_gammel",)))
         for bolig in profil.boliger:
             ingen_fri = next((x for x in aar for b in x.boliger if b.bolig_id == bolig.id and b.pensionistlaan_stoppet),
                              None)
@@ -1425,6 +1425,8 @@ def _med_boliger(profil: Pensionsprofil, aar: list[Aarsresultat], alder_nu: int,
         if p:
             prisudvikling[bolig.id] = p
         gaeld = _boligskattegaeld(bolig)   # 014k: tre dele
+        if bolig.indefrosset_gaeld or bolig.pensionistlaan_gaeld:
+            samlet.marker("forenkling:indefrysning_gaeld_som_hovedstol")
         grundlag_nu: float | None = None
         andel = bolig.ejerandel
         start, slut = _boligperiode(bolig, foedselsaar, alder_nu, tabel_slut)  # 014c
