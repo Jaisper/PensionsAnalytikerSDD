@@ -22,6 +22,9 @@ Boliganvendelse = Literal["helaar", "fritid"]
 Kildetype = Literal[
     "ratepension", "livsvarig", "grundbeloeb", "pensionstillaeg", "atp", "aeldrecheck", "mediecheck", "loen",
     "boligydelse",  # 014f: skattefri
+    # 022: efter partnerens død. Efterlevelsespension (LSP § 48) og afdødes rater og livrente til den
+    # efterlevende (PBL § 20, stk. 1, nr. 1–2); alle er personlig indkomst.
+    "efterlevelsespension", "efterladt_rate", "efterladt_livrente",
 ]
 
 
@@ -58,6 +61,14 @@ class Delordning:
 
 
 @dataclass(frozen=True)
+class Efterlevendedaekning:
+    """022: livrentens dækning til den efterlevende (aftalens vilkår, ikke lov; research-022 R9): `procent` af
+    ydelsen i `aar` år fra dødsfaldet; `aar` None = livsvarigt."""
+    procent: float
+    aar: int | None = None
+
+
+@dataclass(frozen=True)
 class Ordning:
     id: str
     type: Ordningstype
@@ -80,6 +91,7 @@ class Ordning:
     # bærer kildens id i `del_af`.
     opdeling: tuple[Delordning, ...] = ()
     del_af: str | None = None
+    efterlevende: Efterlevendedaekning | None = None  # 022: kun livrente; None = ophører ved død (FR-002)
 
 
 @dataclass(frozen=True)
@@ -178,6 +190,12 @@ class Bolig:
     boligafgift_maaned: float | None = None
     # 014i: et tilbud på et prioritetslån; bruges kun af boligstrategien "prioritet" (FR-013)
     prioritetstilbud: Prioritetstilbud | None = None
+    # 022: andelen skifter fra et kalenderår (fx afdødes andel til en ægtefælle, ESL § 60); tom = `ejerandel`.
+    ejerandel_fra: Mapping[int, float] = field(default_factory=dict)
+
+    def andel_i(self, kalenderaar: int) -> float:
+        fra = [k for k in self.ejerandel_fra if k <= kalenderaar]
+        return self.ejerandel_fra[max(fra)] if fra else self.ejerandel
 
 
 @dataclass(frozen=True)
@@ -214,6 +232,18 @@ class Partner:
 
 
 @dataclass(frozen=True)
+class Efterladtinput:
+    """022: den efterlevendes beregning, når partneren dør 1. januar i `doedsaar` (bygges af `efterladte.py`).
+    `indkomst_pr_aar`: kalenderår → kildetype → brutto (efterlevelsespension, efterladt_rate, efterladt_livrente).
+    `arv`: nominelt i bufferen i dødsåret. `fast_foer`: hovedtallets faste beløb pr. kalenderår (nominelt) fra
+    udjævningens start til året før dødsfaldet; planen lægges om fra dødsåret (plan.md, T001)."""
+    doedsaar: int
+    indkomst_pr_aar: Mapping[int, Mapping[str, float]] = field(default_factory=dict)
+    arv: float = 0.0
+    fast_foer: Mapping[int, float] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
 class Pensionsprofil:
     foedselsdato: date
     civilstand: Civilstand
@@ -227,6 +257,9 @@ class Pensionsprofil:
     atp_aarlig: float | None = None     # None = registrets fallback (markeres)
     partner: Partner | None = None
     boliger: tuple[Bolig, ...] | list[Bolig] = ()     # feature 014a
+    # 022: civilstanden skifter fra et kalenderår (fx {dødsår: "enlig"}); tom = `civilstand` i alle år.
+    civilstand_fra: Mapping[int, Civilstand] = field(default_factory=dict)
+    efterladt: Efterladtinput | None = None  # 022: scenariet "hvis din partner dør"
 
 
 ENGANGSTYPER = ("aldersopsparing", "kapitalpension")
@@ -521,6 +554,8 @@ class Fremskrivning:
     # 014e: prisudviklingen pr. bolig-id, når boligpris = "historisk"
     prisudvikling: Mapping[str, Prisudvikling] = field(default_factory=dict)
     boligvaluta: Mapping[str, str] = field(default_factory=dict)  # 014g: bolig-id → valuta for boliger uden for DKK
+    # 022: ordnings-id → kalenderår → saldo 1. januar (nominelt), fra i dag til og med udbetalingsstarten.
+    saldo_primo: Mapping[str, Mapping[int, float]] = field(default_factory=dict)
 
     def formue_primo(self) -> dict[int, float]:
         """Opsparingen pr. 1. januar pr. alder: ultimo året før, og i dag startsaldoen (013)."""

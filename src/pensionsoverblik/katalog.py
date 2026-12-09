@@ -62,6 +62,10 @@ KORT_FOR_KILDETYPE: dict[str, str] = {
     "mediecheck": "checks",
     "loen": "loen",
     "boligydelse": "boligydelse",
+    # 022: efter partnerens død
+    "efterlevelsespension": "folkepension",
+    "efterladt_rate": "ratepension",
+    "efterladt_livrente": "livsvarig",
 }
 
 # Navnet på den enkelte indkomst i forklaringen af et år (feature 020).
@@ -69,6 +73,8 @@ KILDE_TITLER: dict[str, str] = {
     "grundbeloeb": "Grundbeløb", "pensionstillaeg": "Pensionstillæg", "atp": "ATP",
     "ratepension": "Ratepension", "livsvarig": "Livsvarig pension", "aeldrecheck": "Ældrecheck",
     "mediecheck": "Mediecheck", "loen": "Løn", "boligydelse": "Boligydelse",
+    "efterlevelsespension": "Efterlevelsespension", "efterladt_rate": "Ratepension efter din partner",
+    "efterladt_livrente": "Livrente efter din partner",  # 022
 }
 
 # Korttyper, hvor det første år typisk kun er et delår (udbetaling fra måneden efter
@@ -113,6 +119,10 @@ ADVARSLER: dict[str, dict[str, str]] = {
     "ANDEL_FORBEHOLD": {"placering": "bolig", "ikon": "≈", "titel": "Andelsbolig"},  # 014h
     "OMLAEGNING_FORBEHOLD": {"placering": "bolig", "ikon": "≈", "titel": "Omlægning af lånet"},  # 014i
     "OMLAEGNING_KRAEVER_OVERFOERSEL": {"placering": "generel", "ikon": "≈", "titel": "Omlægning af kapitalpension"},
+    # 022: hvis din partner dør
+    "EFTERLADT_LIVRENTE_OPHOERER": {"placering": "generel", "ikon": "!", "titel": "Livrenten stopper"},
+    "EFTERLADT_SAMLEVER_TESTAMENTE": {"placering": "generel", "ikon": "!", "titel": "Samlevere arver ikke uden testamente"},
+    "EFTERLADT_SAMLEVER_BOLIG": {"placering": "bolig", "ikon": "!", "titel": "Boligen kræver et testamente"},
 }
 
 UKENDT_ADVARSEL = {"placering": "generel", "ikon": "!", "titel": "Bemærk"}

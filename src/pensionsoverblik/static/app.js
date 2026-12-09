@@ -381,7 +381,8 @@ function tegnOrdningsliste(rod, liste, saetListe, nyType) {
       o.type === "ratepension" ? opdelingFelt(o) : null,
       o.type === "kapitalpension" ? el("div", { class: "ordning__felter" }, kapitalFelter(o)) : null,
       LOENTYPER.has(o.type) ? loenFelt(o) : null,
-      ENGANGSTYPER.has(o.type) ? bufferFelt(o) : null);
+      ENGANGSTYPER.has(o.type) ? bufferFelt(o) : null,
+      o.type === "livsvarig" ? efterlevendeFelt(o) : null);
   }));
 }
 
@@ -889,6 +890,21 @@ function bufferFelt(o) {
     el("p", { class: "felt__hjaelp", id: `${id}-hjaelp`, tekst: "Beløbet fordeles over årene i dit faste månedsbeløb. Slår du det fra, får du hele beløbet udbetalt det år." }));
 }
 
+function efterlevendeFelt(o) {
+  // 022: livrentens dækning til efterladte står i aftalen, ikke i loven (research R9). Tomt = stopper ved død.
+  const felt = (navn, kerne, label, hjaelp) => {
+    const id = `${o.id}-${navn}`;
+    const input = el("input", { id, inputmode: "numeric", value: o[navn] ?? "", placeholder: navn === "efterlevende_pct" ? "0" : "livet ud",
+      "aria-describedby": `${id}-hjaelp` });
+    input.addEventListener("input", () => { o[navn] = input.value; });
+    return el("div", { class: "felt", "data-felt": `ordninger[${o.id}].efterlevende.${kerne}` },
+      el("label", { for: id, tekst: label }), input, el("p", { class: "felt__hjaelp", id: `${id}-hjaelp`, tekst: hjaelp }));
+  };
+  return el("div", { class: "ordning__felter" },
+    felt("efterlevende_pct", "procent", "Til din efterladte ved død (%)", "Står i din aftale. Tomt, hvis livrenten stopper, når du dør."),
+    felt("efterlevende_aar", "aar", "I antal år", "Tomt, hvis den fortsætter livet ud."));
+}
+
 function ordningSvar(o) {
   return {
     id: o.id, type: o.type, saldo: beloeb(o.saldo), aarlig_indbetaling: beloeb(o.aarlig_indbetaling) ?? 0,
@@ -901,6 +917,8 @@ function ordningSvar(o) {
     tidligste_udbetalingsalder: o.tidligste_udbetalingsalder ?? null,
     i_buffer: o.i_buffer !== false,
     fra_loen: LOENTYPER.has(o.type) && o.fra_loen !== false,
+    efterlevende: o.type === "livsvarig" && beloeb(o.efterlevende_pct) > 0  // 022
+      ? { procent: beloeb(o.efterlevende_pct), aar: beloeb(o.efterlevende_aar) ?? null } : null,
     opdeling: o.type === "ratepension" && o.opdeling?.length  // 042
       ? o.opdeling.map((d) => ({ andel_pct: beloeb(d.andel_pct), udbetaling_start_alder: beloeb(d.udbetaling_start_alder),
         udbetaling_aar: beloeb(d.udbetaling_aar) }))
@@ -3041,6 +3059,7 @@ function visResultat(v, foersteGang = true) {
   visHvem(foersteGang);
   regnUsikkerhed();
   regnRentestress();
+  regnEfterladt();
   if (foersteGang) findBedstePlanAutomatisk(); else tegnPlanLinje();
 }
 
@@ -3139,6 +3158,7 @@ function afbrydSoegning() {
   tegnPlanLinje();
   regnUsikkerhed();  // scenarierne blev afbrudt med workeren
   regnRentestress();
+  regnEfterladt();
   $("#optimer-knap").focus();
 }
 
@@ -3326,6 +3346,81 @@ function tegnUsikkerhed() {
     linje2.textContent = `Planen bruger ${hvem === "partner" ? "din partners" : "din"} opsparing til og med ${egenSlut} år${rest}. `
       + `Lever ${hvem === "partner" ? "din partner" : "du"} længere, er der derefter ca. ${kr(efter)} kr. om måneden fra folkepension, ATP og livrente, i dagens kroner.`;
   }
+}
+
+/* ── Feature 022: hvis en af jer dør ──────────────────────────────────────
+   Kernen regner (efterladte.py); her vises kun dens tal. Rolig tone: "efter" er ikke rød (Princip X). */
+let efterladtNr = 0;
+const efterladtAlder = { partner: null, dig: null };  // null = forventet levealder
+
+async function regnEfterladt() {
+  const nr = ++efterladtNr;
+  const sek = $("#efterladt");
+  sek.hidden = !tilstand.husstand;
+  if (sek.hidden) return;
+  tilstand.efterladt = {};
+  tegnEfterladt();
+  const svar = JSON.stringify(tilstand.aktuelleSvar);
+  try {
+    for (const hvem of ["partner", "dig"]) {
+      const r = await kald("efterladt", svar, idag(), hvem, efterladtAlder[hvem]);
+      if (nr !== efterladtNr) return;
+      tilstand.efterladt[hvem] = r;
+      tegnEfterladt();
+    }
+  } catch { /* en ekstra oplysning; resultatet står stadig */ }
+}
+
+const EFTERLADT_TEKST = {
+  enlig: (s) => `${s.Hvem} får folkepension som enlig fra det år.`,
+  efterlevelsespension: (s, b) => `${s.Hvem} får begges folkepension i tre måneder: ca. ${kr(b)} kr. ekstra i alt.`,
+  rater: (s, b) => `${s.Afdoedes} ratepension fortsætter til ${s.til}, som den var planlagt: ca. ${kr(b)} kr. i alt.`,
+  livrente: (s, b) => `${s.Afdoedes} livrente fortsætter til ${s.til}: ca. ${kr(b)} kr. i alt.`,
+  livrente_ophoerer: (s) => `${s.Afdoedes} livrente stopper, fordi vi ikke kender en dækning til efterladte.`,
+  arv: (s, b) => `Ca. ${kr(b)} kr. kommer i ${s.hvis} opsparing fra pensioner og opsparing efter skat og afgift.`,
+  boafgift: (s, b) => `Heraf er der trukket ca. ${kr(b)} kr. i boafgift.`,
+  EFTERLADT_SAMLEVER_TESTAMENTE: (s) => `I er ikke gift. Uden et testamente arver ${s.hvem_til} kun de pensioner, `
+    + `${s.hvem_til} er indsat som begunstiget til, og ikke ${s.afdoedes} opsparing.`,
+  EFTERLADT_SAMLEVER_BOLIG: (s) => `I er ikke gift. Uden et testamente arver ${s.hvem_til} ikke ${s.afdoedes} del af boligen.`,
+};
+
+function tegnEfterladt() {
+  const d = tilstand.efterladt || {};
+  const linjer = [];
+  for (const hvem of ["partner", "dig"]) {
+    const tr = $(`#efterladt tr[data-hvem="${hvem}"]`);
+    const input = $(`#efterladt-alder-${hvem}`);
+    const fejl = $(`#efterladt-fejl-${hvem}`);
+    const r = d[hvem];
+    const ok = r?.ok;
+    fejl.hidden = !r || ok;
+    input.removeAttribute("aria-invalid");
+    if (r && !ok) {
+      fejl.textContent = r.fejl.besked;
+      input.setAttribute("aria-invalid", "true");
+    }
+    if (ok && document.activeElement !== input) input.value = r.data.alder;
+    $('[data-felt="foer"]', tr).textContent = ok ? `${kr(r.data.foer)} kr.` : "–";
+    $('[data-felt="efter"]', tr).textContent = ok ? `${kr(r.data.efter)} kr.` : "–";
+    if (!ok) continue;
+    const s = hvem === "partner"
+      ? { Hvem: "Du", hvem_til: "du", til: "dig", hvis: "din", Afdoedes: "Din partners", afdoedes: "din partners" }
+      : { Hvem: "Din partner", hvem_til: "din partner", til: "din partner", hvis: "din partners", Afdoedes: "Din", afdoedes: "din" };
+    const titel = hvem === "partner" ? `Hvis din partner dør som ${r.data.alder}-årig` : `Hvis du dør som ${r.data.alder}-årig`;
+    const punkter = r.data.aendringer.map((a) => EFTERLADT_TEKST[a.kode]?.(s, a.beloeb)).filter(Boolean);
+    if (r.data.boligudgift > 0) punkter.push(`${s.Hvem === "Du" ? "Din" : "Din partners"} boligudgift er ca. ${kr(r.data.boligudgift)} kr. om måneden i det år.`);
+    for (const a of r.data.advarsler) if (a.kode.startsWith("EFTERLADT_SAMLEVER")) punkter.push(EFTERLADT_TEKST[a.kode](s));
+    linjer.push(el("p", { class: "efterladt__titel", tekst: titel }), el("ul", {}, ...punkter.map((p) => el("li", { tekst: p }))));
+  }
+  $("#efterladt-aendringer").replaceChildren(...linjer);
+}
+
+for (const hvem of ["partner", "dig"]) {
+  $(`#efterladt-alder-${hvem}`)?.addEventListener("change", (ev) => {
+    const v = ev.target.value.trim();
+    efterladtAlder[hvem] = v === "" ? null : Number(v);
+    regnEfterladt();
+  });
 }
 
 function visHvem(foersteGang = false) {

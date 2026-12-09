@@ -20,7 +20,7 @@ Numrene følger, hvornår en spec blev oprettet, ikke rækkefølgen herunder.
 | [007b](../specs/007b-auto-optimering/spec.md) | Den bedste plan med det samme som hovedtal; tidligst fra pensionsalderen | Færdig, ikke merget | 007, 017 |
 | [023a](../specs/023-afkast-pr-aar/spec.md) | Afkast pr. år og "dårlige år først" | Færdig, ikke merget | – |
 | [023b](../specs/023-afkast-pr-aar/spec.md) | Afkast pr. aktivtype (bank, depot, ASK, pension) | Spec (modnes) | 023a, 013b |
-| [022](../specs/022-efterladte/spec.md) | "Hvad hvis min partner dør?" | Spec (modnes) | 012, 018, 019 |
+| [022](../specs/022-efterladte/spec.md) | "Hvad hvis min partner dør?" | Færdig, ikke merget (2026-12-09) | 012, 018, 019 |
 | – | Optimér trækrækkefølge (013 US3) | Idé | 017, 013b |
 | [014](../specs/014-bolig/spec.md) | Bolig og friværdi (014a–d) | Spec (modnes) | 013, 013b |
 | [015](../specs/015-arv/spec.md) | Arv modtaget og givet | Spec (modnes) | 013, 022 |

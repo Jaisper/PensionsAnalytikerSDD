@@ -48,6 +48,11 @@ def valider(profil: Pensionsprofil, antagelser: Antagelser, satsaar: int, beregn
 
     if profil.civilstand not in ("enlig", "gift", "samlevende", "gift_samlevende"):
         raise UgyldigtInput("civilstand", "Civilstand skal være 'enlig', 'gift' eller 'samlevende'")
+    for aar, c in profil.civilstand_fra.items():  # 022
+        if c not in ("enlig", "gift", "samlevende", "gift_samlevende"):
+            raise UgyldigtInput("civilstand_fra", "Civilstand skal være 'enlig', 'gift' eller 'samlevende'")
+        if aar < beregningsdato.year:
+            raise UgyldigtInput("civilstand_fra", "Skiftet i civilstand skal ligge fra i år og frem")
     if profil.civilstand != "enlig" and profil.partner is None:
         raise UgyldigtInput("partner", "Gift/samlevende kræver oplysninger om partneren")
     if register.kommune_noegle(satsaar, profil.kommune) is None:
@@ -183,6 +188,8 @@ def valider(profil: Pensionsprofil, antagelser: Antagelser, satsaar: int, beregn
             helaar_perioder.append(periode)
         if not 0 < bolig.ejerandel <= 1:
             raise UgyldigtInput(f"{felt}.ejerandel", "Ejerandelen skal være over 0 og højst 100 %")
+        if any(not 0 <= v <= 1 for v in bolig.ejerandel_fra.values()):  # 022
+            raise UgyldigtInput(f"{felt}.ejerandel", "Ejerandelen skal være mellem 0 og 100 %")
         for navn in ("ejendomsvaerdi", "grundvaerdi", "skatterabat", "indefrysning_aar", "indefrosset_gaeld", "vaerdi",
                      "indefrosset_gaeld_gammel", "pensionistlaan_gaeld"):  # 014k
             _ikke_negativ(f"{felt}.{navn}", getattr(bolig, navn))

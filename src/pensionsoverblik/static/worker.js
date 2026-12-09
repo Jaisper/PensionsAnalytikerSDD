@@ -41,6 +41,8 @@ def kald(op, *args):
         svar = app.fagkatalog()
     elif op == "boligstrategier":
         svar = app.boligstrategier(args[0], args[1])
+    elif op == "efterladt":
+        svar = app.efterladt(args[0], args[1], args[2], args[3])
     elif op == "forsikringer":
         svar = app.forsikringer(*args)
     elif op == "pdf":
