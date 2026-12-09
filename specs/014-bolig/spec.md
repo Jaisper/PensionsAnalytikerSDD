@@ -39,10 +39,11 @@ arven. I dag ser PensionsAnalytikeren kun indkomstsiden.
 | 014c | Salg og nedskalering i et valgt år: provenu til opsparing (013), ny bolig eller leje | P2 |
 | 014f | Lejebolig: husleje og boligstøtte for pensionister (modregnes i indkomst) | P2 |
 | **014g** | Flere boliger: helårsbolig plus fritidsboliger, valgfri type og land (Danmark, Sverige, andet land), sameje | P2 |
+| **014k** | Indefrysning og pensionistlån: gammel og ny indefrysningsgæld hver med sin rente, pensionistlån til hele grundskylden, forfald ved salg og død | P1 |
 | 014d | Belåning af friværdien som indtægtskilde: nedsparingslån, tillægslån, afdragsfrihed | P3 |
 | 014h | Andelsbolig | P3 |
 
-Rækkefølge: 014a → 014b → 014e → 014g → 014c → 014f → 014d → 014h. Datamodellen (FR-001) er
+Rækkefølge: 014a → 014b → 014e → 014g → 014c → 014f → 014d → 014h → 014k (014k bygger på 014a og 014c). Datamodellen (FR-001) er
 flere boliger fra start, også selv om 014a–e kun beregner danske boliger, så 014g ikke kræver
 ombygning. 014e kan bygges parallelt med 014b,
 fordi den kun påvirker værdien, ikke cashflowet, før 014c.
@@ -57,15 +58,18 @@ fordi den kun påvirker værdien, ikke cashflowet, før 014c.
 | **Pensionistnedslag**: 6.000 kr. pr. boligenhed (2.000 kr. for fritidsboliger), når ejeren eller ægtefællen har nået folkepensionsalderen. Nedslaget aftrappes med 5 % af indkomsten over et grundbeløb (174.600 kr., 2010-niveau; for gifte 268.600 kr. samlet), så det virker som 5 % ekstra marginalskat på pensionsudbetalinger i aftrapningen | ESL §§ 25–26; Skatteministeriets satser | verificeret; 239.800 / 368.800 kr. i 2026 |
 | **Skatterabat** for ejere, der overtog boligen senest 31. december 2023: forskellen mellem 2024-skatten efter nye og gamle regler. Den er fastholdt nominelt og bortfalder ved ejerskifte. Borgeren taster beløbet (kan ikke beregnes uden de gamle regler) | ESL §§ 36–43 (læst) | verificeret |
 | Grundskyld: kommunal promille af grundværdien. 2026: fra 3,10 ‰ (Frederiksberg) til 17,70 ‰ (Varde); København 5,10, Odense 5,70, Aarhus 6,00. Separat promille for produktionsjord (landbrug og skov) | Ejendomsskatteloven; [Skatteministeriet, top 20 2026](https://svmn.dk/tal-og-metode/satser/statistik-i-kommunerne/kommuneskatteprocenter-og-grundskyldspromiller-top-20-2026); [Skatteministeriet, oversigt over kommuneskatter](https://svmn.dk/tal-og-metode/satser/oversigt-over-kommuneskatter) (alle 98 kommuner, 2007–2027); [Vurderingsportalen](https://www.vurderingsportalen.dk/landbrug-og-skov/beskatning/grundskyld/) (2027 inkl. produktionsjord) | verificeret: alle 98 kommuner fra kommuneskattesatser_2026.xlsx i `kommuner_2026.toml`; loft 30 promille (ESL § 28, stk. 1) |
-| Indefrysning (permanent ordning fra 2024): stigninger i grundskyld og ejendomsværdiskat indefryses som et statsligt lån **med rente**, med panteret i ejendommen uden tinglysning. Betales ved salg eller kan indfries før. Kan fravælges pr. indkomstår på forskudsopgørelsen | Ejendomsskatteloven; [Vurderingsportalen](https://www.vurderingsportalen.dk/ejerbolig/boligskat/indefrysningslaan/); [Ældre Sagen](https://www.aeldresagen.dk/viden-og-raadgivning/vaerd-at-vide/b/bolig/ejendomsskat/indefrysning-af-stigninger-i-grundskyld-og-ejendomsvaerdiskat) | officiel (Vurderingsportalen); hjemmel i ejendomsskatteloven ikke slået op |
-| Lån for indefrosne grundskyldsstigninger 2018–2023 (midlertidig ordning, kun grundskyld) ligger i kommunerne og er "fortsat rentefri" | [Vurderingsportalen](https://www.vurderingsportalen.dk/ejerbolig/boligskat/indefrysningslaan/) | officiel |
-| Rente på indefrysningslån: grundrenten (gennemsnit af den effektive rente på alle udestående realkreditobligationer de 12 måneder før 1. oktober året før) med 25 % nedslag. Grundrente 2025: 3,54 %, 2026: 2,88 %, 2027: 3,02 %. Rente efter nedslag 2025: 2,66 %, 2026: 2,16 %, 2027: 2,27 %. Renten tilskrives lånet ved årets udgang (rentes rente). Den løber fra 1. januar året efter indkomståret. **Renten kan ikke trækkes fra** | Lov om lån til betaling af ejendomsskatter (LBK nr. 256 af 25/02/2021) § 3, stk. 1 og § 5, stk. 3 (læst); [Skatteministeriet, lånerente](https://svmn.dk/tal-og-metode/satser/statistik-i-kommunerne/laanerente-for-ejendomsskat); [Vurderingsportalen](https://www.vurderingsportalen.dk/ejerbolig/boligskat/indefrysningslaan/) | verificeret (sats og fradrag). At ordningen fra 2024 bruger satsen i § 3, er udledt af, at tallene stemmer |
-| Renteudgifter og bidrag fradrages i kapitalindkomsten | PSL § 4; Den juridiske vejledning C.A.11.2 | sekundær (bidrag: uverificeret) |
+| Indefrysning (permanent ordning fra 2024): stigninger i grundskyld og ejendomsværdiskat indefryses som et statsligt lån **med rente**, med panteret i ejendommen uden tinglysning. Betales ved salg eller kan indfries før. Kan fravælges pr. indkomstår på forskudsopgørelsen | Ejendomsskatteloven; [Vurderingsportalen](https://www.vurderingsportalen.dk/ejerbolig/boligskat/indefrysningslaan/); [Ældre Sagen](https://www.aeldresagen.dk/viden-og-raadgivning/vaerd-at-vide/b/bolig/ejendomsskat/indefrysning-af-stigninger-i-grundskyld-og-ejendomsvaerdiskat) | verificeret: ESL §§ 46–52, § 56 og §§ 59–61 (lov nr. 678/2023). Også stigninger i ejendomsværdiskat af boliger i udlandet (§ 47, § 56, stk. 2; research-014v R1004) |
+| Lån for indefrosne grundskyldsstigninger 2018–2023 (midlertidig ordning, kun grundskyld) ligger i kommunerne og er "fortsat rentefri" | [Vurderingsportalen](https://www.vurderingsportalen.dk/ejerbolig/boligskat/indefrysningslaan/) | afklaret (research-014v R1005): LBK 256/2021 kap. 2 har ingen rentebestemmelse. Lånene får rente efter ESL § 61, når Skattestyrelsen overtager dem (ESL §§ 66–68). Skatteministeren fastsætter tidspunktet (§ 83, stk. 3), og der er ingen bekendtgørelse pr. 2026-12-09. Både Vurderingsportalen og Nordea har altså ret |
+| Pensionistlån (014k): folkepensionister (eller ægtefælle) og efterlønsmodtagere kan låne til betaling af hele grundskylden. Ordningen er fra 2024 overgået fra kommunerne til Skatteforvaltningen; vilkårene er i hovedtræk de samme. Kræver friværdi i forhold til den seneste offentlige vurdering (tinglyst sikkerhed, ingen kreditværdighedsvurdering). Kun én ejendom. Samme rente som indefrysningslån (2,16 % i 2026) | Lov om lån til betaling af ejendomsskatter (LBK nr. 256 af 25/02/2021) § 1; Den juridiske vejledning C.H.4.8.6; [Ældre Sagen, pensionistlån](https://www.aeldresagen.dk/viden-og-raadgivning/vaerd-at-vide/b/bolig/ejendomsskat/pensionistlaan) | verificeret: ESL §§ 53–55 og 57–65 (lov nr. 678/2023). Kun én ejendom (§ 53, stk. 3). Sikkerhed inden for friværdien, lån til 95 % af rammen (§ 57, stk. 2–4; 95 %-grænsen er ikke modelleret, R1008) |
+| Indefrysningslån og pensionistlån forfalder ved salg og som udgangspunkt ved dødsfald | Ejendomsskatteloven; lov om lån til betaling af ejendomsskatter; [Nordea](https://www.nordea.com/da/nyhed/her-er-alt-du-boer-vide-om-dine-boligskattelaan) | verificeret (R1007): lånene forfalder ved ejerskifte (ESL § 59). Ægtefællen og en længstlevende ægtefælle kan overtage dem på samme vilkår (§ 60, stk. 1). I uskiftet bo betaler ægtefællen grundskylden (§ 4, stk. 3) |
+| Indefrysning vælges eller fravælges pr. indkomstår på forskudsopgørelsen; lånet kan indfries helt eller delvis via boligskattelaan.skat.dk | [Ældre Sagen](https://www.aeldresagen.dk/viden-og-raadgivning/vaerd-at-vide/b/bolig/ejendomsskat/indefrysning-af-stigninger-i-grundskyld-og-ejendomsvaerdiskat) | sekundær |
+| Rente på indefrysningslån: grundrenten (gennemsnit af den effektive rente på alle udestående realkreditobligationer de 12 måneder før 1. oktober året før) med 25 % nedslag. Grundrente 2025: 3,54 %, 2026: 2,88 %, 2027: 3,02 %. Rente efter nedslag 2025: 2,66 %, 2026: 2,16 %, 2027: 2,27 %. Renten tilskrives lånet, men **der beregnes ikke renters rente** (ESL § 61, stk. 1; research-014v R1006). Kernen lægger årets rente af hovedstolen til ved årets udgang. Den løber fra 1. januar året efter indkomståret. **Renten kan ikke trækkes fra** | ESL § 61, stk. 1–3 (lov nr. 678/2023, læst); lov om lån til betaling af ejendomsskatter (LBK nr. 256 af 25/02/2021) § 3, stk. 1 og § 5, stk. 3 (læst); [Skatteministeriet, lånerente](https://svmn.dk/tal-og-metode/satser/statistik-i-kommunerne/laanerente-for-ejendomsskat); [Vurderingsportalen](https://www.vurderingsportalen.dk/ejerbolig/boligskat/indefrysningslaan/) | verificeret (sats, fradrag og simpel rente). Satsen for ordningen fra 2024 følger af ESL § 61, stk. 2–3 |
+| Renteudgifter og bidrag fradrages i kapitalindkomsten | PSL § 4, stk. 1, nr. 1; LL § 5, stk. 1 og § 15 J, stk. 1; Den juridiske vejledning C.A.11.2 | verificeret: fradragsretten for renter og bidrag (LL § 15 J). At bidrag er kapitalindkomst, er praksis (R1010) |
 | Skattenedslag for negativ nettokapitalindkomst: 8 % (fra 2019) af den negative nettokapitalindkomst op til 50.000 kr. Grænsen reguleres ikke. Nedslaget modregnes i skatterne efter §§ 6, 7, 7 a og 8, § 8 a, stk. 2, § 8 c, kommuneskat og kirkeskat i den rækkefølge. For gifte forhøjes den ene ægtefælles grænse med den andens uudnyttede del (stk. 3), altså højst 100.000 kr. i alt | PSL § 11, stk. 1–3 (LBK nr. 1284 af 14/06/2021, læst); [Skatteministeriet, satser 2026–2027](https://svmn.dk/tal-og-metode/satser/satser-og-beloebsgraenser-i-lovgivningen/personskatteloven) | verificeret (2021-LBK; nyere LBK skal tjekkes for ændringer) |
 | Pensionstillæggets indtægtsgrundlag: personlig indkomst "med tillæg af **positiv** kapitalindkomst". Negativ kapitalindkomst (renteudgifter) trækkes **ikke** fra. Rentefradraget giver altså ikke højere pensionstillæg, og et lån ændrer kun tillægget gennem formue og likviditet | LSP § 29, stk. 1, nr. 1 (LBK nr. 1123 af 21/10/2024, læst) | verificeret (2024-LBK er historisk; nyere LBK skal tjekkes for ændringer) |
 | Friværdi er ikke likvid formue (ældrecheck) | LSP § 72 d, stk. 2 | verificeret |
-| Gevinst ved salg af egen helårsbolig er skattefri (parcelhusreglen) | Ejendomsavancebeskatningsloven § 8 | uverificeret |
-| Tinglysningsafgift ved skøde og pant: fast afgift plus en procent af købesum/pantsum | Tinglysningsafgiftsloven | uverificeret (satser i registret) |
+| Gevinst ved salg af egen helårsbolig er skattefri (parcelhusreglen) | Ejendomsavancebeskatningsloven § 8, stk. 1 (LBK nr. 132/2019, læst) | verificeret (R1003): grund under 1.400 m² eller ikke udstykningsegnet |
+| Tinglysningsafgift ved skøde og pant: fast afgift plus en procent af købesum/pantsum | Tinglysningsafgiftsloven § 4 og § 5 a (LBK nr. 307/2025 og lov nr. 168/2020, læst) | verificeret (R1009): skøde 1.850 kr. + 0,6 %, pant i fast ejendom 1.825 kr. + 1,25 % fra 2026 |
 | Nedsparingslån: belåning op til 60 % af værdien; gældsfaktorkravet gælder ikke ved tilstrækkelig sikkerhed | Finanstilsynet (2022); [Bolius](https://www.bolius.dk/pensionist-saadan-faar-du-et-laan-i-din-frivaerdi-99227) | sekundær |
 | Boligydelse for folkepensionister (lejere): 75 % af boligudgiften + tillæg − 22,5 % af husstandsindkomsten over en grænse; egenbetaling mindst 11 % af indkomsten; loft over boligudgift og ydelse; areal 65 m² + 20 m² pr. ekstra person; formuetillæg 10/20 % | Lov om individuel boligstøtte §§ 2, 4, 8, 8 a, 12, 14, 21, 23, 24, 33 (LBK nr. 995 af 01/07/2025, læst); [bm.dk, satser 2026](https://bm.dk/satser/satser-for-2026/boligstoette) | verificeret |
 | Boligydelse for pensionister i ejer- og andelsbolig ydes som lån | Lov om individuel boligstøtte § 31 (LBK nr. 995 af 01/07/2025, læst) | verificeret |
@@ -75,11 +79,11 @@ fordi den kun påvirker værdien, ikke cashflowet, før 014c.
 | Grundlaget for udenlandske ejendomme er fra 2024 en beregnet markedsværdi pr. 1.1.2022, som borgeren selv indberetter, reguleret med Skattestyrelsens indekstal | Ejendomsskatteloven; [skat.dk, indekstal](https://skat.dk/borger/bolig-og-ejendomme/ejendom-i-udlandet/indekstal) | sekundær |
 | Skatterabat: for ejendomme erhvervet senest 2023 kan skatten for 2024 ikke overstige skatten for 2023. Rabatten er derefter fastlåst i kroner | Ejendomsskatteloven; BDO | sekundær |
 | Udenlandsk ejendomsskat kan modregnes i den danske ejendomsværdiskat (højst den danske skat) | Ejendomsskatteloven; BDO | sekundær |
-| Dansk grundskyld og indefrysning gælder ikke udenlandske ejendomme | Ejendomsskatteloven | uverificeret |
+| Dansk grundskyld gælder ikke udenlandske ejendomme (ESL § 4, stk. 1). **Rettet 2026-12-09**: stigninger i ejendomsværdiskatten kan indefryses mod sikkerhed (ESL § 47, § 56, stk. 2). Pensionistlån og de gamle lån gælder kun grundskyld | ESL §§ 3, 4, 47, 53 og 56 (lov nr. 678/2023, læst) | verificeret (R1004) |
 | Sverige: kommunal fastighetsavgift for småhus 0,75 % af taxeringsvärdet, højst 10.425 SEK (2026). Ubebygget grund: statlig fastighetsskatt 1 %. Skov-, ager- og græsningsarealer og driftsbygninger: ingen skat | [Skatteverket](https://skatteverket.se/privat/fastigheterochbostad/fastighetsavgiftochfastighetsskatt) | verificeret (primær) |
 | Ejere uden bopæl i Sverige betaler også fastighetsavgift og skal indgive svensk selvangivelse | Skatteverket | verificeret (primær) |
 | Gevinst ved salg af svensk fritidsbolig: beskatning i Sverige og i Danmark med lempelse efter den nordiske dobbeltbeskatningsoverenskomst | Nordisk DBO; ejendomsavancebeskatningsloven | uverificeret |
-| Gevinst ved salg af dansk sommerhus er som udgangspunkt skattepligtig; undtagelse hvis sommerhuset har været brugt af ejeren og husstanden | Ejendomsavancebeskatningsloven § 8 | uverificeret |
+| Gevinst ved salg af dansk sommerhus er skattefri, hvis ejeren eller husstanden har brugt det privat i en del af eller hele ejertiden. Ellers er den skattepligtig | Ejendomsavancebeskatningsloven § 8, stk. 2 (LBK nr. 132/2019, læst) | verificeret (R1003) |
 
 **Data (offentlige, ingen persondata)**:
 
@@ -142,6 +146,22 @@ hentedato og tabel-id (Princip II). Ingen kald med borgerens data under kørsel 
 - Q: Skov- og landbrugsejendomme. → A: **typen findes, men kun boligdelen
   beregnes (dansk ejendomsværdiskat af boligdelen, svensk fastighetsavgift kun af boligdelen).
   Skovens værdi indgår i formuen (ikke likvid) og arven, uden drift og skovindtægter.** (produktejer 2026-12-01, som foreslået)
+
+### Session 2026-12-08 (014k)
+
+- Q: Er de gamle indefrysningslån (2018–2023) rentefri varigt? → A: **Rentefri i dag**: myndighedens
+  aktuelle side siger "fortsat rentefri" (Vurderingsportalen). Nordeas forventning om forrentning i 2026
+  er fra april 2025. Rente 0 i registret og en advarsel om, at det kan ændre sig (research-014k R901).
+- Q: Overtager en efterlevende ægtefælle lånene? → A: Pensionistlånet forfalder ved ejerskifte, også ved
+  dødsfald, men ægtefællen kan overtage det (Vurderingsportalen). Indefrysningslån forfalder ved salg;
+  dødsfald og uskiftet bo er ikke afklaret i primærkilden (R902). *Afklaret 2026-12-09 (research-014v R1007): en længstlevende ægtefælle kan overtage lånene (ESL § 60, stk. 1).* Kernen regner ikke dødsfald; gælden er
+  i friværdien til 015 og 022.
+- Q: Pensionistlån efter 2024? → A: ESL §§ 53–55 og 57–65 (lov nr. 678/2023, lov nr. 1214/2024). **Kun
+  grundskyld**, et indefrysningslån samme år trækkes fra først. Samme rente som indefrysningslån, men
+  ingen renters rente. Sikkerhed i friværdien af den seneste offentlige ejendomsværdi; lånet stopper, når
+  den er brugt (R903).
+- Q: Hvor kommer borgerens eksisterende gæld fra? → A: Fra boligskattelaan.skat.dk (TastSelv). Den
+  tastes ind fordelt på gammel (før 2024), ny indefrysning og pensionistlån.
 
 ### Session 2026-12-06 (014e)
 
@@ -405,6 +425,30 @@ konsekvensen for arven (015) vises.
 3. **Then** står forbeholdet "information, ikke rådgivning – tjek vilkår hos dit realkreditinstitut
    eller din bank".
 
+---
+
+### User Story 8 - Indefrysning og pensionistlån (Priority: P1, 014k)
+
+I boligens kort kan borgeren angive sin **boligskattegæld** fordelt på tre: gamle lån (før 2024),
+indefrysningslån (fra 2024) og pensionistlån. Hver del har sin rente fra registret. Fra
+folkepensionsalderen kan borgeren slå **pensionistlån til grundskylden** til, så hele grundskylden
+lånes i stedet for at blive betalt.
+
+**Acceptance Scenarios**:
+
+1. **Given** gæld i alle tre dele, **Then** vokser hver del med sin egen rente, og summen trækkes fra
+   friværdien.
+2. **Given** pensionistlån slået til fra 74 år, **Then** falder boligudgiften med grundskylden fra det
+   år, gælden vokser med grundskyld og rente, og friværdien falder tilsvarende.
+3. **Given** pensionistlån på to boliger, **Then** afvises det andet med forklaringen "kun én
+   ejendom".
+4. **Given** at friværdien i forhold til den offentlige vurdering ikke længere dækker lånet, **Then**
+   stopper nye lån fra det år med en advarsel (ingen nye lån uden friværdi).
+5. **Given** salg (014c), **Then** indfries al boligskattegæld af provenuet; **Given** død (015, 022),
+   **Then** forfalder gælden efter afklaringen ovenfor og trækkes fra boet.
+6. **Given** indefrysning fravalgt for et år, **Then** betales stigningen af det faste beløb, og
+   gælden vokser ikke det år.
+
 ### Edge Cases
 
 - **Negativ friværdi** (gæld større end værdi): vises tydeligt. Salg i planen kræver, at
@@ -421,7 +465,11 @@ konsekvensen for arven (015) vises.
   indkomst.
 - **Næste krone (021)**: afdrag sammenlignes med pension og opsparing med rente efter skat som
   risikofrit afkast.
-- **Gemt input (024)**: bolig og lån gemmes lokalt. Ældre input uden bolig indlæses uændret.
+- **Gemt input (024)**: bolig og lån gemmes lokalt. Ældre input uden bolig indlæses uændret. Ældre
+  input med ét felt for indefrosset gæld indlæses som "indefrysningslån (fra 2024)" med en note.
+- **Pensionistlån og kreditvurdering (014i)**: pensionistlånet kræver friværdi, ikke en
+  kreditværdighedsvurdering, og er derfor et alternativ, når et realkredit- eller prioritetslån ikke
+  kan opnås.
 
 ## Requirements *(mandatory)*
 
@@ -469,6 +517,20 @@ konsekvensen for arven (015) vises.
   og enden kan trækkes for at vælge salgsåret (014c). Lån vises som en tynd bjælke under boligen med markering af,
   hvornår afdragsfriheden udløber. Rækken kan betjenes med mus, finger og tastatur (006).
 
+- **FR-016**: Boligskattegæld MUST modelleres som tre dele pr. bolig (gamle lån før 2024,
+  indefrysningslån fra 2024, pensionistlån), hver med rente fra registret. Gamle lån følger
+  afklaringen i Session 2026-12-08.
+- **FR-017**: Pensionistlån MUST kunne slås til fra det år, borgeren eller en ægtefælle har nået
+  folkepensionsalderen, for én dansk ejerbolig. Lånet dækker grundskylden (udvides efter
+  afklaring). Nye lån MUST stoppe, når friværdien i forhold til den offentlige vurdering ikke
+  dækker den samlede tinglyste gæld.
+- **FR-018**: Al boligskattegæld MUST indfries ved salg (014c) og forfalde ved død efter
+  afklaringen; 015 og 022 MUST trække den fra boet.
+- **FR-019**: Indefrysning MUST kunne fravælges pr. år (standard: til, som i dag). Ved fravalg
+  betales stigningen løbende.
+- **FR-020**: Renten på boligskattegæld kan ikke fradrages (registret) og MUST NOT indgå i negativ
+  kapitalindkomst.
+
 ### Key Entities
 
 - **Bolig**: navn, form (ejer/andel/leje), type, anvendelse (helårs/fritid), land, valuta, værdi
@@ -496,6 +558,11 @@ konsekvensen for arven (015) vises.
   over loftet, dansk ejendomsværdiskat med indekstal, skatterabat og modregning.
 - **SC-009**: Golden case for sameje (50 %) og for en helårsbolig plus to fritidsboliger, hvor
   summen af friværdier og skatter stemmer med boligerne hver for sig.
+
+- **SC-010**: Golden cases med kildehenvisning for 014k: pensionistlån over 10 år med grundskyld og
+  rente, tre gældsdele med hver sin rente, indfrielse ved salg og stop af nye lån, når friværdien
+  ikke rækker.
+- **SC-011**: Uden boligskattegæld og uden pensionistlån er alle eksisterende tests uændrede.
 
 ## Uden for scope
 

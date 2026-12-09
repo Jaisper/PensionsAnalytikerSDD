@@ -98,6 +98,54 @@ def indefrysning(forskelsbeloeb: float, o: Regelopslag) -> float:
     return forskelsbeloeb if forskelsbeloeb > o.v("ejendom.indefrysning.bagatelgraense") else 0.0
 
 
-def indefrosset_gaeld(primo: float, aarets_laan: float, o: Regelopslag) -> float:
-    """Gælden ved årets udgang: renten tilskrives ved årets udgang (§ 61, stk. 3), årets lån lægges til."""
-    return primo * (1 + o.v("ejendom.indefrysning.rente")) + aarets_laan
+
+
+@dataclass
+class Boligskattegaeld:
+    """Boligskattegælden i tre dele for hele boligen (014k, research-014k R901–R903).
+
+    - `gammel`: lån for grundskyldsstigninger 2018–2023 hos kommunen, med registrets rente (i dag 0).
+    - `indefrysning`: indefrysningslån fra 2024 (ESL § 46).
+    - `pensionistlaan`: lån til grundskylden (ESL §§ 53–65). Nye lån kræver friværdi i den offentlige ejendomsværdi;
+      når den ikke rækker, stopper de.
+    Begge forrentes af hovedstolen: "Der beregnes ikke renters rente" (ESL § 61, stk. 1; research-014v R1006). Gælden
+    i dag regnes som hovedstol, fordi borgeren kun kender den samlede gæld (forenkling
+    `indefrysning_gaeld_som_hovedstol`)."""
+    gammel: float = 0.0
+    indefrysning: float = 0.0
+    pensionistlaan: float = 0.0
+    hovedstol: float = 0.0                       # pensionistlånets hovedstol
+    hovedstol_indefrysning: float | None = None  # indefrysningslånets hovedstol; None = gælden i dag
+    stoppet: bool = False
+
+    def __post_init__(self) -> None:
+        if self.hovedstol_indefrysning is None:
+            self.hovedstol_indefrysning = self.indefrysning
+
+    @property
+    def i_alt(self) -> float:
+        return self.gammel + self.indefrysning + self.pensionistlaan
+
+    def aar(self, o: Regelopslag, frosset: float, nyt_pensionistlaan: float) -> None:
+        """Årets renter og lån. Renten regnes af gælden primo; årets lån lægges til ved årets udgang."""
+        self.gammel *= 1 + o.v("ejendom.indefrysning.rente_gammel")
+        if self.hovedstol_indefrysning or frosset:
+            self.indefrysning += self.hovedstol_indefrysning * o.v("ejendom.indefrysning.rente") + frosset
+            self.hovedstol_indefrysning += frosset
+        if self.hovedstol or nyt_pensionistlaan:
+            self.pensionistlaan += self.hovedstol * o.v("ejendom.pensionistlaan.rente") + nyt_pensionistlaan
+            self.hovedstol += nyt_pensionistlaan
+
+
+def pensionistlaan(gaeld: Boligskattegaeld, grundskyld: float, frosset: float, rest: float, ejendomsvaerdi: float,
+                   restgaeld: float) -> float:
+    """Årets pensionistlån: hele grundskylden minus det, der indefryses (det trækkes fra grundskylden først),
+    højst det, der ellers skulle betales. Lånet kræver friværdi i den offentlige ejendomsværdi efter al gæld
+    (realkredit og boligskattegæld primo); rækker den ikke, stopper nye lån for altid."""
+    beloeb = max(0.0, min(grundskyld - frosset, rest))
+    if gaeld.stoppet or not beloeb:
+        return 0.0
+    if ejendomsvaerdi - restgaeld - gaeld.i_alt < beloeb:
+        gaeld.stoppet = True
+        return 0.0
+    return beloeb

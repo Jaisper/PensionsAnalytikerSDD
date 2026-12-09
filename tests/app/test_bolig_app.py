@@ -137,7 +137,7 @@ def test_boligkortet_har_fuld_opdeling_pr_maaned():
     poster = b["poster"]
     navne = [p["noegle"] for p in poster]
     assert navne == ["ejendomsvaerdiskat", "nedslag", "modregnet", "udenlandsk_skat", "grundskyld", "skatterabat",
-                     "indefrosset", "rente_bidrag", "tilskrevet", "afdrag", "husleje", "boligafgift"]   # 014g og 014c: 0 uden udland og leje
+                     "indefrosset", "pensionistlaan", "rente_bidrag", "tilskrevet", "afdrag", "husleje", "boligafgift"]   # 014g og 014c: 0 uden udland og leje
     i_alt = sum(p["maaned"][i] for p in poster)
     assert i_alt == pytest.approx(b["skat_maaned"][i] + b["ydelse_maaned"][i])
     assert next(p for p in poster if p["noegle"] == "nedslag")["maaned"][i] < 0

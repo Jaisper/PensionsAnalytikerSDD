@@ -280,5 +280,12 @@ reguleres = true
 id = "ejendom.indefrysning.rente"
 vaerdi = 0.0227
 enhed = "brok"
-kilde = "Lov om lån til betaling af ejendomsskatter § 3, stk. 1: grundrente 3,02 pct. med 25 pct. nedslag; Skatteministeriet, lånerente for ejendomsskat (2027: 2,27 pct.)"
+kilde = "ESL § 61, stk. 2–3: grundrente 3,02 pct. med 25 pct. nedslag; Skatteministeriet, lånerente for ejendomsskat (2027: 2,27 pct.). Ingen renters rente (ESL § 61, stk. 1)"
+status = "verificeret"
+
+[[post]]
+id = "ejendom.pensionistlaan.rente"
+vaerdi = 0.0227
+enhed = "brok"
+kilde = "ESL §§ 53–55 og 57–65 (lov nr. 678 af 3.6.2023); Vurderingsportalen, pensionistlån: 'I 2027: 2,27 %' (grundrente 3,02 % med 25 % nedslag); ingen renters rente"
 status = "verificeret"
