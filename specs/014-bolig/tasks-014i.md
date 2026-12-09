@@ -17,3 +17,14 @@ Test først (Princip IV). Plan: [plan-014i.md](plan-014i.md).
 - [x] T806 "Sammenlign lånestrategier" i "Dine boliger": tabel, kort ved 360 px, "Anvend" og "Find bedste
   plan". Omlægningen i lånets felter i guiden. Metodesiden.
 - [x] T807 Browsertest: tabel, Anvend, axe, 360 px, tid under 10 s, Pyodide = CPython.
+
+## Revision 2026-12-08: lånbarhed og nye strategier (research-014i R805–R808)
+
+- [x] T808 Registerposter `bolig.laanbarhed.*` (Finanstilsynets notat 2022; VEJ nr. 9299/2023).
+- [x] T809 `tests/golden/test_boligstrategi_laanbarhed.py`: indikatoren efter kilderne, pensionist under og over 2,
+  negativt rådighedsbeløb, før og efter stop (SC-007), pensionistlån og betal boligskatten vinder (SC-008),
+  prioritetslån med tilbud (FR-013).
+- [x] T810 Kernen: `laanbarhed`, strategierne `foer_stop`, `pensionistlaan`, `betal_boligskat` og `prioritet`
+  (data i `boligstrategier.toml`), robusthed med lånbarhed, `Prioritetstilbud` og validering.
+- [x] T811 App og brugerflade: lånbarheden i guidens form, ændringer i boligens felter ved "Anvend", tilbuddet
+  i boligkortet, forklaringen. Browsertesten med otte kort.

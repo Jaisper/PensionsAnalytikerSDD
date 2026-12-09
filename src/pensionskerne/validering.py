@@ -151,6 +151,7 @@ def valider(profil: Pensionsprofil, antagelser: Antagelser, satsaar: int, beregn
 
     bolig_ids: set[str] = set()
     helaar_perioder: list[tuple[float, float]] = []
+    med_pensionistlaan = 0
     for bolig in profil.boliger:  # 014a
         felt = f"boliger[{bolig.id}]"
         if bolig.id in bolig_ids:
@@ -158,6 +159,12 @@ def valider(profil: Pensionsprofil, antagelser: Antagelser, satsaar: int, beregn
         bolig_ids.add(bolig.id)
         if bolig.type not in BOLIGTYPER:
             raise UgyldigtInput(f"{felt}.type", f"Ukendt boligtype: {bolig.type}")
+        if bolig.pensionistlaan:  # 014k: ESL §§ 53–65, kun én dansk ejerbolig (research-014k R903)
+            if bolig.land != DANMARK or bolig.type in ("leje", "andel"):
+                raise UgyldigtInput(f"{felt}.pensionistlaan", "Pensionistlån gives kun til en dansk ejerbolig")
+            med_pensionistlaan += 1
+            if med_pensionistlaan > 1:
+                raise UgyldigtInput(f"{felt}.pensionistlaan", "Du kan kun få pensionistlån til én ejendom")
         _bolig_andel(bolig, felt)
         _bolig_land(bolig, felt)
         _bolig_leje(bolig, felt)
@@ -173,7 +180,8 @@ def valider(profil: Pensionsprofil, antagelser: Antagelser, satsaar: int, beregn
             helaar_perioder.append(periode)
         if not 0 < bolig.ejerandel <= 1:
             raise UgyldigtInput(f"{felt}.ejerandel", "Ejerandelen skal være over 0 og højst 100 %")
-        for navn in ("ejendomsvaerdi", "grundvaerdi", "skatterabat", "indefrysning_aar", "indefrosset_gaeld", "vaerdi"):
+        for navn in ("ejendomsvaerdi", "grundvaerdi", "skatterabat", "indefrysning_aar", "indefrosset_gaeld", "vaerdi",
+                     "indefrosset_gaeld_gammel", "pensionistlaan_gaeld"):  # 014k
             _ikke_negativ(f"{felt}.{navn}", getattr(bolig, navn))
         if bolig.kommune is not None and register.kommune_noegle(satsaar, bolig.kommune) is None:
             raise UgyldigtInput(f"{felt}.kommune", f"Ukendt kommune: {bolig.kommune}")
@@ -198,6 +206,8 @@ def valider(profil: Pensionsprofil, antagelser: Antagelser, satsaar: int, beregn
                                     f"Afdragsfriheden skal slutte mellem {beregningsdato.year} og {sidste}")
             if laan.omlaegning_aar is not None:  # 014i
                 _omlaegning(laan, lf, beregningsdato.year, sidste, o)
+        if bolig.prioritetstilbud is not None:  # 014i FR-013
+            _prioritetstilbud(bolig.prioritetstilbud, f"{felt}.prioritetstilbud")
 
     if not 0 <= antagelser.folkepension_opsaettelse_aar <= o.v("opsat.maks_aar"):
         raise UgyldigtInput(
@@ -270,6 +280,17 @@ def _frivaerdilaan(bolig, laan, lf: str, i_aar: int) -> None:
             raise UgyldigtInput(f"{lf}.optaget_aar", "Lånet skal optages i år eller senere, mens du ejer boligen")
 
 
+def _prioritetstilbud(t, felt: str) -> None:
+    """Et tilbud på et prioritetslån (014i FR-013): rente, løbetid, afdragsfrihed inden for løbetiden og gebyrer."""
+    if not 0 <= t.rente <= LAAN_SATS_MAKS:
+        raise UgyldigtInput(f"{felt}.rente", "Skriv en sats mellem 0 og 20 %")
+    if not 1 <= t.loebetid_aar <= LAAN_AAR_MAKS:
+        raise UgyldigtInput(f"{felt}.loebetid_aar", f"Skriv en løbetid mellem 1 og {LAAN_AAR_MAKS} år")
+    if not 0 <= t.afdragsfri_aar <= t.loebetid_aar:
+        raise UgyldigtInput(f"{felt}.afdragsfri_aar", "Afdragsfriheden kan højst være lånets løbetid")
+    _ikke_negativ(f"{felt}.gebyr", t.gebyr)
+
+
 def _omlaegning(laan, lf: str, i_aar: int, sidste: int, o: Regelopslag) -> None:
     """Omlægning (014i, research-014i R801): et realkreditlån, i år eller senere og før lånets sidste år, med højst
     registrets løbetid og afdragsfrihed for en ejerbolig."""
@@ -301,7 +322,9 @@ def _bolig_andel(bolig, felt: str) -> None:
                         ("erhvervet_senest_1998", "1998-nedslaget gælder ikke en andelsbolig"),
                         ("skatterabat", "En andelsbolig har ingen ejendomsværdiskat og dermed ingen skatterabat"),
                         ("indefrysning_aar", "En andelsbolig har ingen boligskat at indefryse"),
-                        ("indefrosset_gaeld", "En andelsbolig har ingen boligskat at indefryse")):
+                        ("indefrosset_gaeld", "En andelsbolig har ingen boligskat at indefryse"),
+                        ("indefrosset_gaeld_gammel", "En andelsbolig har ingen boligskat at indefryse"),
+                        ("pensionistlaan_gaeld", "Foreningen betaler grundskylden for en andelsbolig")):
         if getattr(bolig, navn):
             raise UgyldigtInput(f"{felt}.{navn}", tekst)
     for laan in bolig.laan:

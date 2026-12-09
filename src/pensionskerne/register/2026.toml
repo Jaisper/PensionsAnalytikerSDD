@@ -849,6 +849,20 @@ status = "verificeret"
 # ── Feature 014c: salg og køb af bolig ───────────────────────────────────────
 
 [[post]]
+id = "ejendom.indefrysning.rente_gammel"
+vaerdi = 0.0
+enhed = "brok"
+kilde = "Lån for indefrosne grundskyldsstigninger 2018–2023 ligger i kommunerne og 'er fortsat rentefri' (Vurderingsportalen, indefrysningslån, læst 2026-12-08). Nordea (15.4.2025) forventede forrentning i løbet af 2026; ingen myndighed har bekræftet det (014k, research-014k R901)"
+status = "verificeret"
+
+[[post]]
+id = "ejendom.pensionistlaan.rente"
+vaerdi = 0.0216
+enhed = "brok"
+kilde = "ESL §§ 53–55 og 57–65 (lov nr. 678 af 3.6.2023, ændret ved lov nr. 1214/2024); Vurderingsportalen, pensionistlån: samme rente som indefrysningslån, 'I 2026: 2,16 %'; 'Der opkræves ikke renters rente af pensionistlån'"
+status = "verificeret"
+
+[[post]]
 id = "bolig.salg.omkostninger_andel"
 vaerdi = 0.04
 enhed = "brok"
@@ -1033,3 +1047,39 @@ vaerdi = 10
 enhed = "aar"
 kilde = "Lov om realkreditlån og realkreditobligationer m.v. § 5; Finans Danmark: afdragsfrihed i højst 10 år for ejerboliger til helårsbrug (undtagen SDO/SDRO-lån inden for 75 pct., som ikke er med, research-014i R801)"
 status = "sekundaer"
+
+# ── 014i: lånbarhed (vejledende, research-014i R805–R806). Praksis og vejledning, ikke lov ─────────────────
+[[post]]
+id = "bolig.laanbarhed.gaeldsfaktor_pensionist"
+vaerdi = 2
+enhed = "antal"
+kilde = "Praksis, ikke lov: Finanstilsynet, notat 'Boliglån til ældre kunder' (16.8.2022): 'Er kunden gået på pension, må gældsfaktoren maksimalt være 2, for at kunden kan få klassifikationen 2a' (vejledningen om indberetning af klassifikationen). Den kan være højere med 'en anseelig reel formue', og den 'skal ikke forstås som en vejledning til udarbejdelse af pengeinstitutters kreditpolitik'"
+status = "verificeret"
+
+[[post]]
+id = "bolig.laanbarhed.gaeldsfaktor_oevrige"
+vaerdi = 3.5
+enhed = "antal"
+kilde = "Praksis, ikke lov: Finanstilsynet, notat 'Boliglån til ældre kunder' (16.8.2022): 'Gældsfaktoren må maksimalt udgøre 3,5 for kunder med ejerbolig, for at disse kunder kan få klassifikationen 2a'. Gældsfaktoren er 'kundens samlede gæld divideret med husstandens bruttoindkomst'"
+status = "verificeret"
+
+[[post]]
+id = "bolig.laanbarhed.rentestress_tillaeg"
+vaerdi = 0.01
+enhed = "brok"
+kilde = "Vejledning, ikke lov: VEJ nr. 9299 af 20.4.2023 (Finanstilsynet, vækstvejledningen) pkt. 1: rådighedsbeløbet 'som hovedregel' ud fra 'en fast rente, der er 1 procentpoint højere end den aktuelle faste rente, dog minimum 4 pct., og med afvikling af realkreditgæld over højst 30 år'. Gælder vækstområder (København med omegn og Aarhus); brugt for alle som et forsigtigt skøn"
+status = "verificeret"
+
+[[post]]
+id = "bolig.laanbarhed.rentestress_min"
+vaerdi = 0.04
+enhed = "brok"
+kilde = "Vejledning, ikke lov: VEJ nr. 9299 af 20.4.2023 pkt. 1 og 3: 'dog minimum 4 pct.'"
+status = "verificeret"
+
+[[post]]
+id = "bolig.laanbarhed.stress_loebetid_aar"
+vaerdi = 30
+enhed = "aar"
+kilde = "Vejledning, ikke lov: VEJ nr. 9299 af 20.4.2023 pkt. 1: 'afvikling af realkreditgæld over højst 30 år'; ledelsesbekendtgørelsens bilag 1: rådighedsbeløb 'under forudsætning af traditionel fast forrentet finansiering med afvikling'"
+status = "verificeret"

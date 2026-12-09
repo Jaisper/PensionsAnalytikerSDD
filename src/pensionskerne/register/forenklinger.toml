@@ -329,3 +329,12 @@ beskrivelse = "Med historisk prisudvikling vokser en bolig i Sverige med den rea
 begrundelse = "SCB's indeks og den svenske inflation er de officielle tal for Sverige. Ingen kan forudsige kursen eller forskellen mellem svensk og dansk inflation."
 betydning = "Stiger priserne i Sverige mere end i Danmark, eller ændrer kursen sig, bliver værdien i kroner en anden end vist."
 kilde = "Feature 014g, research-014g R307"
+
+[[forenkling]]
+id = "pensionistlaan_frivaerdi"
+omfang = "markeret"
+titel = "Friværdien til pensionistlån er regnet enkelt"
+beskrivelse = "Pensionistlånet kræver friværdi i den offentlige vurdering. Vi trækker restgælden ved årets udgang og boligskattegælden ved årets start fra den offentlige ejendomsværdi. Retten til lån fra efterløn er ikke regnet med; kun folkepension for dig eller din ægtefælle."
+begrundelse = "Skatteforvaltningen vurderer sikkerheden ved hvert lån. Det kan vi ikke gøre efter. Efterløn er ikke en del af beregningen."
+betydning = "Lånet kan stoppe et år før eller efter, end vi viser."
+kilde = "Feature 014k, research-014k R903; ESL §§ 53–65"
