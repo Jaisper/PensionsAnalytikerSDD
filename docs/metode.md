@@ -1091,7 +1091,7 @@ Tidligste udbetaling, en alder eller 5 eller 10 år kan vælges.
 De faste sammenligninger regnes med kernen: afkastet i kroner, prisen for at vente ti år med at starte,
 de første ti år alene, værdien af én krone i dag og et halvt procentpoint højere omkostninger.
 Sammenligningen af bank, obligationer, halvt af hver og aktier bruger Rådets afkast før skat og
-omkostninger, og et dårligt år er det forventede afkast minus to standardafvigelser. Bankrenten er en
+omkostninger. Bankrenten er en
 antagelse, som borgeren kan ændre. Afkastet er fordelt jævnt på årets måneder (forenkling).
 
 ### 10.6 Hvis en af jer dør (022<!-- teknisk -->, `efterladte.py`<!-- /teknisk -->)
