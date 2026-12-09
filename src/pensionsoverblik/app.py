@@ -758,9 +758,27 @@ def boligstrategier(guide_json: str, idag: str) -> dict:
                 "robust": s.robust, "ikke_robust_aar": s.ikke_robust_aar,
                 "aendring": _strategiaendring(foer, next(b for b in s.profil.boliger if b.id == r.bolig_id),
                                               profil.opsparing, s.profil.opsparing),
+                "laanbarhed": _laanbarhed(s.laanbarhed),
             }
         strategier.append(d)
     return _ok({"bolig_id": r.bolig_id, "strategier": strategier, "bedste": r.bedste, "evalueret": r.evalueret})
+
+
+def _laanbarhed(l) -> dict | None:
+    """Lånbarhedsindikatoren i guidens form (014i FR-012): gældsfaktoren med én decimal, rådighedsbeløbet pr. måned i
+    dagens kroner afrundet til 100 kr. Vejledende."""
+    if l is None:
+        return None
+    d = {"aar": l.aar, "status": l.status}
+    if l.gaeldsfaktor is not None:
+        d |= {"gaeldsfaktor": None if l.gaeldsfaktor == float("inf") else round(l.gaeldsfaktor, 1),
+              "graense": l.graense, "raadighed_maaned": int(round(l.raadighed_real / 12, -2)),
+              "stressrente_pct": round(l.stressrente * 100, 2), "pensionist": l.pensionist}
+    return d
+
+
+BOLIGFELTER_STRATEGI = ("pensionistlaan", "indefrysning_stop_aar", "indefrosset_gaeld", "indefrosset_gaeld_gammel",
+                        "pensionistlaan_gaeld")
 
 
 def _strategiaendring(foer, efter, opsparing_foer, opsparing_efter) -> dict:
@@ -777,12 +795,15 @@ def _strategiaendring(foer, efter, opsparing_foer, opsparing_efter) -> dict:
         else:
             nye.append({"id": l.id, "type": l.type, "rente_pct": round(l.rente * 100, 4),
                         "bidrag_pct": round(l.bidragssats * 100, 4), "optaget_aar": l.optaget_aar,
+                        "restgaeld": l.restgaeld, "restloebetid_aar": l.restloebetid_aar,
+                        "afdragsfri_til_aar": l.afdragsfri_til_aar,
                         "udbetaling_aar": l.udbetaling_aar, "udbetaling_antal_aar": l.udbetaling_antal_aar,
                         "provenu_i_plan": l.provenu_i_plan})
     fjern = [i for i in gamle if i not in {l.id for l in efter.laan}]
     saldo = {a.id: a.saldo for a in opsparing_efter}
     opsparing = {a.id: saldo[a.id] for a in opsparing_foer if saldo.get(a.id) != a.saldo}
-    return {"laan": laan, "nye_laan": nye, "fjern_laan": fjern, "opsparing": opsparing}
+    bolig = {f: getattr(efter, f) for f in BOLIGFELTER_STRATEGI if getattr(efter, f) != getattr(foer, f)}
+    return {"laan": laan, "nye_laan": nye, "fjern_laan": fjern, "opsparing": opsparing, "bolig": bolig}
 
 
 def optimer(guide_json: str, idag: str, fremdrift=None, hvem: str = "dig") -> dict:

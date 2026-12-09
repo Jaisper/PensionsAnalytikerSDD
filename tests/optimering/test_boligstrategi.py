@@ -36,8 +36,11 @@ def s(res, sid):
 
 def test_strategierne_i_registrets_raekkefoelge(r):
     assert r.bolig_id == "hus"
-    assert [x.id for x in r.strategier] == ["behold", "afdragsfri_pension", "nedsparing", "indfri"]
-    assert r.evalueret <= 40
+    # Revision 2026-12-08 (research-014i R805–R808): tre nye strategier; "prioritet" kun med et tilbud. Højst 50
+    # kandidater (før 40): 2 for "foer_stop", 1 for pensionistlån og højst 5 for at betale boligskatten.
+    assert [x.id for x in r.strategier] == ["behold", "afdragsfri_pension", "nedsparing", "indfri", "foer_stop",
+                                            "pensionistlaan", "betal_boligskat"]
+    assert r.evalueret <= 50
 
 
 def test_behold_er_borgerens_plan(r):

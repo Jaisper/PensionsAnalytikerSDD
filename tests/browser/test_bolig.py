@@ -1,6 +1,7 @@
 """014a T013–T014: boligerne på deres egen side i guiden og i resultatet (FR-010, FR-014, SC-007)."""
 import json
 import time
+from datetime import date
 
 import pytest
 
@@ -283,6 +284,10 @@ def test_boliger_i_udlandet(side):
     side.fill(f"#{se}-vaerdi", "2.500.000")
     assert side.locator(f"#{se}-laen option").count() == 21            # 014g T314: Riket og 20 län fra SCB
     side.select_option(f"#{se}-laen", "12")
+    # research-014v R1004: indefrysning af den danske ejendomsværdiskat også i udlandet; ingen gamle lån eller pensionistlån
+    side.fill(f"#{se}-indefrysning_aar", "2.000")
+    assert side.locator(f"#{se}-indefrosset_gaeld").count() == 1
+    assert side.locator(f"#{se}-indefrosset_gaeld_gammel").count() == 0 and side.locator(f"#{se}-pensionistlaan").count() == 0
     side.click(f"#{se}-tilfoej-laan")
     assert "(SEK)" in side.inner_text(f"label[for='{se}-l1-restgaeld']")
     side.fill(f"#{se}-l1-restgaeld", "500.000")
@@ -581,8 +586,9 @@ def test_andelsbolig(side):
 
 
 def test_laanestrategier(side):
-    """014i T807: "Sammenlign lånestrategier" i "Dine boliger" viser fire kort med tal, robusthed og "Anvend".
-    Pyodide = CPython, under 10 s (SC-005), axe og 360 px. "Anvend" lægger strategien ind og finder planen igen."""
+    """014i T807: "Sammenlign lånestrategier" i "Dine boliger" viser et kort pr. strategi med tal, robusthed og "Anvend".
+    Pyodide = CPython, under 10 s (SC-005), axe og 360 px. "Anvend" lægger strategien ind og finder planen igen.
+    Revision 2026-12-08 (T811): otte kort med tilbuddet på et prioritetslån, og lånbarheden ved hvert nyt lån."""
     til_opsparingstrinnet(side)
     side.fill("#bank", "300.000")
     side.click("#naeste")
@@ -594,18 +600,23 @@ def test_laanestrategier(side):
     side.fill(f"#{bid}-{lid}-bidrag_pct", "0,7")
     side.fill(f"#{bid}-{lid}-restloebetid_aar", "25")
     assert side.locator(f"#{bid}-{lid}-omlaegning_aar").count() == 1        # omlægningen i lånets felter
+    side.fill(f"#{bid}-prioritet_rente_pct", "4,5")                         # 014i FR-013: et tilbud
+    side.fill(f"#{bid}-prioritet_loebetid_aar", "20")
+    side.fill(f"#{bid}-prioritet_gebyr", "15.000")
     til_resultat_fra_bolig(side)
     side.wait_for_function("() => document.body.dataset.plan === 'klar'", timeout=120_000)
     side.click("#bolig-panel-knap")
     assert side.locator("#laanestrategier").is_visible()
     start = time.monotonic()
     side.click("#laanestrategier-knap")
-    side.wait_for_function("(n) => document.querySelectorAll('.strategi-kort').length === n", arg=4, timeout=30_000)
+    side.wait_for_function("(n) => document.querySelectorAll('.strategi-kort').length === n", arg=8, timeout=30_000)
     assert time.monotonic() - start < 10
     g = json.dumps(side.evaluate("tilstand.aktuelleSvar"))
     assert side.evaluate("tilstand.boligstrategier.data") == app.boligstrategier(g, IDAG)["data"]
     tekst = side.inner_text("#laanestrategier")
-    for t in ("Behold lånene", "Afdragsfri fra pension", "Nedsparing i friværdien", "Indfri med frie midler", "★", "Robust"):
+    for t in ("Behold lånene", "Afdragsfri fra pension", "Nedsparing i friværdien", "Indfri med frie midler",
+              "Afdragsfri før du stopper", "Pensionistlån til grundskylden", "Betal boligskatten",
+              "Prioritetslån i stedet for realkredit", "★", "Robust", "Kan du få lånet?", "gange din indkomst"):
         assert t in tekst
     assert axe_fejl(side) == []
     side.set_viewport_size({"width": 360, "height": 800})
@@ -621,4 +632,37 @@ def test_laanestrategier(side):
     efter = side.evaluate("tilstand.planer.egen")
     foer = json.loads(g)
     assert efter["boliger"][0]["laan"] != foer["boliger"][0]["laan"] or efter["person"]["opsparing"] != foer["person"]["opsparing"]
+    assert side.fejl == []
+
+
+def test_boligskattegaeld_i_tre_dele_og_pensionistlaan(side):
+    """014k (T906): boligkortet har de tre gældsdele, pensionistlån og stop af indefrysning. Svarene når kernen,
+    gælden står i boligpanelet, og Pyodide regner som CPython."""
+    til_boligtrinnet(side)
+    bid = tilfoej_hus(side)
+    for felt in ("indefrosset_gaeld", "indefrosset_gaeld_gammel", "pensionistlaan_gaeld", "pensionistlaan",
+                 "indefrysning_stop_aar"):
+        assert side.locator(f"#{bid}-{felt}").count() == 1, felt
+    assert "boligskattelaan.skat.dk" in side.inner_text(f'[data-felt^="boliger[{bid}].indefrosset_gaeld_gammel"]')
+    side.fill(f"#{bid}-indefrosset_gaeld_gammel", "20.000")
+    side.fill(f"#{bid}-indefrosset_gaeld", "30.000")
+    side.fill(f"#{bid}-pensionistlaan_gaeld", "10.000")
+    side.check(f"#{bid}-pensionistlaan")
+    assert axe_fejl(side) == []
+    til_resultat_fra_bolig(side)
+    svar = side.evaluate("tilstand.aktuelleSvar.boliger[0]")
+    assert (svar["indefrosset_gaeld_gammel"], svar["indefrosset_gaeld"], svar["pensionistlaan_gaeld"],
+            svar["pensionistlaan"]) == (20_000, 30_000, 10_000, True)
+    side.click("#bolig-panel-knap")
+    assert "Indefrosset skat" in side.inner_text("#boliger-panel .bolig-kort")
+    g = json.dumps(side.evaluate("tilstand.aktuelleSvar"))
+    b = side.evaluate("([g, d]) => kald('beregn', g, d)", [g, IDAG])
+    c = app.beregn(g, IDAG)
+    assert b["data"]["boliger"] == c["data"]["boliger"]
+    # Den rentefri gæld står i dagens kroner: 20.000 kr. gange årets realfaktor fra kernen
+    from pensionskerne import beregn
+    from pensionsoverblik.oversaet import til_kerne
+    profil, ant = til_kerne(json.loads(g))
+    realfaktor = beregn(profil, ant, 2026, date.fromisoformat(IDAG)).aar[0].realfaktor
+    assert c["data"]["boliger"]["liste"][0]["gaeld_gammel"][0] == pytest.approx(20_000 * realfaktor)
     assert side.fejl == []

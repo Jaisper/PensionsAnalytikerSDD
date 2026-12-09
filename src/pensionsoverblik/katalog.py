@@ -97,6 +97,8 @@ ADVARSLER: dict[str, dict[str, str]] = {
     "PORTIONER_KRAEVER_AFTALE": {"placering": "generel", "ikon": "≈", "titel": "Kapitalpension i portioner"},
     "BOLIG_RABAT_UKENDT": {"placering": "bolig", "ikon": "≈", "titel": "Skatterabat ikke oplyst"},  # 014a
     "BOLIG_INDEFRYSNING_UKENDT": {"placering": "bolig", "ikon": "≈", "titel": "Indefrysning ikke oplyst"},  # 014a
+    "BOLIG_GAMLE_LAAN_RENTE": {"placering": "bolig", "ikon": "≈", "titel": "Gamle lån kan få rente"},  # 014k
+    "BOLIG_PENSIONISTLAAN_STOPPER": {"placering": "bolig", "ikon": "!", "titel": "Pensionistlånet stopper"},  # 014k
     "AFDRAGSFRIHED_UDLOEBER": {"placering": "bolig", "ikon": "!", "titel": "Afdragsfriheden slutter"},  # 014b
     "BOLIGPRIS_HISTORIK": {"placering": "bolig", "ikon": "≈", "titel": "Historisk prisudvikling"},  # 014e
     "BOLIGPRIS_FAA_HANDLER": {"placering": "bolig", "ikon": "≈", "titel": "Få handler i dit område"},  # 014e

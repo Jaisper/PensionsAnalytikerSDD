@@ -22,7 +22,7 @@ from .model import (
 from . import boligpris
 from .register.opslag import Regelopslag
 from .regler.aktier import aktieindkomst_skat, ask_skat
-from .regler.ejendomsskat import boligskat, indefrosset_gaeld, indefrysning
+from .regler.ejendomsskat import Boligskattegaeld, boligskat, indefrysning, pensionistlaan
 from .regler.boligsalg import koebsomkostninger, pantafgift, provenu, salgsomkostninger
 from .regler.boligydelse import boligudgift, boligydelse, formuetillaeg
 from .regler.udland import DANMARK, SVERIGE, lokal_skat
@@ -367,7 +367,13 @@ def beregn(
     laaneplaner = _laaneplaner(profil, alder_nu, tabel_slut, samlet, antagelser.rentestigning_variabel,
                                antagelser.inflation)
     # 014c: salg og køb: provenuet og købet som ind- og udbetalinger i opsparingen.
-    salg = _boligsalg(profil, alder_nu, tabel_slut, laaneplaner, antagelser, aarets_opslag, opslag, samlet)
+    foedselsaar_p = profil.partner.foedselsdato.year if profil.partner else None
+
+    def pensionist_i(alder: int) -> bool:  # 014k: personen eller ægtefællen har nået folkepensionsalderen
+        return alder >= fp_alder or (aegtefaelle and partner_fp_alder is not None
+                                     and profil.foedselsdato.year + alder - foedselsaar_p >= partner_fp_alder)
+    salg = _boligsalg(profil, alder_nu, tabel_slut, laaneplaner, antagelser, aarets_opslag, opslag, samlet,
+                      pensionist_i)
     renteudgifter: dict[int, float] = {}
     for bolig in profil.boliger:
         for alder, la in laaneplaner.get(bolig.id, {}).items():
@@ -947,6 +953,22 @@ def beregn(
                 f"Vi har regnet uden indefrysning for {', '.join(uden_frys)}. Stiger din boligskat, låner staten "
                 "dig normalt stigningen, til du sælger. Beløbet står på din forskudsopgørelse.",
             ))
+        # 014k: de gamle lån er rentefri, til Skattestyrelsen overtager dem (ESL §§ 66–68, § 83, stk. 3; research-014v R1005).
+        gamle = [b.navn or b.id for b in profil.boliger if (b.indefrosset_gaeld_gammel or 0) > 0]
+        if gamle:
+            advarsler.append(Advarsel(
+                "BOLIG_GAMLE_LAAN_RENTE",
+                f"Dine gamle lån til grundskyld fra før 2024 ({', '.join(gamle)}) er uden rente i dag. Vi har regnet "
+                "uden rente. Når Skattestyrelsen overtager lånene, kommer der rente på, og gælden vokser.", registerposter=("ejendom.indefrysning.rente_gammel",)))
+        for bolig in profil.boliger:
+            ingen_fri = next((x for x in aar for b in x.boliger if b.bolig_id == bolig.id and b.pensionistlaan_stoppet),
+                             None)
+            if bolig.pensionistlaan and ingen_fri is not None:
+                advarsler.append(Advarsel(
+                    "BOLIG_PENSIONISTLAAN_STOPPER",
+                    f"Fra du er {ingen_fri.alder} år, er der ikke friværdi nok i {bolig.navn or bolig.id} til flere "
+                    "pensionistlån. Så skal du selv betale grundskylden igen.",
+                    aldre=(ingen_fri.alder, ingen_fri.alder), registerposter=("ejendom.pensionistlaan.rente",)))
 
     # Forbrugsprofilens bånd i personens egne aldre (033): fra stopalderen, i en husstand fra det fælles
     # startår (forskudt med aldersforskellen).
@@ -1164,7 +1186,7 @@ class _Salg:
 
 def _boligsalg(profil: Pensionsprofil, alder_nu: int, tabel_slut: int, laaneplaner: dict[str, dict[int, LaanAar]],
                antagelser: Antagelser, aarets_opslag: dict[int, Regelopslag], opslag: Callable[[int], Regelopslag],
-               samlet: Regelopslag) -> _Salg:
+               samlet: Regelopslag, pensionist: Callable[[int], bool] = lambda alder: False) -> _Salg:
     """Provenu og køb (014c, research-014c R402–R403). Salget sker ved salgsårets udgang, og provenuet indgår
     året efter. Købet betales i købsåret af opsparingen i planen; nye lån optages ved købet. Beløb for
     fremtiden er i dagens kroner og fremskrives med inflationen."""
@@ -1194,9 +1216,11 @@ def _boligsalg(profil: Pensionsprofil, alder_nu: int, tabel_slut: int, laaneplan
             omk = salgsomkostninger(pris, bolig.salgsomkostninger * kurs * f if bolig.salgsomkostninger is not None
                                     else 0.0 if bolig.type == "andel" else None, o)  # 014h: 0 som standard (R704)
             rest = laaneplaner.get(bolig.id, {}).get(slut, LaanAar(0.0, 0.0, 0.0, 0.0)).restgaeld
+            plan = laaneplaner.get(bolig.id, {})
             frosset = _indefrosset_ved_salg(bolig, bolig.kommune or profil.kommune, start, slut, alder_nu, inflation,
-                                            real, aarets)
-            salg.forud = salg.forud or bolig.indefrysning_aar is not None
+                                            real, aarets, foedselsaar, pensionist,
+                                            lambda a, plan=plan: plan[a].restgaeld if a in plan else 0.0)
+            salg.forud = salg.forud or bolig.indefrysning_aar is not None or bolig.pensionistlaan
             salg.provenu[bolig.id] = provenu(pris, omk, rest, frosset)
             maal = salg.plan if bolig.provenu_i_plan else salg.uroert
             maal[slut + 1] = maal.get(slut + 1, 0.0) + salg.provenu[bolig.id] * bolig.ejerandel
@@ -1278,27 +1302,43 @@ def _omlaegning(bolig, laan, ol: int, start: int, slut: int, alder_nu: int, alle
                             "Så kan lånet ikke lægges om til et nyt realkreditlån")
 
 
+def _boligskattegaeld(bolig) -> Boligskattegaeld:
+    """Boligskattegælden i dag (014k). Ældre input har kun `indefrosset_gaeld`; den er indefrysningslån fra 2024."""
+    return Boligskattegaeld(gammel=bolig.indefrosset_gaeld_gammel or 0.0, indefrysning=bolig.indefrosset_gaeld or 0.0,
+                            pensionistlaan=bolig.pensionistlaan_gaeld or 0.0, hovedstol=bolig.pensionistlaan_gaeld or 0.0)
+
+
+def _indefryses(bolig, kalenderaar: int) -> bool:
+    """Indefrysning er valgt (oplyst) og ikke fravalgt fra et år (014k, FR-019)."""
+    return bolig.indefrysning_aar is not None and (bolig.indefrysning_stop_aar is None
+                                                   or kalenderaar < bolig.indefrysning_stop_aar)
+
+
 def _indefrosset_ved_salg(bolig, kommune: str | None, start: int, slut: int, alder_nu: int, inflation: float, real,
-                          aarets: Callable[[int], Regelopslag]) -> float:
-    """Den indefrosne gæld ved salgsårets udgang (ESL § 59). Forudberegning uden pensionistnedslagets loft på
-    årets indefrysning, fordi nedslaget afhænger af indkomsten og dermed af provenuet (forenkling
-    `salg_indefrosset_forud`)."""
-    gaeld = bolig.indefrosset_gaeld or 0.0
+                          aarets: Callable[[int], Regelopslag], foedselsaar: int,
+                          pensionist: Callable[[int], bool], restgaeld: Callable[[int], float]) -> float:
+    """Al boligskattegæld ved salgsårets udgang (ESL § 59; 014k: alle tre dele indfries). Forudberegning uden
+    pensionistnedslagets loft på årets indefrysning, fordi nedslaget afhænger af indkomsten og dermed af
+    provenuet (forenkling `salg_indefrosset_forud`)."""
+    gaeld = _boligskattegaeld(bolig)
     grundlag_nu: float | None = None
     for alder in range(start, slut + 1):
         o = aarets(alder)
         t = alder - alder_nu
-        frosset = 0.0
-        if bolig.indefrysning_aar is not None:
+        frosset = laant = 0.0
+        if bolig.indefrysning_aar is not None or bolig.pensionistlaan:
             vaekst = (1 + inflation) ** t * real(t, "forventet")
             s = boligskat(bolig.ejendomsvaerdi * vaekst, bolig.grundvaerdi * vaekst, kommune, bolig.type,
                           bolig.anvendelse, bolig.erhvervet_senest_1998, False, 0.0, False, bolig.skatterabat, o,
                           grundlag_direkte=bolig.land != DANMARK)
             grundlag_nu = s.foer_pensionistnedslag if grundlag_nu is None else grundlag_nu
-            frosset = indefrysning(max(0.0, bolig.indefrysning_aar + s.foer_pensionistnedslag - grundlag_nu), o)
-        if gaeld or frosset:
-            gaeld = indefrosset_gaeld(gaeld, frosset, o)
-    return gaeld
+            if _indefryses(bolig, foedselsaar + alder):
+                frosset = indefrysning(max(0.0, bolig.indefrysning_aar + s.foer_pensionistnedslag - grundlag_nu), o)
+            if bolig.pensionistlaan and pensionist(alder):
+                laant = pensionistlaan(gaeld, s.grundskyld, frosset, s.skat - frosset,
+                                       bolig.ejendomsvaerdi * vaekst, restgaeld(alder))
+        gaeld.aar(o, frosset, laant)
+    return gaeld.i_alt
 
 
 def _laaneplaner(profil: Pensionsprofil, alder_nu: int, tabel_slut: int, o: Regelopslag,
@@ -1384,7 +1424,9 @@ def _med_boliger(profil: Pensionsprofil, aar: list[Aarsresultat], alder_nu: int,
         p, real, vaerdi_t = _prisforloeb(bolig, profil, antagelser, samlet)
         if p:
             prisudvikling[bolig.id] = p
-        gaeld = bolig.indefrosset_gaeld or 0.0
+        gaeld = _boligskattegaeld(bolig)   # 014k: tre dele
+        if bolig.indefrosset_gaeld or bolig.pensionistlaan_gaeld:
+            samlet.marker("forenkling:indefrysning_gaeld_som_hovedstol")
         grundlag_nu: float | None = None
         andel = bolig.ejerandel
         start, slut = _boligperiode(bolig, foedselsaar, alder_nu, tabel_slut)  # 014c
@@ -1408,20 +1450,26 @@ def _med_boliger(profil: Pensionsprofil, aar: list[Aarsresultat], alder_nu: int,
             if grundlag_nu is None:
                 grundlag_nu = s.foer_pensionistnedslag
             frosset = 0.0
-            if bolig.indefrysning_aar is not None:
+            if _indefryses(bolig, kalenderaar):
                 forskel = max(0.0, bolig.indefrysning_aar + s.foer_pensionistnedslag - grundlag_nu)
                 frosset = min(s.skat, indefrysning(forskel, o))
-            if gaeld or frosset:
-                gaeld = indefrosset_gaeld(gaeld, frosset, o)
             la = (laaneplaner or {}).get(bolig.id, {}).get(alder, LaanAar(0.0, 0.0, 0.0, 0.0))
+            # 014k: pensionistlån til grundskylden fra folkepensionsalderen (personen eller ægtefællen)
+            laant = (pensionistlaan(gaeld, s.grundskyld, frosset, s.skat - frosset, bolig.ejendomsvaerdi * vaekst,
+                                    la.restgaeld)
+                     if bolig.pensionistlaan and (alder >= fp_alder or partner_pensionist) else 0.0)
+            gaeld.aar(o, frosset, laant)
             vaerdi, vaerdi_lav, vaerdi_hoej = (vaerdi_t(t, n) for n in ("forventet", "lav", "hoej"))
-            fri = lambda v: (v - gaeld - la.restgaeld) * andel  # noqa: E731
+            fri = lambda v: (v - gaeld.i_alt - la.restgaeld) * andel  # noqa: E731
             pr_bolig.setdefault(alder, []).append(BoligAar(
                 bolig_id=bolig.id, ejendomsvaerdi=bolig.ejendomsvaerdi * vaekst,
                 ejendomsvaerdiskat=s.ejendomsvaerdiskat * andel, nedslag_1998=s.nedslag_1998 * andel,
                 pensionistnedslag=s.pensionistnedslag * andel, grundskyld=s.grundskyld * andel,
-                skatterabat=s.skatterabat * andel, indefrosset=frosset * andel, indefrosset_gaeld=gaeld * andel,
-                betalt=(s.skat - frosset) * andel, ejerandel=andel,
+                skatterabat=s.skatterabat * andel, indefrosset=frosset * andel, indefrosset_gaeld=gaeld.i_alt * andel,
+                betalt=(s.skat - frosset - laant) * andel, ejerandel=andel,
+                gaeld_gammel=gaeld.gammel * andel, gaeld_indefrysning=gaeld.indefrysning * andel,
+                gaeld_pensionistlaan=gaeld.pensionistlaan * andel, pensionistlaan=laant * andel,
+                pensionistlaan_stoppet=gaeld.stoppet,
                 vaerdi=vaerdi, frivaerdi=fri(vaerdi), vaerdi_lav=vaerdi_lav, vaerdi_hoej=vaerdi_hoej,
                 frivaerdi_lav=fri(vaerdi_lav), frivaerdi_hoej=fri(vaerdi_hoej),
                 rente=la.rente * andel, bidrag=la.bidrag * andel, afdrag=la.afdrag * andel,
@@ -1456,6 +1504,8 @@ def _med_boliger(profil: Pensionsprofil, aar: list[Aarsresultat], alder_nu: int,
             o.marker("forenkling:omlaegning_uden_omkostninger")
         if i == 0 and salg and salg.forud:
             o.marker("forenkling:salg_indefrosset_forud")
+        if i == 0 and any(b.pensionistlaan for b in profil.boliger):
+            o.marker("forenkling:pensionistlaan_frivaerdi")  # 014k
         if i == 0 and any(b.land != DANMARK for b in profil.boliger):
             o.marker("forenkling:udland_kurs_fast")
         if i == 0 and any(b.land != DANMARK and not (historisk and b.land == SVERIGE) for b in profil.boliger):
