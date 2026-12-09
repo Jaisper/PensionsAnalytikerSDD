@@ -356,8 +356,23 @@ def beregn(
     jaevn_til = max(plan_slut, jaevn_fra)
 
     # ── 3. År for år ─────────────────────────────────────────────────────────
-    gift = profil.civilstand != "enlig"         # par: ydelserne behandler gifte og samlevende ens
-    aegtefaelle = profil.civilstand == "gift"    # kun ægtefæller: skatteoverførsler (PSL § 10, stk. 3; § 7, stk. 5)
+    def civilstand_i(kalenderaar: int) -> str:
+        """022: civilstanden i året. `civilstand_fra` skifter den fra et år (fx enlig fra dødsåret, LSP § 39,
+        stk. 5; PSL § 10, stk. 3); uden skift er den `profil.civilstand` i alle år."""
+        c = profil.civilstand
+        for aar in sorted(profil.civilstand_fra):
+            if aar <= kalenderaar:
+                c = profil.civilstand_fra[aar]
+        return c
+
+    def gift_i(kalenderaar: int) -> bool:        # par: ydelserne behandler gifte og samlevende ens
+        return civilstand_i(kalenderaar) != "enlig"
+
+    def aegtefaelle_i(kalenderaar: int) -> bool:  # kun ægtefæller: skatteoverførsler (PSL § 10, stk. 3; § 7, stk. 5)
+        return civilstand_i(kalenderaar) == "gift"
+
+    gift = gift_i(beregningsdato.year)
+    aegtefaelle = aegtefaelle_i(beregningsdato.year)
     partner_fp_alder = folkepensionsalder(profil.partner.foedselsdato, samlet) if profil.partner else None
     vente = ventefaktor(fp_alder, opsaettelse, samlet)
     foerste_andel = foerste_aar_andel(profil.foedselsdato)
@@ -370,7 +385,7 @@ def beregn(
     foedselsaar_p = profil.partner.foedselsdato.year if profil.partner else None
 
     def pensionist_i(alder: int) -> bool:  # 014k: personen eller ægtefællen har nået folkepensionsalderen
-        return alder >= fp_alder or (aegtefaelle and partner_fp_alder is not None
+        return alder >= fp_alder or (aegtefaelle_i(profil.foedselsdato.year + alder) and partner_fp_alder is not None
                                      and profil.foedselsdato.year + alder - foedselsaar_p >= partner_fp_alder)
     salg = _boligsalg(profil, alder_nu, tabel_slut, laaneplaner, antagelser, aarets_opslag, opslag, samlet,
                       pensionist_i)
@@ -379,7 +394,6 @@ def beregn(
         for alder, la in laaneplaner.get(bolig.id, {}).items():
             renteudgifter[alder] = renteudgifter.get(alder, 0.0) + (la.rente + la.bidrag) * bolig.ejerandel
     leje = _leje_pr_alder(profil, alder_nu, tabel_slut, antagelser.inflation)  # 014f
-    personer = 1 + (1 if gift else 0)  # ansøgeren og ægtefællen eller samleveren (LBK 995 § 7)
 
     # ── 3a. Opsparing uden for pension (feature 013 og 013b) ─────────────────
     # Al opsparing forrentes som bufferen (pensionens afkast før PAL-skat); skatten afhænger af
@@ -492,7 +506,7 @@ def beregn(
         """Likvid formue pr. 1. januar (§ 72 d, stk. 2): den faste formue, egen buffer, egen opsparing
         og — kendes partneren som fuld profil — partnerens opsparing. Banken står der 1. januar i
         første udbetalingsår; engangsbeløb udbetales i løbet af året og tæller først året efter."""
-        partner = profil.partner.formue_pr_aar.get(kalenderaar, 0.0) if profil.partner else 0.0
+        partner = profil.partner.formue_pr_aar.get(kalenderaar, 0.0) if profil.partner and gift_i(kalenderaar) else 0.0
         egen = egen_buffer.get(alder, 0.0) + uroert_primo.get(alder, 0.0)
         if alder == tabel_start:
             egen += i_plan_indskud
@@ -528,6 +542,10 @@ def beregn(
 
         for alder in range(tabel_start, tabel_slut + 1):
             kalenderaar = foedselsaar + alder
+            # 022: civilstanden og partneren i året (enlig fra dødsåret: ingen partner i ydelser og skat).
+            gift, aegtefaelle = gift_i(kalenderaar), aegtefaelle_i(kalenderaar)
+            personer = 1 + (1 if gift else 0)  # ansøgeren og ægtefællen eller samleveren (LBK 995 § 7)
+            partner = profil.partner if gift else None
             o = aarets_opslag.get(alder) or aarets_opslag.setdefault(alder, opslag(alder))
             kommuneskat = o.kommuneskat(profil.kommune)
             kirkeskat = o.kirkeskat(profil.kommune) if profil.folkekirkemedlem else 0.0
@@ -589,12 +607,12 @@ def beregn(
                 brutto["loen"] = ("loen", loen_aar - am - bidrag)
 
             # 2.–4. folkepension og tillægsstyrede ydelser
-            if profil.partner is not None and profil.partner.pensionist_fra_aar is not None:
-                partner_er_pensionist = kalenderaar >= profil.partner.pensionist_fra_aar
+            if partner is not None and partner.pensionist_fra_aar is not None:
+                partner_er_pensionist = kalenderaar >= partner.pensionist_fra_aar
             else:
                 partner_er_pensionist = (
-                    partner_fp_alder is not None
-                    and kalenderaar - profil.partner.foedselsdato.year >= partner_fp_alder
+                    partner is not None and partner_fp_alder is not None
+                    and kalenderaar - partner.foedselsdato.year >= partner_fp_alder
                 )
             buffer_ki = kapitalindkomst.get(alder, 0.0) + uroert_ki.get(alder, 0.0)
             renter = renteudgifter.get(alder, 0.0)  # 014b
@@ -610,7 +628,7 @@ def beregn(
             # Kun positiv nettokapitalindkomst i indtægtsgrundlaget (LSP § 29, stk. 1, nr. 1; 014b).
             grundlag = indtaegtsgrundlag(
                 privat_s, atp_aar, max(0.0, profil.anden_kapitalindkomst + buffer_ki - renter),
-                _partner_indkomst(profil.partner, kalenderaar, o), partner_er_pensionist, o,
+                _partner_indkomst(partner, kalenderaar, o), partner_er_pensionist, o,
                 aktieindkomst=aktieindkomst,
             )
             tp = 0
@@ -643,12 +661,12 @@ def beregn(
             pi = sum(pi_pr_kilde.values())
             overfoert = ekstra_bundfradrag = 0.0
             partner_ki = None
-            if aegtefaelle and profil.partner is not None:
-                overfoert = profil.partner.uudnyttet_personfradrag_pr_aar.get(kalenderaar, 0.0)
-                if kalenderaar in profil.partner.kapitalindkomst_pr_aar:
+            if aegtefaelle and partner is not None:
+                overfoert = partner.uudnyttet_personfradrag_pr_aar.get(kalenderaar, 0.0)
+                if kalenderaar in partner.kapitalindkomst_pr_aar:
                     ekstra_bundfradrag = max(0.0, o.v("skat.kapitalindkomst.bundfradrag")
-                                             - profil.partner.kapitalindkomst_pr_aar[kalenderaar])
-                    partner_ki = profil.partner.kapitalindkomst_pr_aar[kalenderaar]  # 014b: § 6, stk. 3, og § 11
+                                             - partner.kapitalindkomst_pr_aar[kalenderaar])
+                    partner_ki = partner.kapitalindkomst_pr_aar[kalenderaar]  # 014b: § 6, stk. 3, og § 11
             skat = beregn_skat(pi, kommuneskat, kirkeskat, o, kapitalindkomst=buffer_ki - renter,
                                overfoert_personfradrag=overfoert, ekstra_ki_bundfradrag=ekstra_bundfradrag,
                                ligningsmaessige_fradrag=lmf, partner_kapitalindkomst=partner_ki)
@@ -669,7 +687,7 @@ def beregn(
                 if alder == tabel_start:
                     o.marker("forenkling:boligydelse_husleje_uden_forbrug")
                     o.marker("forenkling:boligydelse_formue_likvid")
-                p_ind = _partner_indkomst(profil.partner, kalenderaar, o)
+                p_ind = _partner_indkomst(partner, kalenderaar, o)
                 husstand = (pi - sum(pi_pr_kilde.get(k, 0.0) for k in ("aeldrecheck", "mediecheck"))
                             + max(0.0, profil.anden_kapitalindkomst + buffer_ki - renter) + aktieindkomst
                             + (p_ind.am_pligtig_arbejdsindkomst * (1 - o.v("skat.am_bidrag")) + p_ind.oevrig_indkomst
@@ -687,8 +705,8 @@ def beregn(
             if aktieindkomst > 0:
                 graense = o.v("skat.aktieindkomst.progressionsgraense")
                 ekstra = 0.0
-                if aegtefaelle and profil.partner is not None and kalenderaar in profil.partner.aktieindkomst_pr_aar:
-                    ekstra = max(0.0, graense - profil.partner.aktieindkomst_pr_aar[kalenderaar])
+                if aegtefaelle and partner is not None and kalenderaar in partner.aktieindkomst_pr_aar:
+                    ekstra = max(0.0, graense - partner.aktieindkomst_pr_aar[kalenderaar])
                 skat_aktier = aktieindkomst_skat(aktieindkomst, o, ekstra)
                 if aktieindkomst > graense + min(ekstra, graense):
                     aktie_over_aldre.append(alder)

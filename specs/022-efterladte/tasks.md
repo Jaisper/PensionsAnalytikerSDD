@@ -10,11 +10,11 @@ Test først (Princip IV). Hver golden case nævner sin paragraf i research.md. `
 
 ## Fase 1: kernen
 
-- [ ] T002 [P] `tests/golden/test_civilstand_skift.py`: `civilstand_fra={X: "enlig"}`.
+- [x] T002 [P] `tests/golden/test_civilstand_skift.py`: `civilstand_fra={X: "enlig"}`.
   - Pensionstillæg og formuegrænse er par-satser til X − 1 og enlig-satser fra X (LSP § 49).
   - Overførslen af personfradrag stopper fra X (PSL § 10, stk. 3).
   - En tom mapping giver et uændret resultat, også i differentialtesten mod legacy.
-- [ ] T003 `model.py`, `fremskrivning.py`, `validering.py`: `Pensionsprofil.civilstand_fra`. Civilstanden slås op pr.
+- [x] T003 `model.py`, `fremskrivning.py`, `validering.py`: `Pensionsprofil.civilstand_fra`. Civilstanden slås op pr.
   år, og et årstal før i dag afvises.
 - [ ] T004 [P] `tests/golden/test_saldo_primo.py`: `Fremskrivning.saldo_primo[ordning][år]` stemmer med rateplanen og
   livrentens ydelse.

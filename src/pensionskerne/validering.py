@@ -48,6 +48,11 @@ def valider(profil: Pensionsprofil, antagelser: Antagelser, satsaar: int, beregn
 
     if profil.civilstand not in ("enlig", "gift", "samlevende", "gift_samlevende"):
         raise UgyldigtInput("civilstand", "Civilstand skal være 'enlig', 'gift' eller 'samlevende'")
+    for aar, c in profil.civilstand_fra.items():  # 022
+        if c not in ("enlig", "gift", "samlevende", "gift_samlevende"):
+            raise UgyldigtInput("civilstand_fra", "Civilstand skal være 'enlig', 'gift' eller 'samlevende'")
+        if aar < beregningsdato.year:
+            raise UgyldigtInput("civilstand_fra", "Skiftet i civilstand skal ligge fra i år og frem")
     if profil.civilstand != "enlig" and profil.partner is None:
         raise UgyldigtInput("partner", "Gift/samlevende kræver oplysninger om partneren")
     if register.kommune_noegle(satsaar, profil.kommune) is None:
