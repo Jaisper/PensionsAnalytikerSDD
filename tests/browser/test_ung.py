@@ -1,5 +1,6 @@
-"""U08 T807: siden /ung/ i browseren. Samme tal som CPython (Pyodide = CPython), under 100 ms pr. beregning,
-axe uden fejl, ingen vandret rulning ved 360 px, og intet forlader browseren."""
+"""Den samlede ung-side /ung/ i browseren (U01 "Din fremtid på 2 minutter" med U08 "Spar ekstra op", samlet
+2026-12-09). Samme tal som CPython (Pyodide = CPython), første svar under 1 s (SC-104), felterne på linje, axe uden
+fejl, ingen vandret rulning ved 360 px, og intet forlader browseren."""
 import json
 from urllib.parse import urlparse
 
@@ -10,7 +11,7 @@ from tests.browser.conftest import indlaes_axe
 
 pytestmark = pytest.mark.browser
 
-KLAR = "() => document.body.dataset.ung === 'klar'"
+KLAR = "() => document.body.dataset.fremtid === 'klar'"
 
 
 @pytest.fixture
@@ -20,9 +21,11 @@ def ung(ny_side):
     s.on("request", lambda r: s.requests.append(r.url))
     s.goto(s.base_url + "ung/")
     s.evaluate("motorKlar")
-    s.fill("#beloeb", "500")
-    s.select_option("#foedt-maaned", "03")
+    s.wait_for_function("() => document.querySelectorAll('#fag-liste option').length > 30")
+    s.select_option("#foedt-maaned", "01")
     s.select_option("#foedt-aar", "2001")
+    s.fill("#fag", "Sygeplejerske")
+    s.dispatch_event("#fag", "change")
     s.wait_for_function(KLAR, timeout=10000)
     return s
 
@@ -32,55 +35,101 @@ def idag(side):
 
 
 def test_samme_tal_som_cpython(ung):
-    svar = {"foedt": "2001-03", "maaned_beloeb": "500", "horisont": {"type": "pension"}, "scenarie": "gaeldende",
-            "bankrente_pct": "1"}
-    browser = ung.evaluate("s => kald('ung', s, idag())", json.dumps(svar))
-    assert browser == json.loads(json.dumps(app.ung(json.dumps(svar), idag(ung))))
+    fremtid = {"foedt": "2001-01", "fag": "sygeplejerske", "startloen": "", "loen_40": "", "har_pension": True,
+               "pension_pct": "", "arbejder_allerede": False, "scenarie": "gaeldende", "ekstra_maaned": "500"}
+    browser = ung.evaluate("s => kald('din_fremtid', s, idag())", json.dumps(fremtid))
+    assert browser == json.loads(json.dumps(app.din_fremtid(json.dumps(fremtid), idag(ung))))
     d = browser["data"]
+    assert ung.text_content("#fremtid-hovedtal") == \
+        f"Du får ca. {d['pension']['forventet']['netto']:,} kr. om måneden efter skat som 75-årig".replace(",", ".")
+    assert ung.text_content("#fremtid-en-ting").startswith(f"Så får du ca. {d['en_ting']['mere']:,} kr. mere".replace(",", "."))
+    assert ung.input_value("#pension-pct") == "14,1"
+
+    rente = {"foedt": "2001-01", "maaned_beloeb": "500", "horisont": {"type": "pension"}, "scenarie": "gaeldende",
+             "bankrente_pct": "1"}
+    browser = ung.evaluate("s => kald('ung', s, idag())", json.dumps(rente))
+    assert browser == json.loads(json.dumps(app.ung(json.dumps(rente), idag(ung))))
+    u = browser["data"]
     assert ung.text_content("#ung-hovedtal") == \
-        f"Som 74½-årig har du ca. {d['forloeb']['forventet']['samlet'][-1]:,} kr.".replace(",", ".")
+        f"Som 74½-årig har du ca. {u['forloeb']['forventet']['samlet'][-1]:,} kr.".replace(",", ".")
     assert len(ung.query_selector_all("#ung-saetninger li")) == 5
     assert len(ung.query_selector_all("#ung-aktivklasser tbody tr")) == 4
     assert ung.fejl == []
 
 
-def test_under_100_ms(ung):
+def test_foerste_svar_under_1_s(ung):
     ms = ung.evaluate("""async () => {
-      const s = JSON.stringify({foedt: '2001-03', maaned_beloeb: '750', horisont: {type: 'pension'}});
-      await kald('ung', s, idag());
+      const s = JSON.stringify({foedt: '2001-01', fag: 'laege'});
+      const r = JSON.stringify({foedt: '2001-01', maaned_beloeb: '750', horisont: {type: 'pension'}});
+      await kald('din_fremtid', s, idag());
       const t = performance.now();
-      for (let i = 0; i < 5; i++) await kald('ung', s, idag());
-      return (performance.now() - t) / 5;
+      for (let i = 0; i < 3; i++) await Promise.all([kald('din_fremtid', s, idag()), kald('ung', r, idag())]);
+      return (performance.now() - t) / 3;
     }""")
-    assert ms < 100
+    assert ms < 1000
 
 
-def test_valgene_regner_forfra(ung):
-    foer = ung.text_content("#ung-hovedtal")
+def test_ekstra_beloeb_flytter_begge_svar(ung):
+    foer = ung.text_content("#fremtid-en-ting"), ung.text_content("#ung-hovedtal")
+    hovedtal = ung.text_content("#fremtid-hovedtal")
+    ung.fill("#beloeb", "1500")
+    ung.wait_for_function("f => document.querySelector('#fremtid-en-ting').textContent !== f && "
+                          "document.body.dataset.fremtid === 'klar'", arg=foer[0])
+    assert ung.text_content("#ung-hovedtal") != foer[1]
+    assert ung.text_content("#fremtid-hovedtal") == hovedtal   # hovedtallet er uden den ekstra opsparing
     ung.select_option("#horisont", "aar10")
-    ung.wait_for_function("f => document.querySelector('#ung-hovedtal').textContent !== f && "
-                          "document.body.dataset.ung === 'klar'", arg=foer)
-    assert "Som 35-årig" in ung.text_content("#ung-hovedtal")
+    ung.wait_for_function("() => document.querySelector('#ung-hovedtal').textContent.includes('Som 35')")
     ung.check("input[name=niveau][value=hoej]")
     assert "højt afkast" in ung.text_content("#ung-undertekst")
 
 
+def test_rettelse_er_din_egen_og_regner_forfra(ung):
+    foer = ung.text_content("#fremtid-hovedtal")
+    ung.fill("#pension-pct", "20")
+    ung.wait_for_function("f => document.querySelector('#fremtid-hovedtal').textContent !== f && "
+                          "document.body.dataset.fremtid === 'klar'", arg=foer)
+    assert ung.text_content("#pension-pct-hjaelp") == "Dit eget tal."
+    ung.select_option("#har-pension", "nej")
+    ung.wait_for_function("() => document.querySelector('#fremtid-opdeling').textContent"
+                          ".includes('Pension fra arbejdsgiveren: 0 kr.')")
+    assert ung.is_disabled("#pension-pct")
+
+
 def test_fejl_ved_feltet_og_henvisning(ung):
+    ung.fill("#startloen", "500")
+    ung.wait_for_function("() => document.body.dataset.fremtid === 'fejl'")
+    assert ung.get_attribute("#startloen", "aria-invalid") == "true"
+    ung.fill("#startloen", "")
+    ung.wait_for_function(KLAR)
     ung.select_option("#horisont", "alder")
     ung.fill("#horisont-alder", "90")
-    ung.wait_for_function("() => document.body.dataset.ung === 'fejl'")
+    ung.wait_for_function("() => document.body.dataset.fremtid === 'fejl'")
     assert ung.get_attribute("#horisont-alder", "aria-invalid") == "true"
     ung.select_option("#horisont", "pension")
     ung.wait_for_function(KLAR)
-    ung.select_option("#foedt-maaned", "01")
     ung.select_option("#foedt-aar", "1985")
     ung.wait_for_function("() => !document.querySelector('#ung-henvis').hidden")
-    assert ung.is_hidden("#ung-resultat")
+    assert ung.is_hidden("#fremtid-resultat")
 
 
-def test_forklaringer_paa_tre_niveauer(ung):
-    ung.wait_for_selector("#ung-forklaringer details")
-    assert len(ung.query_selector_all("#ung-forklaringer > details")) == 3
+def test_felterne_staar_paa_linje(ung):
+    # Etiketterne må knække forskelligt; felterne i samme række skal starte i samme højde (produktejer 2026-12-09).
+    toppe = """s => s.map(x => Math.round(document.querySelector(x).getBoundingClientRect().top))"""
+    for bredde in (1000, 700):
+        ung.set_viewport_size({"width": bredde, "height": 900})
+        foer = ung.evaluate(toppe, ["#foedt-maaned", "#fag", "#startloen", "#har-pension"])
+        if bredde == 1000:   # 2 × 2
+            assert foer[0] == foer[1] and foer[2] == foer[3] and foer[2] > foer[0], (bredde, foer)
+        else:                # én kolonne
+            assert foer == sorted(set(foer)), (bredde, foer)
+        ret = ung.evaluate(toppe, ["#loen-40", "#pension-pct", "#scenarie"])
+        assert len(set(ret)) == 1, (bredde, ret)
+
+
+def test_forklaringer_og_forenklinger(ung):
+    ung.wait_for_selector("#fremtid-forklaringer details")
+    assert len(ung.query_selector_all("#fremtid-forklaringer > details")) == 5
+    assert len(ung.query_selector_all("#fremtid-forenklinger li")) >= 6
 
 
 def test_intet_forlader_browseren(ung):
@@ -89,7 +138,7 @@ def test_intet_forlader_browseren(ung):
 
 
 def test_axe_og_360(ung):
-    ung.click("#ung-resultat details summary")
+    ung.click("#fremtid-resultat details summary")
     indlaes_axe(ung)
     fejl = ung.evaluate("async () => (await axe.run(document, {runOnly: "
                         "['wcag2a','wcag2aa','wcag21aa','wcag22aa']})).violations.map(v => v.id)")
@@ -98,6 +147,16 @@ def test_axe_og_360(ung):
     ung.wait_for_function("() => document.documentElement.scrollWidth <= 360", timeout=5000)
 
 
-def test_link_fra_forsiden(ny_side):
+def test_gammel_adresse_viderestiller(ny_side):
+    ny_side.goto(ny_side.base_url + "ung/fremtid/")
+    ny_side.wait_for_url("**/ung/")
+    assert ny_side.title().startswith("Din fremtid på 2 minutter")
+
+
+def test_indgang_fra_forsiden(ny_side):
     ny_side.goto(ny_side.base_url)
+    boks = ny_side.locator(".ung-indgang")
+    assert boks.is_visible()
     assert ny_side.get_attribute("#ung-link", "href") == "ung/"
+    # Boksen står lige over rapporten fra PensionsInfo.
+    assert ny_side.evaluate("() => document.querySelector('.ung-indgang').nextElementSibling.id") == "upload"

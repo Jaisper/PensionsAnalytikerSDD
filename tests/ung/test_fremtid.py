@@ -190,3 +190,24 @@ def test_forenklingerne_markeres():
 
 def test_gennemsnitskommunen_findes():
     assert fremtid.gennemsnitskommune(SATSAAR) in register.kommuneregister(SATSAAR).satser
+
+
+# ── Samlet ung-side (2026-12-09): U08's beløb er den ekstra opsparing i "Spar ekstra op" ──────────────
+
+def test_ekstra_opsparing_er_borgerens_beloeb():
+    standard = din_fremtid(FOEDT, IDAG, "sygeplejerske", SATSAAR)
+    halv = din_fremtid(FOEDT, IDAG, "sygeplejerske", SATSAAR, ekstra_maaned=500)
+    assert halv.en_ting["ekstra"] == 500
+    assert 0 < halv.en_ting["mere"] < standard.en_ting["mere"]
+    assert halv.pension["forventet"].netto == standard.pension["forventet"].netto   # hovedtallet er uden ekstra
+
+
+def test_ingen_ekstra_opsparing_giver_intet_mere():
+    r = din_fremtid(FOEDT, IDAG, "sygeplejerske", SATSAAR, ekstra_maaned=0)
+    assert r.en_ting == {"ekstra": 0, "mere": 0}
+
+
+def test_negativ_ekstra_opsparing_afvises():
+    with pytest.raises(UgyldigtInput) as e:
+        din_fremtid(FOEDT, IDAG, "sygeplejerske", SATSAAR, ekstra_maaned=-1)
+    assert e.value.felt == "maaned_beloeb"

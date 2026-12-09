@@ -204,9 +204,12 @@ class DinFremtid:
 
 def din_fremtid(foedselsdato: date, beregningsdato: date, fag_id: str, satsaar: int, *,
                 startloen: float | None = None, loen_40: float | None = None, pensionsandel: float | None = None,
-                arbejder_allerede: bool = False, scenarie: str = "gaeldende") -> DinFremtid:
+                arbejder_allerede: bool = False, scenarie: str = "gaeldende",
+                ekstra_maaned: float | None = None) -> DinFremtid:
     """Pensionen om måneden efter skat i dagens kroner, lav/forventet/høj, og "én ting, der flytter mest" (U01).
-    `startloen` og `loen_40` er månedsløn uden pension; `pensionsandel` er en brøk (0 = ingen arbejdsgiverpension)."""
+    `startloen` og `loen_40` er månedsløn uden pension; `pensionsandel` er en brøk (0 = ingen arbejdsgiverpension).
+    `ekstra_maaned`: den ekstra opsparing pr. måned fra nu i "Spar ekstra op" (den samlede ung-side); None =
+    registrets beløb (`ung.ekstra_opsparing`)."""
     o = Regelopslag(satsaar, beregningsdato.year, 0.0)
     alder_m = (beregningsdato.year - foedselsdato.year) * MAANEDER + beregningsdato.month - foedselsdato.month
     if foedselsdato < FOERSTE_UNG or alder_m // MAANEDER > u("ung.maks_alder"):
@@ -216,6 +219,8 @@ def din_fremtid(foedselsdato: date, beregningsdato: date, fag_id: str, satsaar: 
         if v is not None and not g["loen_min_maaned"] <= v <= g["loen_max_maaned"]:
             raise UgyldigtInput(navn, f"Skriv en månedsløn mellem {g['loen_min_maaned']:,} og "
                                       f"{g['loen_max_maaned']:,} kr.".replace(",", "."))
+    if ekstra_maaned is not None and ekstra_maaned < 0:
+        raise UgyldigtInput("maaned_beloeb", "Beløbet kan ikke være negativt")
     if pensionsandel is not None and not 0 <= pensionsandel <= g["pension_max"]:
         raise UgyldigtInput("pensionsandel", f"Skriv en procent mellem 0 og {round(g['pension_max'] * 100)}")
     f = fag(fag_id)
@@ -261,10 +266,13 @@ def din_fremtid(foedselsdato: date, beregningsdato: date, fag_id: str, satsaar: 
         pension[n], fl = udbetaling(saldo, foedselsdato, start_alder, stier[n][-1], vaekst, satsaar, beregningsdato)
         modregning[n] = max(0.0, uden.offentlige_brutto - pension[n].offentlige_brutto)
         kerneflag += fl
-    ekstra = u("ung.ekstra_opsparing") / MAANEDER
-    saldo_ekstra, _ = depot(kurve, andel, atp, stier["forventet"], alder_m, start_m, slut_m, vaekst_m, ekstra)
-    med_ekstra, _ = udbetaling(saldo_ekstra, foedselsdato, start_alder, stier["forventet"][-1], vaekst, satsaar,
-                               beregningsdato)
+    ekstra = u("ung.ekstra_opsparing") / MAANEDER if ekstra_maaned is None else ekstra_maaned
+    mere = 0.0
+    if ekstra > 0:
+        saldo_ekstra, _ = depot(kurve, andel, atp, stier["forventet"], alder_m, start_m, slut_m, vaekst_m, ekstra)
+        med_ekstra, _ = udbetaling(saldo_ekstra, foedselsdato, start_alder, stier["forventet"][-1], vaekst, satsaar,
+                                   beregningsdato)
+        mere = med_ekstra.netto - pension["forventet"].netto
     egne = tuple(n for n, v in (("startloen", startloen), ("loen_40", loen_40), ("pensionsandel", pensionsandel))
                  if v is not None)
     return DinFremtid(
@@ -272,5 +280,5 @@ def din_fremtid(foedselsdato: date, beregningsdato: date, fag_id: str, satsaar: 
         udbetaling_alder=start_alder, start_job=start_job, startloen=kurve(start_job), loen_40=kurve(ALDER_40),
         pensionsandel=andel, egne=egne, loen=loen, depot=depoter,
         forloeb=forloeb, pension=pension, modregning=modregning, uden_pension=uden,
-        en_ting={"ekstra": ekstra, "mere": med_ekstra.netto - pension["forventet"].netto},
+        en_ting={"ekstra": ekstra, "mere": mere},
         flag=tuple(dict.fromkeys([*o.flag, *kerneflag])), sporing=tuple(o.brugt))
