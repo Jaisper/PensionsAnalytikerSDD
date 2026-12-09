@@ -186,3 +186,16 @@ def test_fag_kan_soeges_og_vaelges_paa_listen(ung):
     assert ung.evaluate("fagId()").startswith("paedagog")
     ung.fill("#fag", "xyzzy")
     assert "Intet fag passer" in ung.text_content("#fag-liste")
+
+
+def test_ekstra_opsparing_kommer_efter_den_almindelige_pension(ung):
+    # Produktejer 2026-12-09: først din pension (ret tallene og opsparingen), så "Spar ekstra op".
+    overskrifter = ung.evaluate("[...document.querySelectorAll('#fremtid-resultat h2')].map(h => h.textContent)")
+    assert overskrifter.index("Din opsparing og din løn") < overskrifter.index("Spar ekstra op")
+    assert overskrifter.index("Ret tallene") < overskrifter.index("Spar ekstra op")
+
+
+def test_en_arbejdsfunktion_fra_lonstatistikken_kan_vaelges(ung):
+    vaelg_fag(ung, "stenhugger", "disco_7113")
+    ung.wait_for_function("() => document.body.dataset.fremtid === 'klar' && fagId() === 'disco_7113'")
+    assert "Uddannelsen efter arbejdsfunktionen" in ung.text_content("#fremtid-forenklinger")
