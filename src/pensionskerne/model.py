@@ -227,6 +227,8 @@ class Pensionsprofil:
     atp_aarlig: float | None = None     # None = registrets fallback (markeres)
     partner: Partner | None = None
     boliger: tuple[Bolig, ...] | list[Bolig] = ()     # feature 014a
+    # 022: civilstanden skifter fra et kalenderår (fx {dødsår: "enlig"}); tom = `civilstand` i alle år.
+    civilstand_fra: Mapping[int, Civilstand] = field(default_factory=dict)
 
 
 ENGANGSTYPER = ("aldersopsparing", "kapitalpension")
