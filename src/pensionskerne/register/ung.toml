@@ -58,3 +58,39 @@ vaerdi = 35
 enhed = "aar"
 kilde = "U00 (produktspec): Ung er for borgere til og med 35 år; ældre henvises til hovedappen (U07)"
 status = "sekundaer"
+
+# ── U01: Din fremtid på 2 minutter (modelparametre og antagelser, ikke lov) ──────────────────────────────
+[[post]]
+id = "ung.real_loenvaekst"
+vaerdi = 0.012
+enhed = "brok"
+kilde = "Finansministeriet, Nøgletalskatalog, notat juni 2026, s. 2: 'Udvikling i reallønnen, langt sigt' 1,2 pct. (gennemsnit 2026-2130 i DK2035, februar 2026, loftsforløbet; timeløn i industrien deflateret med forbrugerprisindekset)"
+status = "verificeret"
+
+[[post]]
+id = "ung.atp_bidrag"
+vaerdi = 3564
+enhed = "kr_aar"
+kilde = "borger.dk, 'ATP-satser for 2026 i privat virksomhed': A-bidrag for månedslønnede med mindst 117 timer, 297 kr. pr. måned (lønmodtager 99 kr., arbejdsgiver 198 kr.); samme på virk.dk. Trækkes ud af lønstatistikkens pension inkl. ATP (research-U01 R3)"
+status = "verificeret"
+
+[[post]]
+id = "ung.ekstra_opsparing"
+vaerdi = 12000
+enhed = "kr_aar"
+kilde = "Antagelse (U01 US3, U00 US1): 'Én ting, der flytter mest' er 1.000 kr. ekstra om måneden fra nu"
+status = "sekundaer"
+
+[[post]]
+id = "ung.graenser"
+enhed = "tabel"
+kilde = "Antagelse (U01, edge cases): løn 10.000–200.000 kr. om måneden og pensionsprocent højst 25 %"
+status = "sekundaer"
+vaerdi = { loen_min_maaned = 10000, loen_max_maaned = 200000, pension_max = 0.25 }
+
+[[post]]
+id = "ung.foerste_job"
+enhed = "tabel"
+kilde = "Antagelse (U01 Q4): uddannelsen begynder efter grundskolen (16 år) for erhvervsuddannelser og efter en gymnasial uddannelse (19 år) for videregående uddannelser; første job med pension tidligst som 18-årig"
+status = "sekundaer"
+vaerdi = { start_alder = { ingen = 16, eud = 16, videregaaende = 19 }, min_alder = 18 }

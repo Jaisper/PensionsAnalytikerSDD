@@ -53,6 +53,8 @@ inventar = [
   "Ung: rente-på-rente og realt afkast",
   "Ung: horisont, tidligste udbetaling og forventet folkepensionsalder",
   "Ung: omkostninger og aktivklasser",
+  "Ung: løn over livet og pension fra arbejdsgiveren",
+  "Ung: pensionen efter skat med folkepension og modregning",
 ]
 
 [[emne]]
@@ -780,3 +782,23 @@ advarsler = []
 niveau1 = "Små omkostninger hvert år bliver til mange penge over lang tid. Det samme gælder, hvor pengene står. En bankkonto svinger ikke, men giver lidt. Aktier giver mest over tid, men kan falde meget i et dårligt år. Obligationer ligger midt imellem. Jo længere tid du har, jo bedre kan du tåle udsving."
 niveau2 = "Vi viser det samme beløb pr. måned i fire slags opsparing. Afkastet er før skat og omkostninger og trukket fra inflationen. Bankrenten er et skøn, som du kan ændre. Et dårligt år er afkastet omkring to standardafvigelser under det forventede. Omkostningerne viser vi som forskellen, hvis afkastet hvert år var lidt lavere."
 niveau3 = "Aktivklasserne: Rådet for Afkastforventningers 'Stats- og realkreditobligationer' og 'Globale aktier (developed markets)', fra år elleve Rådets langsigtede 'Obligationer' og 'Aktier'; blandet er halvt af hver. Standardafvigelse og korrelation fra Rådet for de første ti år. Et dårligt år = forventet afkast minus to standardafvigelser. Bankrenten er en antagelse. Ingen skat eller omkostninger i sammenligningen."
+
+[[emne]]
+id = "ung_loen_og_pension"
+titel = "Din løn og din pension fra arbejdsgiveren"
+inventar = ["Ung: løn over livet og pension fra arbejdsgiveren"]
+registerposter = []
+advarsler = []
+niveau1 = "Vi starter med lønnen i dit fag. Den kommer fra Danmarks Statistik. Lønnen stiger, når du bliver ældre. Den stiger også lidt hvert år, fordi vi bliver bedre til at lave ting. Hver måned sætter du og din arbejdsgiver en del af lønnen ind på din pension. Kender du din egen løn eller din egen procent, kan du rette tallene."
+niveau2 = "Lønnen er gennemsnittet for dit fag uden pension. Kurven over alderen er den samme for alle fag. Den viser, hvordan lønnen ændrer sig fra de unge år til de sidste år på arbejdsmarkedet. Vi lægger den forventede vækst i reallønnen oveni. Pensionsprocenten er fagets gennemsnit af det, du og arbejdsgiveren betaler. ATP er trukket ud, fordi vi regner ATP for sig. Du betaler fra dit første job, til du kan få folkepension."
+niveau3 = "Løn: Danmarks Statistik, Statistikbanken LONS20 (arbejdsfunktion, DISCO-08), standardberegnet månedsfortjeneste, alle sektorer, køn i alt; uden tal for faget LONS11 (uddannelse). Løn uden pension = månedsfortjeneste × (standardtimefortjeneste − pension pr. standardtime) / standardtimefortjeneste. Pensionsandel = pension inkl. ATP pr. standardtime / (standardtimefortjeneste − pension). Aldersprofil: LONS50, indeks i forhold til alder i alt, lineært mellem aldersgruppernes midtpunkter. Real lønvækst: Finansministeriets nøgletalskatalog. ATP: A-bidraget for fuld tid trækkes fra. Første job: uddannelsens normerede længde efter grundskole eller gymnasium."
+
+[[emne]]
+id = "ung_pension_efter_skat"
+titel = "Din pension efter skat"
+inventar = ["Ung: pensionen efter skat med folkepension og modregning"]
+registerposter = []
+advarsler = []
+niveau1 = "Tallet er det, du har at leve for hver måned som pensionist. Skatten er trukket fra. Folkepension og ATP er med. Har du en stor pension selv, får du mindre i tillæg til folkepensionen. Det kaldes modregning. Derfor giver en krone mere i pension ikke en krone mere at leve for. Alle tal er i dagens kroner."
+niveau2 = "Vi regner med det første hele år, hvor du får folkepension. Hele pensionen fra arbejdsgiveren bliver til en livsvarig pension. Vi regner som for en enlig med en gennemsnitlig kommuneskat. Folkepensionen og skattens grænser stiger med lønnen. Det lave og det høje tal viser et dårligt og et godt afkast. Én ting, der flytter mest, viser, hvad en fast ekstra opsparing hver måned fra nu giver."
+niveau3 = "Udbetalingen regnes af beregningskernen: personskat (personskatteloven), folkepension med grundbeløb, pensionstillæg og modregning efter indtægtsgrundlaget (lov om social pension), ældrecheck og ATP. Livsvarig ydelse = annuitet over beregningshorisonten med pensionens forventede afkast. Satserne reguleres med den reale lønvækst; inflationen er nul, så alt er i dagens kroner. Modregningen er pensionstillæg og ældrecheck før skat uden pensionen minus med pensionen."

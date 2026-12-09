@@ -35,6 +35,10 @@ def kald(op, *args):
         svar = app.rentestress(args[0], args[1])
     elif op == "ung":
         svar = app.ung(args[0], args[1])
+    elif op == "din_fremtid":
+        svar = app.din_fremtid(args[0], args[1])
+    elif op == "fagkatalog":
+        svar = app.fagkatalog()
     elif op == "boligstrategier":
         svar = app.boligstrategier(args[0], args[1])
     elif op == "forsikringer":

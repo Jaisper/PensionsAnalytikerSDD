@@ -1,0 +1,485 @@
+# Ung U01: fagkataloget (FR-101). Hvert fag peger på en arbejdsfunktion (DISCO-08, 4 cifre) i Danmarks
+# Statistiks LONS20 og en uddannelse i LONS11 (bruges, hvis faget ikke har tal). Lønnen og pensionsandelen står
+# ikke her, men i udtrækket ung_loen.toml (scripts/hent_loen.py).
+#
+# uddannelse_aar: uddannelsens normerede længde i hele og halve år, inkl. grundforløb på erhvervsuddannelser.
+# niveau: "ingen", "eud" (efter grundskolen) eller "videregaaende" (efter en gymnasial uddannelse); startalderen for
+# uddannelsen står i ung.toml (ung.uddannelse_start_alder).
+
+kilde_disco = "Danmarks Statistik, DISCO-08 (arbejdsfunktion), som i Statistikbanken LONS20"
+kilde_uddannelse = "Danmarks Statistik, uddannelsesgrupper som i Statistikbanken LONS11"
+kilde_laengde = "UddannelsesGuiden (ug.dk), uddannelsernes normerede længde, afrundet til halve år; antagelse, ikke efterprøvet pr. uddannelse"
+status_laengde = "uverificeret"
+
+[[fag]]
+id = "sygeplejerske"
+navn = "Sygeplejerske"
+soeg = ["sygeplejerske", "sygepleje"]
+disco = "2221"
+lons11 = "H5089"
+niveau = "videregaaende"
+uddannelse_aar = 3.5
+
+[[fag]]
+id = "laerer"
+navn = "Lærer (folkeskole)"
+soeg = ["lærer", "folkeskolelærer", "skolelærer"]
+disco = "2341"
+lons11 = "H5020"
+niveau = "videregaaende"
+uddannelse_aar = 4
+
+[[fag]]
+id = "paedagog"
+navn = "Pædagog"
+soeg = ["pædagog", "børnehave", "vuggestue", "fritidshjem"]
+disco = "2343"
+lons11 = "H5020"
+niveau = "videregaaende"
+uddannelse_aar = 3.5
+
+[[fag]]
+id = "paedagogisk_assistent"
+navn = "Pædagogisk assistent (PAU)"
+soeg = ["pædagogisk assistent", "pau", "pædagogmedhjælper", "dagplejer"]
+disco = "5311"
+lons11 = "H3010"
+niveau = "eud"
+uddannelse_aar = 2.5
+
+[[fag]]
+id = "sosu_assistent"
+navn = "Social- og sundhedsassistent"
+soeg = ["social- og sundhedsassistent", "sosu-assistent", "sosu", "omsorg"]
+disco = "5321"
+lons11 = "H3010"
+niveau = "eud"
+uddannelse_aar = 3.5
+
+[[fag]]
+id = "sosu_hjaelper"
+navn = "Social- og sundhedshjælper"
+soeg = ["social- og sundhedshjælper", "sosu-hjælper", "hjemmehjælper", "plejehjem"]
+disco = "5322"
+lons11 = "H3010"
+niveau = "eud"
+uddannelse_aar = 1.5
+
+[[fag]]
+id = "laege"
+navn = "Læge"
+soeg = ["læge", "medicin"]
+disco = "2211"
+lons11 = "H7090"
+niveau = "videregaaende"
+uddannelse_aar = 6
+
+[[fag]]
+id = "tandlaege"
+navn = "Tandlæge"
+soeg = ["tandlæge", "odontologi"]
+disco = "2261"
+lons11 = "H7090"
+niveau = "videregaaende"
+uddannelse_aar = 5
+
+[[fag]]
+id = "tandplejer"
+navn = "Tandplejer"
+soeg = ["tandplejer", "tandpleje", "klinikassistent"]
+disco = "3251"
+lons11 = "H5089"
+niveau = "videregaaende"
+uddannelse_aar = 3
+
+[[fag]]
+id = "farmaceut"
+navn = "Farmaceut"
+soeg = ["farmaceut", "apoteker", "farmaci"]
+disco = "2262"
+lons11 = "H7090"
+niveau = "videregaaende"
+uddannelse_aar = 5
+
+[[fag]]
+id = "fysioterapeut"
+navn = "Fysioterapeut"
+soeg = ["fysioterapeut", "fysioterapi"]
+disco = "2264"
+lons11 = "H5089"
+niveau = "videregaaende"
+uddannelse_aar = 3.5
+
+[[fag]]
+id = "jordemoder"
+navn = "Jordemoder"
+soeg = ["jordemoder"]
+disco = "2222"
+lons11 = "H5089"
+niveau = "videregaaende"
+uddannelse_aar = 3.5
+
+[[fag]]
+id = "bioanalytiker"
+navn = "Bioanalytiker"
+soeg = ["bioanalytiker", "laboratorie", "laborant"]
+disco = "3212"
+lons11 = "H5089"
+niveau = "videregaaende"
+uddannelse_aar = 3.5
+
+[[fag]]
+id = "psykolog"
+navn = "Psykolog"
+soeg = ["psykolog", "psykologi"]
+disco = "2634"
+lons11 = "H7039"
+niveau = "videregaaende"
+uddannelse_aar = 5
+
+[[fag]]
+id = "socialraadgiver"
+navn = "Socialrådgiver"
+soeg = ["socialrådgiver", "socialrådgivning"]
+disco = "2635"
+lons11 = "H5039"
+niveau = "videregaaende"
+uddannelse_aar = 3.5
+
+[[fag]]
+id = "politibetjent"
+navn = "Politibetjent"
+soeg = ["politi", "politibetjent", "betjent"]
+disco = "5412"
+lons11 = "H5095"
+niveau = "videregaaende"
+uddannelse_aar = 2
+
+[[fag]]
+id = "softwareudvikler"
+navn = "Softwareudvikler"
+soeg = ["softwareudvikler", "programmør", "udvikler", "datalog", "it"]
+disco = "2512"
+lons11 = "H7035"
+niveau = "videregaaende"
+uddannelse_aar = 5
+
+[[fag]]
+id = "it_konsulent"
+navn = "It-konsulent, systemanalytiker"
+soeg = ["it-konsulent", "systemanalytiker", "it", "datamatiker"]
+disco = "2511"
+lons11 = "H4058"
+niveau = "videregaaende"
+uddannelse_aar = 2.5
+
+[[fag]]
+id = "ingenioer"
+navn = "Ingeniør (byggeri og anlæg)"
+soeg = ["ingeniør", "civilingeniør", "byggeri"]
+disco = "2142"
+lons11 = "H7059"
+niveau = "videregaaende"
+uddannelse_aar = 5
+
+[[fag]]
+id = "ingenioer_maskin"
+navn = "Ingeniør (maskin og produktion)"
+soeg = ["maskiningeniør", "ingeniør", "produktion"]
+disco = "2144"
+lons11 = "H7059"
+niveau = "videregaaende"
+uddannelse_aar = 5
+
+[[fag]]
+id = "ingenioer_el"
+navn = "Ingeniør (el og elektronik)"
+soeg = ["elektroingeniør", "ingeniør", "elektronik"]
+disco = "2151"
+lons11 = "H7059"
+niveau = "videregaaende"
+uddannelse_aar = 5
+
+[[fag]]
+id = "bygningskonstruktoer"
+navn = "Bygningskonstruktør"
+soeg = ["bygningskonstruktør", "byggetekniker"]
+disco = "3112"
+lons11 = "H5058"
+niveau = "videregaaende"
+uddannelse_aar = 3.5
+
+[[fag]]
+id = "arkitekt"
+navn = "Arkitekt"
+soeg = ["arkitekt"]
+disco = "2161"
+lons11 = "H7030"
+niveau = "videregaaende"
+uddannelse_aar = 5
+
+[[fag]]
+id = "advokat"
+navn = "Advokat, jurist"
+soeg = ["advokat", "jurist", "jura"]
+disco = "2611"
+lons11 = "H7039"
+niveau = "videregaaende"
+uddannelse_aar = 5
+
+[[fag]]
+id = "revisor"
+navn = "Revisor, controller"
+soeg = ["revisor", "controller", "revision"]
+disco = "2411"
+lons11 = "H7039"
+niveau = "videregaaende"
+uddannelse_aar = 5
+
+[[fag]]
+id = "oekonom"
+navn = "Økonom"
+soeg = ["økonom", "cand.polit", "samfundsøkonom"]
+disco = "2631"
+lons11 = "H7039"
+niveau = "videregaaende"
+uddannelse_aar = 5
+
+[[fag]]
+id = "hr"
+navn = "HR-konsulent"
+soeg = ["hr", "personale", "hr-konsulent"]
+disco = "2423"
+lons11 = "H7039"
+niveau = "videregaaende"
+uddannelse_aar = 5
+
+[[fag]]
+id = "marketing"
+navn = "Marketing og reklame"
+soeg = ["marketing", "reklame", "markedsføring"]
+disco = "2431"
+lons11 = "H4038"
+niveau = "videregaaende"
+uddannelse_aar = 2
+
+[[fag]]
+id = "journalist"
+navn = "Journalist"
+soeg = ["journalist", "journalistik"]
+disco = "2642"
+lons11 = "H5024"
+niveau = "videregaaende"
+uddannelse_aar = 4
+
+[[fag]]
+id = "grafisk_designer"
+navn = "Grafisk designer, multimediedesigner"
+soeg = ["grafisk designer", "multimediedesigner", "design"]
+disco = "2166"
+lons11 = "H4024"
+niveau = "videregaaende"
+uddannelse_aar = 2
+
+[[fag]]
+id = "kontor"
+navn = "Kontorassistent"
+soeg = ["kontor", "kontorassistent", "administration"]
+disco = "4110"
+lons11 = "H3015"
+niveau = "eud"
+uddannelse_aar = 2.5
+
+[[fag]]
+id = "bogholder"
+navn = "Bogholder"
+soeg = ["bogholder", "regnskab", "bogføring"]
+disco = "4311"
+lons11 = "H3015"
+niveau = "eud"
+uddannelse_aar = 2.5
+
+[[fag]]
+id = "butik"
+navn = "Salgsassistent i butik"
+soeg = ["butik", "salgsassistent", "ekspedient", "detail"]
+disco = "5223"
+lons11 = "H3015"
+niveau = "eud"
+uddannelse_aar = 2.5
+
+[[fag]]
+id = "lager"
+navn = "Lager og logistik"
+soeg = ["lager", "logistik", "lagerarbejder"]
+disco = "4321"
+lons11 = "H3065"
+niveau = "eud"
+uddannelse_aar = 2
+
+[[fag]]
+id = "lastbilchauffoer"
+navn = "Lastbilchauffør"
+soeg = ["chauffør", "lastbil", "vognmand"]
+disco = "8332"
+lons11 = "H3065"
+niveau = "eud"
+uddannelse_aar = 1
+
+[[fag]]
+id = "elektriker"
+navn = "Elektriker"
+soeg = ["elektriker", "el"]
+disco = "7411"
+lons11 = "H3040"
+niveau = "eud"
+uddannelse_aar = 4
+
+[[fag]]
+id = "toemrer"
+navn = "Tømrer"
+soeg = ["tømrer", "snedker", "håndværker"]
+disco = "7115"
+lons11 = "H3035"
+niveau = "eud"
+uddannelse_aar = 4
+
+[[fag]]
+id = "murer"
+navn = "Murer"
+soeg = ["murer", "brolægger", "håndværker"]
+disco = "7112"
+lons11 = "H3035"
+niveau = "eud"
+uddannelse_aar = 4
+
+[[fag]]
+id = "vvs"
+navn = "VVS-installatør"
+soeg = ["vvs", "blikkenslager", "håndværker"]
+disco = "7126"
+lons11 = "H3035"
+niveau = "eud"
+uddannelse_aar = 4
+
+[[fag]]
+id = "maler"
+navn = "Maler"
+soeg = ["maler", "håndværker"]
+disco = "7131"
+lons11 = "H3035"
+niveau = "eud"
+uddannelse_aar = 3.5
+
+[[fag]]
+id = "mekaniker"
+navn = "Mekaniker"
+soeg = ["mekaniker", "automekaniker", "bilmekaniker"]
+disco = "7231"
+lons11 = "H3050"
+niveau = "eud"
+uddannelse_aar = 4
+
+[[fag]]
+id = "smed"
+navn = "Smed, svejser"
+soeg = ["smed", "svejser", "klejnsmed"]
+disco = "7212"
+lons11 = "H3055"
+niveau = "eud"
+uddannelse_aar = 4
+
+[[fag]]
+id = "kok"
+navn = "Kok"
+soeg = ["kok", "køkken"]
+disco = "5120"
+lons11 = "H3020"
+niveau = "eud"
+uddannelse_aar = 4
+
+[[fag]]
+id = "tjener"
+navn = "Tjener"
+soeg = ["tjener", "restaurant"]
+disco = "5131"
+lons11 = "H3030"
+niveau = "eud"
+uddannelse_aar = 4
+
+[[fag]]
+id = "bager"
+navn = "Bager, konditor"
+soeg = ["bager", "konditor"]
+disco = "7512"
+lons11 = "H3020"
+niveau = "eud"
+uddannelse_aar = 4
+
+[[fag]]
+id = "frisoer"
+navn = "Frisør"
+soeg = ["frisør"]
+disco = "5141"
+lons11 = "H3090"
+niveau = "eud"
+uddannelse_aar = 4
+
+[[fag]]
+id = "rengoering"
+navn = "Rengøring"
+soeg = ["rengøring", "rengøringsassistent", "servicemedarbejder"]
+disco = "9112"
+lons11 = "H10"
+niveau = "ingen"
+uddannelse_aar = 0
+
+# ── "Andet": efter uddannelsesniveau (LONS11), når faget ikke er på listen ─────────────────────────────────
+[[andet]]
+id = "andet_grundskole"
+navn = "Andet, uden uddannelse efter grundskolen"
+lons11 = "H10"
+niveau = "ingen"
+uddannelse_aar = 0
+
+[[andet]]
+id = "andet_gymnasial"
+navn = "Andet, med en gymnasial uddannelse"
+lons11 = "H20"
+niveau = "ingen"
+uddannelse_aar = 3
+
+[[andet]]
+id = "andet_eud"
+navn = "Andet, med en erhvervsuddannelse"
+lons11 = "H30"
+niveau = "eud"
+uddannelse_aar = 3.5
+
+[[andet]]
+id = "andet_kvu"
+navn = "Andet, med en kort videregående uddannelse"
+lons11 = "H40"
+niveau = "videregaaende"
+uddannelse_aar = 2
+
+[[andet]]
+id = "andet_mvu"
+navn = "Andet, med en professionsbachelor"
+lons11 = "H50"
+niveau = "videregaaende"
+uddannelse_aar = 3.5
+
+[[andet]]
+id = "andet_bach"
+navn = "Andet, med en bachelor fra universitetet"
+lons11 = "H60"
+niveau = "videregaaende"
+uddannelse_aar = 3
+
+[[andet]]
+id = "andet_lvu"
+navn = "Andet, med en kandidat fra universitetet"
+lons11 = "H70"
+niveau = "videregaaende"
+uddannelse_aar = 5
