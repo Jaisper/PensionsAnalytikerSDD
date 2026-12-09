@@ -372,7 +372,8 @@ niveau3 = "Lov om social pension § 29 og § 32 a (indtægtsgrundlag for par), �
 
 [[emne]]
 id = "efterladt"
-titel = "Hvis din partner dør"
+titel = "Sådan regner vi, hvis en af jer dør"
+visninger = ["efterladt"]
 inventar = ["Hvis din partner dør: efterlevelsespension, enlig-satser, afdødes pensioner, arv og boafgift"]
 registerposter = ["efterlevelsespension.*", "boafgift.*"]
 advarsler = ["EFTERLADT_LIVRENTE_OPHOERER", "EFTERLADT_SAMLEVER_TESTAMENTE", "EFTERLADT_SAMLEVER_BOLIG"]

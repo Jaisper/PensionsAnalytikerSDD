@@ -54,19 +54,25 @@ Test først (Princip IV). Hver golden case nævner sin paragraf i research.md. `
 
 ## Fase 2: indgangslag og brugerflade
 
-- [ ] T013 [P] `tests/app/test_efterladte_app.py`: `app.efterladt(...)` giver `foer`, `efter`, `boligudgift` og
+- [x] T013 [P] `tests/app/test_efterladte_app.py`: `app.efterladt(...)` giver `foer`, `efter`, `boligudgift` og
   `aendringer`, med fejl på det rigtige felt. Standardalderen er middellevetiden fra registret.
-- [ ] T014 `app.py`, `worker.js` og `oversaet.py`: `efterladt` og `ordninger[].efterlevende`.
-- [ ] T015 `index.html` og `app.js`:
+- [x] T014 `app.py`, `worker.js` og `oversaet.py`: `efterladt` og `ordninger[].efterlevende`.
+- [x] T015 `index.html` og `app.js`:
   - Rækkerne "Hvis din partner dør som X-årig" og "Hvis du dør som X-årig" i "Hvad hvis …" med et felt til alderen.
   - Feltet for livrentens dækning i guiden.
+  - Afklaret: rækkerne står i deres egen tabel "Hvis en af jer dør" lige under "Hvad hvis …", fordi kolonnerne
+    (før og efter) ikke passer med afkast og inflation.
 - [x] T016 `forklaringer.toml`: emnet `efterladt` på tre niveauer. Niveau 1–2 er uden tal, LIX er under 35, og
   efterlevelseshjælpen nævnes.
-- [ ] T017 Browsertest: samme tal som CPython, axe og 360 px.
+- [x] T017 Browsertest: samme tal som CPython, axe og 360 px.
 
 ## Fase 3: afslutning
 
-- [ ] T018 PDF-importen: aflæser rapporten livrentens dækning? Ellers er dækningen en manuel oplysning (plan, risiko
+- [x] T018 PDF-importen: aflæser rapporten livrentens dækning? Ellers er dækningen en manuel oplysning (plan, risiko
   3).
-- [ ] T019 Hele suiten og browsertestene grønne. `docs/metode.md` får et afsnit om efterladte, og roadmap og
-  `ux-evaluering.md` opdateres.
+  - Afgjort: rapportens "Udbetaling ved død" er særskilte udbetalinger med modtager og form (031/034, forsikringskortene).
+    Den giver ikke en procent af livrenten. Dækningen er derfor en manuel oplysning, og den aflæses ikke, så
+    forsikringskortene ikke tælles to gange.
+- [x] T019 Hele suiten og browsertestene grønne. `docs/metode.md` får et afsnit om efterladte, og roadmap og
+  `ux-evaluering.md` opdateres. (`docs/ux/ux-evaluering.md` findes ikke i dette checkout. `metode.md` § 10.6 og roadmap er
+  opdateret.)
