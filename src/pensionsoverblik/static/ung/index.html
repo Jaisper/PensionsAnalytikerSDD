@@ -126,6 +126,14 @@
           <label for="horisont-alder">Alder</label>
           <input id="horisont-alder" inputmode="numeric" class="alder" value="40">
         </div>
+        <div class="felt ung-niveau" role="radiogroup" aria-labelledby="niveau-titel">
+          <span class="felt__navn" id="niveau-titel">Afkast</span>
+          <div class="ung-niveau__valg">
+            <label class="valg"><input type="radio" name="niveau" value="lav"> Lavt</label>
+            <label class="valg"><input type="radio" name="niveau" value="forventet" checked> Forventet</label>
+            <label class="valg"><input type="radio" name="niveau" value="hoej"> Højt</label>
+          </div>
+        </div>
       </form>
       <p class="ung-hovedtal ung-hovedtal--lille" id="fremtid-en-ting" aria-live="polite"></p>
       <p id="ung-hovedtal"></p>

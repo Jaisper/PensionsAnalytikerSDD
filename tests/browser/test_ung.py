@@ -83,10 +83,12 @@ def test_ekstra_beloeb_flytter_begge_svar(ung):
     assert ung.text_content("#fremtid-hovedtal") == hovedtal   # hovedtallet er uden den ekstra opsparing
     ung.select_option("#horisont", "aar10")
     ung.wait_for_function("() => document.querySelector('#ung-hovedtal').textContent.includes('Som 35')")
-    # Intet afkastvalg (produktejer 2026-12-09): forventet i tallene, lavt og højt i teksten.
-    assert ung.query_selector("input[name=niveau]") is None
-    tekst = ung.text_content("#ung-undertekst")
-    assert "forventede afkast" in tekst and "lavt afkast" in tekst and "højt" in tekst
+    # Afkastvalget står ved "Spar ekstra op" og flytter kun den del (produktejer 2026-12-09).
+    assert ung.evaluate("document.querySelector('#ung-form').contains(document.querySelector('input[name=niveau]'))")
+    hovedtal, ekstra = ung.text_content("#fremtid-hovedtal"), ung.text_content("#ung-hovedtal")
+    ung.check("input[name=niveau][value=hoej]")
+    assert "højt afkast" in ung.text_content("#ung-undertekst")
+    assert ung.text_content("#ung-hovedtal") != ekstra and ung.text_content("#fremtid-hovedtal") == hovedtal
 
 
 def test_rettelse_er_din_egen_og_regner_forfra(ung):
