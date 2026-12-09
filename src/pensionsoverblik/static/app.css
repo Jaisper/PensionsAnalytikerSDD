@@ -548,3 +548,8 @@ thead th { background: var(--graa-50); position: sticky; top: 0; }
 .ung-foedt select { flex: 1 1 0; min-width: 0; }
 .ung-saetning legend { padding: 0; }  /* som de andre feltnavne, uden fieldsettets indrykning */
 .ung-saetning input, .ung-saetning select { box-sizing: border-box; height: 3em; }  /* samme højde i hele sætningen */
+
+/* 022: hvis en af jer dør */
+.efterladt__alder { width: 4.5em; margin: 0 4px; }
+.efterladt__titel { font-weight: 600; margin: 16px 0 4px; }
+.efterladt__aendringer ul { margin: 0 0 8px; padding-left: 1.2em; }

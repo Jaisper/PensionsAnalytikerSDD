@@ -680,6 +680,33 @@
             <details class="laes" data-laes="usikkerhed"><summary></summary><div class="laes__tekst"></div></details>
             <p class="graf-forklaring" id="usikkerhed-efter" hidden></p>
           </section>
+          <!-- Feature 022: hvis en af jer dør. Kun med en partner som fuld profil. -->
+          <section class="usikkerhed" id="efterladt" aria-labelledby="efterladt-titel" hidden>
+            <h3 id="efterladt-titel">Hvis en af jer dør</h3>
+            <p class="sektion__intro">Det faste beløb om måneden efter skat, i dagens kroner, for den af jer, der er tilbage. Vi regner med, at dødsfaldet sker 1. januar det år. Alderen er sat til den forventede levealder. Du kan ændre den.</p>
+            <div class="tabel-rul">
+              <table>
+                <caption class="sr-only">Det faste beløb om måneden før og efter et dødsfald, i dagens kroner</caption>
+                <thead><tr><th scope="col">Hvis …</th><th scope="col">Før</th><th scope="col">Efter</th></tr></thead>
+                <tbody>
+                  <tr data-hvem="partner">
+                    <th scope="row"><label for="efterladt-alder-partner">Din partner dør som</label>
+                      <input id="efterladt-alder-partner" class="efterladt__alder" inputmode="numeric" size="3" aria-describedby="efterladt-fejl-partner"> år
+                      <span class="felt__fejl" id="efterladt-fejl-partner" hidden></span></th>
+                    <td data-felt="foer">–</td><td data-felt="efter">–</td>
+                  </tr>
+                  <tr data-hvem="dig">
+                    <th scope="row"><label for="efterladt-alder-dig">Du dør som</label>
+                      <input id="efterladt-alder-dig" class="efterladt__alder" inputmode="numeric" size="3" aria-describedby="efterladt-fejl-dig"> år
+                      <span class="felt__fejl" id="efterladt-fejl-dig" hidden></span></th>
+                    <td data-felt="foer">–</td><td data-felt="efter">–</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="efterladt-aendringer" class="efterladt__aendringer"></div>
+            <details class="laes" data-laes="efterladt"><summary></summary><div class="laes__tekst"></div></details>
+          </section>
           <button type="button" class="knap knap--tekst" id="nulstil">Nulstil til mine svar</button>
           <!-- Skjult 2026-11-24 for at forenkle (produktejer): "Hvornår kan jeg stoppe?" og "Hvor skal næste krone
                hen?". Fjern hidden for at vise dem igen; beregningerne i app.py og koden i app.js er bevaret. -->
