@@ -164,8 +164,10 @@ async function regn() {
   document.body.dataset.fremtid = "klar";
 }
 
-// Tallene er med det forventede afkast; lavt og højt står i teksten og i grafen (produktejer 2026-12-09).
-const niveau = () => "forventet";
+// Afkastvalget hører til "Spar ekstra op" og dens graf. Hovedtallet øverst er med det forventede afkast;
+// dens graf viser i forvejen lavt, forventet og højt (produktejer 2026-12-09).
+const niveau = () => $("input[name=niveau]:checked").value;
+const NIVEAUNAVN = { lav: "et lavt afkast", forventet: "det forventede afkast", hoej: "et højt afkast" };
 
 function tegn() {
   const henvis = fremtid.henvis || ung.henvis;
@@ -179,7 +181,7 @@ function tegn() {
 /* ── Din fremtid (U01) ──────────────────────────────────────────────── */
 function tegnFremtid(d) {
   udfyld(d.loen);
-  const p = d.pension[niveau()];
+  const p = d.pension.forventet;
   const h = d.horisont;
   $("#fremtid-hovedtal").textContent = `Du får ca. ${kr(p.netto)} om måneden efter skat som ${h.udbetaling_alder}-årig`;
   $("#fremtid-undertekst").textContent = `I dagens kroner, med folkepension. Med et lavt afkast ${kr(d.pension.lav.netto)}, `
@@ -263,11 +265,9 @@ function tegnEkstra(d, u) {
   const f = u.forloeb[niveau()];
   const slut = f.samlet.length - 1;
   $("#ung-hovedtal").textContent = `Som ${alder(h.slutalder)}-årig har du ca. ${kr(f.samlet[slut])}`;
-  const lav = u.forloeb.lav.samlet.at(-1);
-  const hoej = u.forloeb.hoej.samlet.at(-1);
   $("#ung-undertekst").textContent = `Du har selv sparet ${kr(f.indbetalt[slut])} op. Afkastet er ${kr(f.afkast[slut])} `
-    + `Med det forventede afkast på ${procent(u.afkast.pr_aar.forventet)} om året efter inflation, omkostninger og skat af afkastet. `
-    + `Med et lavt afkast ${kr(lav)}, med et højt ${kr(hoej)} I dagens kroner, før skat ved udbetaling.`;
+    + `Med ${NIVEAUNAVN[niveau()]} på ${procent(u.afkast.pr_aar[niveau()])} om året efter inflation, omkostninger og skat af afkastet. `
+    + "I dagens kroner, før skat ved udbetaling.";
   tegnUngGraf(f);
   tegnUngTabel(f);
   tegnHorisont(u);
@@ -456,6 +456,7 @@ for (const [felt, sel] of Object.entries(FELTER)) {
 }
 ["#beloeb", "#horisont-alder", "#bankrente"].forEach((s) => $(s).addEventListener("input", senere));
 ["#foedt-maaned", "#foedt-aar", "#har-pension", "#scenarie", "#arbejder", "#horisont"].forEach((s) => $(s).addEventListener("change", regn));
+$$("input[name=niveau]").forEach((i) => i.addEventListener("change", () => fremtid && !fremtid.henvis && tegn()));
 $$("form").forEach((f) => f.addEventListener("submit", (e) => { e.preventDefault(); regn(); }));
 // Årene fra i år og 70 år tilbage, nyeste først. Ældre end 35 år får en henvisning til hovedappen.
 const iAar = Number(idag().slice(0, 4));
