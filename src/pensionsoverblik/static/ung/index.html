@@ -77,36 +77,6 @@
       <p class="felt__hjaelp" id="fremtid-undertekst"></p>
       <ul class="ung-saetninger" id="fremtid-opdeling"></ul>
 
-      <h2>Spar ekstra op</h2>
-      <form class="ung-saetning" id="ung-form" novalidate>
-        <div class="felt" data-felt="maaned_beloeb">
-          <label for="beloeb">Hvis jeg sparer ekstra op (kr./md.)</label>
-          <input id="beloeb" inputmode="numeric" class="beloeb" value="500" autocomplete="off">
-        </div>
-        <div class="felt" data-felt="horisont">
-          <label for="horisont">Hvor længe</label>
-          <select id="horisont">
-            <option value="pension">Til folkepension</option>
-            <option value="tidligste">Til jeg tidligst kan få pensionen</option>
-            <option value="alder">Til jeg er …</option>
-            <option value="aar5">Om 5 år</option>
-            <option value="aar10">Om 10 år</option>
-          </select>
-        </div>
-        <div class="felt" id="horisont-alder-felt" hidden>
-          <label for="horisont-alder">Alder</label>
-          <input id="horisont-alder" inputmode="numeric" class="alder" value="40">
-        </div>
-      </form>
-      <p class="ung-hovedtal ung-hovedtal--lille" id="fremtid-en-ting" aria-live="polite"></p>
-      <p id="ung-hovedtal"></p>
-      <p class="felt__hjaelp" id="ung-undertekst"></p>
-      <figure class="graf-ramme"><canvas id="ung-graf" role="img" aria-label="Diagram over den ekstra opsparing pr. alder: det du har sparet op og det afkastet har skabt, i dagens kroner. Tallene findes også i tabellen under diagrammet."></canvas></figure>
-      <details class="tabel-alternativ"><summary>Se år for år</summary><div class="tabel-rul" id="ung-tabel" tabindex="0" role="region" aria-label="Den ekstra opsparing år for år"></div></details>
-      <h3>Det betyder tiden</h3>
-      <ul class="ung-saetninger" id="ung-saetninger"></ul>
-      <p class="felt__hjaelp" id="ung-horisont-note"></p>
-
       <h2>Ret tallene</h2>
       <div class="ung-valg">
         <div class="felt" data-felt="loen_40">
@@ -143,6 +113,36 @@
       <figure class="graf-ramme"><canvas id="fremtid-graf" role="img" aria-label="Diagram over din pensionsopsparing pr. alder i dagens kroner. Tallene findes også i tabellen under diagrammet."></canvas></figure>
       <details class="tabel-alternativ"><summary>Se år for år</summary><div class="tabel-rul" id="fremtid-tabel" tabindex="0" role="region" aria-label="Løn og opsparing år for år"></div></details>
       <p class="felt__hjaelp" id="fremtid-kilder"></p>
+
+      <h2>Spar ekstra op</h2>
+      <form class="ung-saetning" id="ung-form" novalidate>
+        <div class="felt" data-felt="maaned_beloeb">
+          <label for="beloeb">Hvis jeg sparer ekstra op (kr./md.)</label>
+          <input id="beloeb" inputmode="numeric" class="beloeb" value="500" autocomplete="off">
+        </div>
+        <div class="felt" data-felt="horisont">
+          <label for="horisont">Hvor længe</label>
+          <select id="horisont">
+            <option value="pension">Til folkepension</option>
+            <option value="tidligste">Til jeg tidligst kan få pensionen</option>
+            <option value="alder">Til jeg er …</option>
+            <option value="aar5">Om 5 år</option>
+            <option value="aar10">Om 10 år</option>
+          </select>
+        </div>
+        <div class="felt" id="horisont-alder-felt" hidden>
+          <label for="horisont-alder">Alder</label>
+          <input id="horisont-alder" inputmode="numeric" class="alder" value="40">
+        </div>
+      </form>
+      <p class="ung-hovedtal ung-hovedtal--lille" id="fremtid-en-ting" aria-live="polite"></p>
+      <p id="ung-hovedtal"></p>
+      <p class="felt__hjaelp" id="ung-undertekst"></p>
+      <figure class="graf-ramme"><canvas id="ung-graf" role="img" aria-label="Diagram over den ekstra opsparing pr. alder: det du har sparet op og det afkastet har skabt, i dagens kroner. Tallene findes også i tabellen under diagrammet."></canvas></figure>
+      <details class="tabel-alternativ"><summary>Se år for år</summary><div class="tabel-rul" id="ung-tabel" tabindex="0" role="region" aria-label="Den ekstra opsparing år for år"></div></details>
+      <h3>Det betyder tiden</h3>
+      <ul class="ung-saetninger" id="ung-saetninger"></ul>
+      <p class="felt__hjaelp" id="ung-horisont-note"></p>
 
       <h2>Bank, obligationer eller aktier?</h2>
       <p class="felt__hjaelp">Den ekstra opsparing hver måned, før skat og omkostninger, i dagens kroner. Et dårligt år er et år, hvor afkastet er ca. to standardafvigelser under det forventede.</p>
