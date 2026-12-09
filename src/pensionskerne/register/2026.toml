@@ -1083,3 +1083,29 @@ vaerdi = 30
 enhed = "aar"
 kilde = "Vejledning, ikke lov: VEJ nr. 9299 af 20.4.2023 pkt. 1: 'afvikling af realkreditgæld over højst 30 år'; ledelsesbekendtgørelsens bilag 1: rådighedsbeløb 'under forudsætning af traditionel fast forrentet finansiering med afvikling'"
 status = "verificeret"
+
+# ── 022: efterladte – efterlevelsespension (research-022 R1) ────────────────────────────────────────────
+
+[[post]]
+id = "efterlevelsespension.maaneder"
+vaerdi = 3
+enhed = "antal"
+kilde = "Lov om social pension § 48, stk. 1 (LBK nr. 970/2026, læst 2026-12-09): begges pension fortsætter i 3 måneder efter dødsfaldet, når begge modtager social pension"
+status = "verificeret"
+
+# ── 022: efterladte – boafgift for samlevere (research-022 R5) ──────────────────────────────────────────
+
+[[post]]
+id = "boafgift.sats"
+vaerdi = 0.15
+enhed = "brok"
+kilde = "Boafgiftsloven § 1, stk. 1 (LBK nr. 11 af 6.1.2023, læst 2026-12-09). Ægtefæller er fritaget (§ 3, stk. 1, litra a); en samlever med fælles bopæl i 2 år betaler ikke tillægsboafgift (§ 1, stk. 2, litra d)"
+status = "verificeret"
+
+[[post]]
+id = "boafgift.bundfradrag"
+vaerdi = 392300
+enhed = "kr_aar"
+kilde = "Boafgiftsloven § 6, stk. 1, litra a (grundbeløb 264.100 kr., 2010-niveau, reguleret efter PSL § 20). Forhøjet fra 2026; ændringsloven er ikke fundet på Retsinformation (søgt 2026-12-09). Beløbet for 2026 fra tax.dk (Skat & afgift, arv) og Ældre Sagen (boafgift og bundfradrag)"
+status = "sekundaer"
+reguleres = true

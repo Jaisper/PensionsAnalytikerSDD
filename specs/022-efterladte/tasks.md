@@ -19,7 +19,7 @@ Test først (Princip IV). Hver golden case nævner sin paragraf i research.md. `
 - [x] T004 [P] `tests/golden/test_saldo_primo.py`: `Fremskrivning.saldo_primo[ordning][år]` stemmer med rateplanen og
   livrentens ydelse.
 - [x] T005 `fremskrivning.py`: `saldo_primo`.
-- [ ] T006 [P] `tests/golden/test_efterladte.py`, ægtefæller:
+- [x] T006 [P] `tests/golden/test_efterladte.py`, ægtefæller:
   - Begge er folkepensionister: efterlevelsespension på 3/12 i år X (LSP § 48), og enlig derefter (§ 39, stk. 5).
   - Afdødes ratepension fortsætter som personlig indkomst (PBL § 20, stk. 1, nr. 2).
   - Livrente uden dækning ophører, og livrente med 60 % i 10 år fortsætter.
@@ -27,23 +27,30 @@ Test først (Princip IV). Hver golden case nævner sin paragraf i research.md. `
   - Afdødes frie opsparing går i bufferen, uden boafgift (BAL § 3, stk. 1, litra a).
   - Afdødes personfradrag overføres ikke i dødsåret (forenkling).
   - Hovedtallet før X er uændret.
-- [ ] T007 [P] `tests/golden/test_efterladte.py`, samlevere:
+- [x] T007 [P] `tests/golden/test_efterladte.py`, samlevere:
   - Kun begunstigede pensioner går videre.
   - Kapitalpensionen: 40 % afgift og derefter 15 % boafgift over bundfradraget (BAL § 1, § 3, stk. 1, litra b).
   - Den frie opsparing går ikke videre.
   - Advarslen `EFTERLADT_SAMLEVER_TESTAMENTE` vises.
-- [ ] T008 [P] `tests/golden/test_efterladte.py`, kanter:
+- [x] T008 [P] `tests/golden/test_efterladte.py`, kanter:
   - Dødsfald før pensionsalderen: ingen efterlevelsespension, og raterne starter som afdøde havde planlagt.
   - Kun den ene er pensionist: ingen efterlevelsespension.
   - Dødsår efter planens slutning eller før i dag afvises.
   - "Hvis du dør": partneren er den efterlevende.
-- [ ] T009 `register/2026.toml` og `2027.toml`: `boafgift.sats` og `boafgift.bundfradrag` med kilde. Bundfradraget
-  slås op først. `forenklinger.toml`: de fem forenklinger fra planen.
-- [ ] T010 `model.py`: `Ordning.efterlevende` (dækning: år og procent).
-- [ ] T011 `efterladte.py`: `efterladt(...)` efter planen, med efterlevelsespension, arv, afdødes ordninger, bolig og
+- [x] T009 `register/2026.toml` og `2027.toml`: `boafgift.sats` og `boafgift.bundfradrag` med kilde. Bundfradraget
+  slås op først. `forenklinger.toml`: de fem forenklinger fra planen. Også `efterlevelsespension.maaneder` (LSP § 48),
+  så de 3 måneder ikke står i koden.
+- [x] T010 `model.py`: `Ordning.efterlevende` (dækning: år og procent).
+- [x] T011 `efterladte.py`: `efterladt(...)` efter planen, med efterlevelsespension, arv, afdødes ordninger, bolig og
   advarsler. T006–T008 bliver grønne.
-- [ ] T012 Boligen: afdødes ejerandel går til en ægtefælle, og boligskattegælden fortsætter (ESL § 60). Boligudgiften
-  i år X indgår i svaret.
+  - Afklaret under implementeringen: `foer` og `efter` er den efterlevendes eget faste beløb (plan). Efter kan være
+    større end før, fordi afdødes rater kommer oveni. Testen sammenligner med husstandens to faste beløb.
+  - LSP § 48 gælder også samlevere ("ægtefæller eller samlevere"), research R1.
+  - Afdødes opsparing uden for pension (013, `formue_primo`) er den frie opsparing, der arves. Den faste formue
+    (`likvid_formue`) er husstandens fælles (`til_husstand`) og står hos den efterlevende i forvejen.
+- [x] T012 Boligen: afdødes ejerandel går til en ægtefælle, og boligskattegælden fortsætter (ESL § 60). Boligudgiften
+  i år X indgår i svaret. `Bolig.ejerandel_fra` (kalenderår → andel) slås op pr. år i boligskat, lån, leje, salg og
+  lån i friværdien. En samlevers andel går ikke videre (`EFTERLADT_SAMLEVER_BOLIG`).
 
 ## Fase 2: indgangslag og brugerflade
 
@@ -53,7 +60,7 @@ Test først (Princip IV). Hver golden case nævner sin paragraf i research.md. `
 - [ ] T015 `index.html` og `app.js`:
   - Rækkerne "Hvis din partner dør som X-årig" og "Hvis du dør som X-årig" i "Hvad hvis …" med et felt til alderen.
   - Feltet for livrentens dækning i guiden.
-- [ ] T016 `forklaringer.toml`: emnet `efterladt` på tre niveauer. Niveau 1–2 er uden tal, LIX er under 35, og
+- [x] T016 `forklaringer.toml`: emnet `efterladt` på tre niveauer. Niveau 1–2 er uden tal, LIX er under 35, og
   efterlevelseshjælpen nævnes.
 - [ ] T017 Browsertest: samme tal som CPython, axe og 360 px.
 

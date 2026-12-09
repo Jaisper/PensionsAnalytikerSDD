@@ -400,7 +400,7 @@ def beregn(
     renteudgifter: dict[int, float] = {}
     for bolig in profil.boliger:
         for alder, la in laaneplaner.get(bolig.id, {}).items():
-            renteudgifter[alder] = renteudgifter.get(alder, 0.0) + (la.rente + la.bidrag) * bolig.ejerandel
+            renteudgifter[alder] = renteudgifter.get(alder, 0.0) + (la.rente + la.bidrag) * bolig.andel_i(foedselsaar + alder)
     leje = _leje_pr_alder(profil, alder_nu, tabel_slut, antagelser.inflation)  # 014f
 
     # ── 3a. Opsparing uden for pension (feature 013 og 013b) ─────────────────
@@ -585,7 +585,21 @@ def beregn(
                     o.antagelse("livsvarig_horisont_alder", antagelser.livsvarig_horisont_alder)
                 elif alder in plan.engangs:
                     engangs += plan.engangs[alder]
+            # 022: afdødes rater og livrente er personlig indkomst (PBL § 20) og indgår i indtægtsgrundlaget som
+            # anden privat pension (LSP § 29). Efterlevelsespensionen (LSP § 48) er social pension og gør ikke.
+            efterladt_aar = profil.efterladt.indkomst_pr_aar.get(kalenderaar, {}) if profil.efterladt else {}
+            for type_ in ("efterladt_rate", "efterladt_livrente"):
+                if efterladt_aar.get(type_, 0.0) > 0:
+                    brutto[type_] = (type_, efterladt_aar[type_])
             privat_s = sum(b for _, b in brutto.values())
+            if efterladt_aar.get("efterlevelsespension", 0.0) > 0:
+                brutto["efterlevelsespension"] = ("efterlevelsespension", efterladt_aar["efterlevelsespension"])
+            if profil.efterladt is not None and kalenderaar == profil.efterladt.doedsaar:
+                o.marker("forenkling:efterladt_intet_personfradrag_doedsaar")
+                o.marker("forenkling:efterlevelsespension_aarsbasis")
+                o.marker("forenkling:efterladt_rater_som_planlagt")
+                o.marker("forenkling:efterlevelseshjaelp_ikke_med")
+                o.marker("forenkling:efterladt_atp_ophoerer")
 
             # ATP fra folkepensionsalderen (påvirkes ikke af opsættelse)
             atp_aar = 0.0
@@ -757,6 +771,13 @@ def beregn(
     for alder, beloeb in salg.plan.items():  # 014c: provenu og køb fra første udbetalingsår
         if alder >= tabel_start:
             engangs_bank[alder] = engangs_bank.get(alder, 0.0) + beloeb
+    if profil.efterladt is not None and profil.efterladt.arv:
+        # 022: arven fra afdøde kommer i bufferen i dødsåret; før tabellens første år vokser den med bufferens rente.
+        doed = profil.efterladt.doedsaar - foedselsaar
+        arv = profil.efterladt.arv
+        for a_ in range(doed, tabel_start):
+            arv *= 1 + rente_i(a_)
+        engangs_bank[max(doed, tabel_start)] = engangs_bank.get(max(doed, tabel_start), 0.0) + arv
     engangs_i_buffer = dict(engangs_bank)
     for alder, lag in indskud_plan.items():
         engangs_i_buffer[alder] = engangs_i_buffer.get(alder, 0.0) + lag.total
@@ -793,7 +814,10 @@ def beregn(
         """Udjævning fra `jaevn_fra` (017). Årene før (arbejdsår) udjævnes ikke: det faste beløb er
         årets nettoindkomst, og opsparing i planen og engangsbeløb samles i bufferen, vokser med
         renten og indsættes ved stopalderen."""
-        foer = [a for a in aar if a.alder < jaevn_fra]
+        # 022: efter et dødsfald lægges planen om fra dødsåret; årene før har hovedtallets faste beløb.
+        doed = profil.efterladt.doedsaar - foedselsaar if profil.efterladt else None
+        ny_fra = max(jaevn_fra, doed) if doed is not None else jaevn_fra
+        foer = [a for a in aar if a.alder < ny_fra]
         if not foer:
             return beregn_jaevn(tuple(aar), engangs_i_buffer, [rente_i(a.alder) for a in aar], antagelser.inflation,
                                 beregningsdato.year, vaegt(aar), rest_slut(), i_planen(aar))
@@ -803,11 +827,14 @@ def beregn(
         for a in foer:
             normal = a.disponibel
             ind = engangs.pop(a.alder, 0.0)
-            b = (b + ind) * (1 + rente_i(a.alder))
-            foer_aar.append(JaevnAar(alder=a.alder, jaevn=normal, normal=normal, fra_buffer=0.0, til_buffer=0.0,
-                                     buffer_rest=b, ind_buffer=ind))
-        engangs[jaevn_fra] = engangs.get(jaevn_fra, 0.0) + b
-        efter = tuple(a for a in aar if a.alder >= jaevn_fra)
+            fast = normal
+            if a.alder >= jaevn_fra:  # 022: hovedtallets faste beløb; bufferen fører forskellen
+                fast = profil.efterladt.fast_foer.get(a.kalenderaar, normal)
+            b = max(0.0, (b + ind + normal - fast) * (1 + rente_i(a.alder)))
+            foer_aar.append(JaevnAar(alder=a.alder, jaevn=fast, normal=normal, fra_buffer=max(0.0, fast - normal),
+                                     til_buffer=max(0.0, normal - fast), buffer_rest=b, ind_buffer=ind))
+        engangs[ny_fra] = engangs.get(ny_fra, 0.0) + b
+        efter = tuple(a for a in aar if a.alder >= ny_fra)
         j = beregn_jaevn(efter, engangs, [rente_i(a.alder) for a in efter], antagelser.inflation, beregningsdato.year,
                          vaegt(efter), rest_slut(), i_planen(efter))
         # Saldoen fra arbejdsårene føres videre ved stopalderen; den er ikke nye penge i bufferen (029).
@@ -926,8 +953,8 @@ def beregn(
                 if slut < jaevn_fra or slut + 1 not in plan:
                     continue
                 inf = 1 + antagelser.inflation
-                foer = plan[slut].ydelse * bolig.ejerandel / inf ** (slut - alder_nu) / 12
-                efter = plan[slut + 1].ydelse * bolig.ejerandel / inf ** (slut + 1 - alder_nu) / 12
+                foer = plan[slut].ydelse * bolig.andel_i(foedselsaar + slut) / inf ** (slut - alder_nu) / 12
+                efter = plan[slut + 1].ydelse * bolig.andel_i(foedselsaar + slut + 1) / inf ** (slut + 1 - alder_nu) / 12
                 advarsler.append(Advarsel(
                     "AFDRAGSFRIHED_UDLOEBER",
                     f"Afdragsfriheden på dit lån i {bolig.navn or bolig.id} slutter, når du er {slut}. Din ydelse "
@@ -1171,7 +1198,7 @@ def _leje_pr_alder(profil: Pensionsprofil, alder_nu: int, tabel_slut: int,
         fra = alder_nu if bolig.type == "leje" else bolig.salgsaar - foedselsaar + 1
         for alder in range(max(fra, alder_nu), tabel_slut + 1):
             ud[alder] = (bolig.husleje_maaned * 12 * (1 + inflation) ** (alder - alder_nu), bolig.areal_m2,
-                         bolig.ejerandel)
+                         bolig.andel_i(foedselsaar + alder))
     return ud
 
 
@@ -1234,7 +1261,7 @@ def _boligsalg(profil: Pensionsprofil, alder_nu: int, tabel_slut: int, laaneplan
             afgift = (sum(pantafgift(x, o) for x in laan) if bolig.type == "andel"   # 014h: intet skøde (R703)
                       else koebsomkostninger(pris, laan, o) if bolig.land == DANMARK else 0.0)
             salg.koeb[bolig.id] = pris + afgift - sum(laan)
-            salg.plan[start] = salg.plan.get(start, 0.0) - salg.koeb[bolig.id] * bolig.ejerandel
+            salg.plan[start] = salg.plan.get(start, 0.0) - salg.koeb[bolig.id] * bolig.andel_i(foedselsaar + start)
         if bolig.salgsaar and bolig.salgsaar - foedselsaar <= tabel_slut:
             o, t = aarets(slut), slut - alder_nu
             _, real, vaerdi = _prisforloeb(bolig, profil, antagelser, samlet)
@@ -1250,7 +1277,7 @@ def _boligsalg(profil: Pensionsprofil, alder_nu: int, tabel_slut: int, laaneplan
             salg.forud = salg.forud or bolig.indefrysning_aar is not None or bolig.pensionistlaan
             salg.provenu[bolig.id] = provenu(pris, omk, rest, frosset)
             maal = salg.plan if bolig.provenu_i_plan else salg.uroert
-            maal[slut + 1] = maal.get(slut + 1, 0.0) + salg.provenu[bolig.id] * bolig.ejerandel
+            maal[slut + 1] = maal.get(slut + 1, 0.0) + salg.provenu[bolig.id] * bolig.andel_i(foedselsaar + slut)
         _laan_i_frivaerdi(bolig, profil, start, slut, alder_nu, laaneplaner, antagelser, aarets, samlet, salg)
     return salg
 
@@ -1302,7 +1329,8 @@ def _laan_i_frivaerdi(bolig, profil: Pensionsprofil, start: int, slut: int, alde
             udbetalinger = [(a, plan[a].udbetalt) for a in range(ls, slut + 1) if plan[a].udbetalt]
             afgift = pantafgift(sum(b for _, b in udbetalinger), o)
             for i, (alder, beloeb) in enumerate(udbetalinger):
-                maal[alder] = maal.get(alder, 0.0) + (beloeb - (afgift if i == 0 else 0.0)) * bolig.ejerandel
+                maal[alder] = maal.get(alder, 0.0) + (beloeb - (afgift if i == 0 else 0.0)) * bolig.andel_i(
+                    profil.foedselsdato.year + alder)
         else:
             hovedstol = laan.restgaeld * samlet.valutakurs(bolig.valuta) * (1 + antagelser.inflation) ** (ls - alder_nu)
             graense = o.v("bolig.belaaning.helaar" if bolig.anvendelse == "helaar" else "bolig.belaaning.fritid")
@@ -1312,7 +1340,7 @@ def _laan_i_frivaerdi(bolig, profil: Pensionsprofil, start: int, slut: int, alde
             if bolig.type != "andel" and oevrige + hovedstol > graense * vaerdi(ls - alder_nu, "forventet") + 1:
                 raise UgyldigtInput(f"{lf}.restgaeld", f"Al gæld i boligen bliver over {round(graense * 100)} % af "
                                     "værdien. Det er grænsen for realkreditlån. Vælg et mindre beløb")
-            maal[ls] = maal.get(ls, 0.0) + (hovedstol - pantafgift(hovedstol, o)) * bolig.ejerandel
+            maal[ls] = maal.get(ls, 0.0) + (hovedstol - pantafgift(hovedstol, o)) * bolig.andel_i(profil.foedselsdato.year + ls)
 
 
 def _omlaegning(bolig, laan, ol: int, start: int, slut: int, alder_nu: int, alle: dict[int, LaanAar],
@@ -1443,8 +1471,9 @@ def _med_boliger(profil: Pensionsprofil, aar: list[Aarsresultat], alder_nu: int,
                 pr_bolig.setdefault(alder, []).append(BoligAar(
                     bolig_id=bolig.id, ejendomsvaerdi=0.0, ejendomsvaerdiskat=0.0, nedslag_1998=0.0,
                     pensionistnedslag=0.0, grundskyld=0.0, skatterabat=0.0, indefrosset=0.0, indefrosset_gaeld=0.0,
-                    betalt=0.0, ejerandel=bolig.ejerandel,
-                    husleje=bolig.husleje_maaned * 12 * (1 + inflation) ** (alder - alder_nu) * bolig.ejerandel))
+                    betalt=0.0, ejerandel=bolig.andel_i(foedselsaar + alder),
+                    husleje=bolig.husleje_maaned * 12 * (1 + inflation) ** (alder - alder_nu)
+                    * bolig.andel_i(foedselsaar + alder)))
             continue
         kommune = bolig.kommune or profil.kommune
         udland = bolig.land != DANMARK   # 014g: grundlaget direkte, kurs og inflation
@@ -1455,11 +1484,11 @@ def _med_boliger(profil: Pensionsprofil, aar: list[Aarsresultat], alder_nu: int,
         if bolig.indefrosset_gaeld or bolig.pensionistlaan_gaeld:
             samlet.marker("forenkling:indefrysning_gaeld_som_hovedstol")
         grundlag_nu: float | None = None
-        andel = bolig.ejerandel
         start, slut = _boligperiode(bolig, foedselsaar, alder_nu, tabel_slut)  # 014c
         salgsalder = bolig.salgsaar - foedselsaar if bolig.salgsaar else None
         for alder in range(start, slut + 1):
             kalenderaar = foedselsaar + alder
+            andel = bolig.andel_i(kalenderaar)  # 022: kan skifte fra et år
             o = aarets_opslag.get(alder) or aarets_opslag.setdefault(alder, opslag(alder))
             t = alder - alder_nu
             vaekst = (1 + inflation) ** t * real(t, "forventet")
@@ -1513,8 +1542,9 @@ def _med_boliger(profil: Pensionsprofil, aar: list[Aarsresultat], alder_nu: int,
                 pr_bolig.setdefault(alder, []).append(BoligAar(
                     bolig_id=bolig.id, ejendomsvaerdi=0.0, ejendomsvaerdiskat=0.0, nedslag_1998=0.0,
                     pensionistnedslag=0.0, grundskyld=0.0, skatterabat=0.0, indefrosset=0.0, indefrosset_gaeld=0.0,
-                    betalt=0.0, ejerandel=andel,
-                    husleje=bolig.husleje_maaned * 12 * (1 + inflation) ** (alder - alder_nu) * andel))
+                    betalt=0.0, ejerandel=bolig.andel_i(foedselsaar + alder),
+                    husleje=bolig.husleje_maaned * 12 * (1 + inflation) ** (alder - alder_nu)
+                    * bolig.andel_i(foedselsaar + alder)))
     ud = []
     for i, a in enumerate(aar):
         o = aarets_opslag[a.alder]

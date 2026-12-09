@@ -188,6 +188,8 @@ def valider(profil: Pensionsprofil, antagelser: Antagelser, satsaar: int, beregn
             helaar_perioder.append(periode)
         if not 0 < bolig.ejerandel <= 1:
             raise UgyldigtInput(f"{felt}.ejerandel", "Ejerandelen skal være over 0 og højst 100 %")
+        if any(not 0 <= v <= 1 for v in bolig.ejerandel_fra.values()):  # 022
+            raise UgyldigtInput(f"{felt}.ejerandel", "Ejerandelen skal være mellem 0 og 100 %")
         for navn in ("ejendomsvaerdi", "grundvaerdi", "skatterabat", "indefrysning_aar", "indefrosset_gaeld", "vaerdi",
                      "indefrosset_gaeld_gammel", "pensionistlaan_gaeld"):  # 014k
             _ikke_negativ(f"{felt}.{navn}", getattr(bolig, navn))

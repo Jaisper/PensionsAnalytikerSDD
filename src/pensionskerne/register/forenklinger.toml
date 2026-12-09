@@ -421,3 +421,49 @@ beskrivelse = "Renten af indefrysningslån og pensionistlån regnes kun af det l
 begrundelse = "Loven siger, at der ikke beregnes renters rente. Hvor meget af din gæld i dag der er renter, står kun hos Skattestyrelsen."
 betydning = "Renten bliver en smule for høj, fordi en lille del af gælden er renter. Det er få kroner om året."
 kilde = "Ejendomsskatteloven § 61, stk. 1 (research-014v R1006)"
+
+# ── 022: hvad hvis din partner dør? ──────────────────────────────────────────────────────────────────────
+[[forenkling]]
+id = "efterladt_intet_personfradrag_doedsaar"
+omfang = "markeret"
+titel = "Din partners personfradrag bruges ikke i dødsåret"
+beskrivelse = "I året, din partner dør, regner vi dig som enlig fra 1. januar. Din partners ubrugte personfradrag flytter vi ikke over til dig."
+begrundelse = "Loven tillader det, når du overtager boet, men det afhænger af, hvordan boet skiftes."
+betydning = "Din skat i dødsåret kan blive lidt lavere, end vi viser."
+kilde = "Feature 022, clarify 2026-12-09 (dødsboskatteloven § 63, stk. 3)"
+
+[[forenkling]]
+id = "efterlevelsespension_aarsbasis"
+omfang = "markeret"
+titel = "Dødsfaldet sker 1. januar"
+beskrivelse = "Vi regner i hele år, så dødsfaldet sker 1. januar i det år, du vælger. Efterlevelsespensionen i 3 måneder er regnet som en fjerdedel af året."
+begrundelse = "Beregningen har ét tal pr. år, ikke pr. måned."
+betydning = "Året, hvor det sker, er regnet groft. Årene efter er ikke påvirket."
+kilde = "Feature 022, clarify 2026-12-09 (lov om social pension § 48 og § 39, stk. 5)"
+
+[[forenkling]]
+id = "efterladt_rater_som_planlagt"
+omfang = "markeret"
+titel = "Din partners rater fortsætter som planlagt"
+beskrivelse = "Raterne fra din partners ratepension og livrente med dækning udbetales til dig, som din partner havde planlagt. Vi regner med, at du er indsat som begunstiget."
+begrundelse = "Vilkårene for udbetaling til efterladte står i aftalen med pensionsselskabet."
+betydning = "Selskabet kan udbetale på en anden måde. Spørg selskabet."
+kilde = "Feature 022, plan (pensionsbeskatningsloven § 20, stk. 1, nr. 1–2)"
+
+[[forenkling]]
+id = "efterlevelseshjaelp_ikke_med"
+omfang = "markeret"
+titel = "Efterlevelseshjælp er ikke med"
+beskrivelse = "Får du ikke efterlevelsespension, kan du søge efterlevelseshjælp. Den har vi ikke regnet med."
+begrundelse = "Det er en engangshjælp, som kræver ansøgning og afhænger af din indkomst og formue."
+betydning = "Du kan få lidt mere i dødsåret, end vi viser."
+kilde = "Feature 022, clarify 2026-12-09 (lov om aktiv socialpolitik § 85 a)"
+
+[[forenkling]]
+id = "efterladt_atp_ophoerer"
+omfang = "markeret"
+titel = "Din partners ATP ophører"
+beskrivelse = "Din partners ATP stopper ved dødsfaldet. Et engangsbeløb fra ATP ved død før folkepensionsalderen er ikke med."
+begrundelse = "Engangsbeløbet er sjældent og lille."
+betydning = "Du kan få et lille engangsbeløb, som vi ikke viser."
+kilde = "Feature 022, beslutning 2026-10-27"
