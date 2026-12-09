@@ -74,3 +74,13 @@ def test_fagkataloget():
 
 def test_json_uden_nan():
     json.dumps(fremtid(), allow_nan=False)
+
+
+def test_ekstra_beloeb_fra_siden():
+    import json
+    from pensionsoverblik import app
+    svar = {"foedt": "2001-01", "fag": "sygeplejerske", "ekstra_maaned": "750"}
+    d = app.din_fremtid(json.dumps(svar), "2026-12-09")["data"]
+    assert d["en_ting"]["ekstra"] == 750 and d["en_ting"]["mere"] > 0
+    fejl = app.din_fremtid(json.dumps({**svar, "ekstra_maaned": "-5"}), "2026-12-09")
+    assert fejl["ok"] is False and fejl["fejl"]["felt"] == "maaned_beloeb"
