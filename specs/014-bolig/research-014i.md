@@ -72,3 +72,69 @@ Spec: [spec-014i.md](spec-014i.md). Læst 2026-12-07.
 2. To trin: sammenlign med den nuværende plan, og find derefter pensionsplanen igen.
 3. Renten på et nyt nedsparingslån er det nuværende låns.
 4. Ekstraordinært afdrag kun med frie midler (bankopsparing).
+
+## Revision 2026-12-08: lånbarhed, pensionistlån, boligskat, før du stopper og prioritetslån
+
+Slået op 2026-12-08. Begge Finanstilsynet-kilder er hentet som PDF og læst lokalt (tekstudtræk). Ingen persondata.
+
+### R805 Gældsfaktor (FR-012)
+
+Finanstilsynet, notat "Boliglån til ældre kunder" (16.8.2022):
+- "Den beregnes som kundens samlede gæld divideret med husstandens bruttoindkomst."
+- "Gældsfaktoren må maksimalt udgøre 3,5 for kunder med ejerbolig, for at disse kunder kan få klassifikationen
+  2a." "Er kunden gået på pension, må gældsfaktoren maksimalt være 2, for at kunden kan få klassifikationen 2a."
+- "gældsfaktoren kan være højere for kunder med klassifikationen 2a, hvis disse kunder har en anseelig reel formue.
+  Det kan f.eks. være i form af friværdi i ejendommen, pensionsordninger o.l."
+- Vejledningen "skal ikke forstås som en vejledning til udarbejdelse af pengeinstitutters kreditpolitik".
+
+**Beslutning**: Grænserne 2 (pensionist: ingen løn i året) og 3,5 står i registret som praksis, ikke lov
+(`bolig.laanbarhed.gaeldsfaktor_*`). Spec'ens "4 generelt" er vækstvejledningens "høj gældsfaktor" (VEJ 9299 pkt. 4),
+som kun skærper kravet til formuen. Da en formue kan opveje grænsen, giver gældsfaktoren over grænsen status
+**"usikker"**, ikke "kan være svær at få". Gælden er restgælden på boliglånene (din andel); boligskattegæld er ikke
+med. Indkomsten er årets bruttoindkomst fra kernens kilder for personen (forenkling: ikke husstanden).
+
+### R806 Rådighedsbeløb med rentestress (FR-012)
+
+VEJ nr. 9299 af 20.4.2023 (vækstvejledningen) pkt. 1: rådighedsbeløbet "som hovedregel ... ud fra en fast rente,
+der er 1 procentpoint højere end den aktuelle faste rente, dog minimum 4 pct., og med afvikling af
+realkreditgæld over højst 30 år". Gælder vækstområder (København med omegn og Aarhus). Ledelsesbekendtgørelsens
+bilag 1 (citeret i vejledningen): rådighedsbeløb "under forudsætning af traditionel fast forrentet finansiering med
+afvikling" for alle. Og: "Lån med afdragsfrihed, som ikke er nedsparingslån, ... skal låntageren som udgangspunkt
+kunne godkendes til at optage et 30-årigt lån med fast rente uden afdragsfrihed."
+
+**Beslutning**: For alle (forsigtigt skøn): årets indkomst efter skat minus boligskat, husleje og boligafgift og
+minus ydelsen på al boliggælden som et 30-årigt annuitetslån til max(aktuel rente + 1 pp, 4 %). Den aktuelle rente
+er det største realkreditlåns (prioritet: tilbuddets). Før leveomkostninger, som instituttet selv sætter. Negativt
+giver **"kan være svær at få"**, og strategien er ikke robust (FR-006). Pensionistlån og indefrysning nævnes da som
+lån uden kreditvurdering (US5).
+
+### R807 Nedsparingslån, "før du stopper" og prioritetslån
+
+- Notatet: udgangspunktet om fast rente og afdrag "kan dog fraviges ved lån til nedsparingsformål ... hvis det
+  samtidig sikres, at de kan indfri lånet med salgsprovenuet". Instituttet vurderer værdien ved udløb og "at kunden
+  indtil da har økonomi til løbende at servicere lånet", og "kan tage højde for provenuet fra lånet".
+  **Beslutning**: Nedsparingslån får status "vurderes på sikkerheden" (60 %-grænsen inkl. renter og det lave
+  prisforløb, som allerede er robustheden). Spec'ens US5, scenarie 1 (nedsparing med gældsfaktor 3,1 = "svær") er
+  derfor rettet.
+- `foer_stop` er derfor **afdragsfri omlægning i året før stop** (mens lønnen tæller), ikke nedsparing. Ikke mulig
+  uden løn eller efter stop.
+- Prioritetslån: borgerens tilbud (rente, løbetid, afdragsfrihed, gebyrer). Regnes som kernens banklån: tolv
+  terminer, intet bidrag, ingen kurs. Gebyrerne lægges til lånet. Lånene omlægges i år. Ingen institutnavne. Rentestress
+  bruges i lånbarheden; renten er ellers fast som for andre lån (014b). Strategien vises kun med et tilbud.
+
+### R808 Pensionistlån og "betal boligskatten" (FR-014)
+
+014k's regler og renter (research-014k). `pensionistlaan`: pensionistlån fra folkepensionsalderen; ingen
+kreditvurdering, men friværdi. `betal_boligskat`: stop indefrysningen fra i år og/eller indfri boligskattegælden
+med bankopsparingen (0, 50 og 100 % af det mulige), dyreste gæld først (indefrysningslån med rentes
+rente, pensionistlån, gamle rentefri lån). Målet (det faste beløb efter boligudgifter) ser ikke gælden før et salg,
+så strategien vinder kun, når et salg eller en lav rente på opsparingen gør det billigere at betale nu (SC-008).
+
+Søgerummet er nu højst 50 kandidater (før 40): 2 for `foer_stop`, 1 for pensionistlån, højst 5 for boligskatten
+og 1 for prioritetslånet.
+
+### Uverificeret
+
+- Om institutterne i praksis bruger 2 og 3,5 som grænser (notatet: indberetning, ikke kreditpolitik).
+- Rentestressen uden for vækstområderne (brugt for alle som et forsigtigt skøn).
+- Et minimum for rådighedsbeløbet (instituttets eget; ikke med).

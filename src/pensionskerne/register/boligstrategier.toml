@@ -30,3 +30,33 @@ navn = "Indfri med frie midler"
 greb = ["ekstraordinaert_afdrag"]
 # Andel af det mulige beløb: din bankopsparing, dog højst gælden.
 andele = [0.25, 0.5, 0.75, 1.0]
+
+# ── Revision 2026-12-08 (research-014i R805–R808) ────────────────────────────────────────────────────
+
+[[strategi]]
+id = "foer_stop"
+navn = "Afdragsfri før du stopper"
+greb = ["omlaegning"]
+# Som "afdragsfri_pension", men lånet lægges om i året før du stopper, mens lønnen tæller i kreditvurderingen.
+loebetid_aar = [0, 30]
+fra_pension_aar = -1
+
+[[strategi]]
+id = "pensionistlaan"
+navn = "Pensionistlån til grundskylden"
+greb = ["pensionistlaan"]
+
+[[strategi]]
+id = "betal_boligskat"
+navn = "Betal boligskatten"
+greb = ["betal_boligskat"]
+# Fravælg indefrysning fra i år (stop) og/eller indfri boligskattegælden med en andel af det mulige beløb: din
+# bankopsparing, dog højst gælden.
+stop = [false, true]
+andele = [0.0, 0.5, 1.0]
+
+[[strategi]]
+id = "prioritet"
+navn = "Prioritetslån i stedet for realkredit"
+greb = ["prioritetslaan"]
+# Vises kun, når der er tastet et tilbud på boligen. Lånet lægges om i år.
