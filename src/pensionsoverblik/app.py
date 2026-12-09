@@ -595,16 +595,20 @@ def ung(svar_json: str, idag: str) -> dict:
             bankrente = None if bank in (None, "") else float(bank) / 100
         except (TypeError, ValueError):
             raise UgyldigtInput("maaned_beloeb", "Skriv et beløb i kroner")
+        try:
+            startsaldo = float(str(data.get("startsaldo") or 0).replace(".", "").replace(" ", ""))
+        except ValueError:
+            raise UgyldigtInput("startsaldo", "Skriv et beløb i kroner")
         h = data.get("horisont") or {}
         horisont = Horisont(str(h.get("type") or "pension"), None if h.get("vaerdi") in (None, "") else float(h["vaerdi"]))
         scenarie = "anbefaling" if data.get("scenarie") == "anbefaling" else "gaeldende"
-        r = kerne_ung(foedt, dato, beloeb, horisont, _satsaar(), scenarie, bankrente)
+        r = kerne_ung(foedt, dato, beloeb, horisont, _satsaar(), scenarie, bankrente, startsaldo)
         if r.henvis:
             return _ok({"henvis": True, "forloeb": None})
         anden = None
         if horisont.type in ("pension", "tidligste"):
             a = kerne_ung(foedt, dato, beloeb, horisont, _satsaar(), "anbefaling" if scenarie == "gaeldende" else "gaeldende",
-                          bankrente)
+                          bankrente, startsaldo)
             anden = {"slutalder": a.slutalder, "forskel": round(r.forloeb["forventet"][-1].saldo - a.forloeb["forventet"][-1].saldo)}
     except UgyldigtInput as e:
         return _fejl("ugyldigt_input", e.besked, e.felt)
@@ -640,6 +644,8 @@ def ung(svar_json: str, idag: str) -> dict:
                                       "real_aar_1": round(v["real_aar_1"], 4), "sigma": round(v["sigma"], 4)}
                                      for n, v in k.klasser.items()]},
         "flag": list(r.flag),
+        "forenklinger": [{"titel": x.titel, "beskrivelse": x.beskrivelse, "betydning": x.betydning}
+                         for x in register.forenklinger() if f"forenkling:{x.id}" in r.flag],
     })
 
 

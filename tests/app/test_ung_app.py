@@ -60,3 +60,15 @@ def test_fejl_ved_feltet(kw, felt):
 def test_henvisning_over_35():
     d = ung(foedt="1985-01")["data"]
     assert d["henvis"] is True and d["forloeb"] is None
+
+
+def test_det_du_allerede_har_sparet_op():
+    # Produktejer 2026-12-09: en saldo uden produkt; den regnes med som en del af den ekstra opsparing.
+    uden, med = ung()["data"], ung(startsaldo="25.000")["data"]
+    assert med["forloeb"]["forventet"]["indbetalt"][0] == 25_000
+    assert med["forloeb"]["forventet"]["indbetalt"][-1] == uden["forloeb"]["forventet"]["indbetalt"][-1] + 25_000
+    assert "Det, du allerede har sparet op" in [f["titel"] for f in med["forenklinger"]]
+    assert "Det, du allerede har sparet op" not in [f["titel"] for f in uden["forenklinger"]]
+    for v in ("x", "-5"):
+        r = ung(startsaldo=v)
+        assert not r["ok"] and r["fejl"]["felt"] == "startsaldo"

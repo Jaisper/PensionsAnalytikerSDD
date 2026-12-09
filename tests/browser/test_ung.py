@@ -212,3 +212,16 @@ def test_tabellen_over_opsparinger_passer_i_boksen(ung):
         ung.set_viewport_size({"width": bredde, "height": 900})
         assert ung.evaluate("(() => { const r = document.querySelector('#ung-aktivklasser'); "
                             "return r.scrollWidth <= r.clientWidth + 1; })()"), bredde
+
+
+def test_det_du_allerede_har_sparet_op(ung):
+    # Produktejer 2026-12-09: en saldo uden produkt; den vokser med som en del af den ekstra opsparing.
+    assert ung.evaluate("document.querySelector('#ung-form').contains(document.querySelector('#startsaldo'))")
+    foer, hovedtal = ung.text_content("#ung-hovedtal"), ung.text_content("#fremtid-hovedtal")
+    ung.fill("#startsaldo", "20.000")
+    ung.wait_for_function("f => document.querySelector('#ung-hovedtal').textContent !== f "
+                          "&& document.body.dataset.fremtid === 'klar'", arg=foer)
+    assert ung.text_content("#fremtid-hovedtal") == hovedtal
+    assert "Det, du allerede har sparet op" in ung.text_content("#fremtid-forenklinger")
+    ung.fill("#startsaldo", "-5")
+    ung.wait_for_selector('[data-felt="startsaldo"].felt--fejl')

@@ -112,6 +112,11 @@
           <label for="beloeb">Hvis jeg sparer ekstra op (kr./md.)</label>
           <input id="beloeb" inputmode="numeric" class="beloeb" value="500" autocomplete="off">
         </div>
+        <div class="felt" data-felt="startsaldo">
+          <label for="startsaldo">Det har jeg allerede sparet op (kr.)</label>
+          <input id="startsaldo" inputmode="numeric" class="beloeb" value="0" autocomplete="off" aria-describedby="startsaldo-hjaelp">
+          <p class="felt__hjaelp" id="startsaldo-hjaelp">Uanset hvor pengene står.</p>
+        </div>
         <div class="felt" data-felt="horisont">
           <label for="horisont">Hvor længe</label>
           <select id="horisont">
@@ -145,7 +150,7 @@
       <p class="felt__hjaelp" id="ung-horisont-note"></p>
 
       <h2>Bank, obligationer eller aktier?</h2>
-      <p class="felt__hjaelp">Den ekstra opsparing hver måned, før skat og omkostninger, i dagens kroner.</p>
+      <p class="felt__hjaelp">Den ekstra opsparing hver måned og det, du allerede har sparet op, før skat og omkostninger, i dagens kroner.</p>
       <div class="ung-valg">
         <div class="felt">
           <label for="bankrente">Rente på bankkonto (% om året)</label>

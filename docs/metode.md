@@ -1083,6 +1083,13 @@ fødselsår og -måned. Beløbet lægges ind sidst i hver måned, og opsparingen
 omkostninger og PAL-skat som i branchestandarden (afsnit 8), med livscyklus frem mod horisonten, og
 trukket fra Rådets inflation. Alle beløb er i dagens kroner og før skat ved udbetaling.
 
+Borgeren kan skrive det beløb, der allerede er sparet op, uden at angive hvor (produktejer 2026-12-09).
+Beløbet står i opsparingen fra i dag, tæller med i det, borgeren selv har sparet op, og vokser med samme
+afkast som den ekstra opsparing. Det indgår også i sammenligningerne og i tabellen over bank, obligationer og
+aktier. Hvordan pengene faktisk beskattes, afhænger af, hvor de står (forenkling<!-- teknisk --> `ung_startsaldo_som_ekstra`<!-- /teknisk -->).
+Hvor meget mere borgeren får om måneden som pensionist, regnes kun af det
+månedlige beløb.
+
 Horisonten er som standard folkepensionsalderen for borgerens halvårgang. Den vedtagne alder har
 forrang. Ellers bruges den forventede alder med gældende indeksering (DREAM) eller Pensionskommissionens
 forslag (BM's faktaark), begge med status sekundær<!-- teknisk --> i `ung.toml`<!-- /teknisk -->.
