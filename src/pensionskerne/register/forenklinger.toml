@@ -395,6 +395,15 @@ betydning = "Mange unge får først pension efter en ventetid, og procenten kan 
 kilde = "Feature U01, research R3, afklaring Q1"
 
 [[forenkling]]
+id = "ung_uddannelse_fra_disco"
+omfang = "markeret"
+titel = "Uddannelsen efter arbejdsfunktionen"
+beskrivelse = "Dit fag er en arbejdsfunktion fra lønstatistikken. Vi kender ikke uddannelsen til den, så vi regner med en typisk uddannelse for den slags arbejde."
+begrundelse = "Lønstatistikken har løn for alle arbejdsfunktioner, men ikke uddannelsens længde. ILO angiver et uddannelsesniveau for hver gruppe af arbejdsfunktioner."
+betydning = "Du kan starte på arbejdsmarkedet tidligere eller senere, end vi regner med. Ret lønnen som ny, hvis du ved bedre."
+kilde = "ILO, ISCO-08 skill levels; ung_fag.toml [disco_niveau]"
+
+[[forenkling]]
 id = "ung_fag_fra_uddannelse"
 omfang = "markeret"
 titel = "Løn efter uddannelse"

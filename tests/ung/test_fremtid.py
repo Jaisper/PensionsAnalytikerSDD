@@ -211,3 +211,38 @@ def test_negativ_ekstra_opsparing_afvises():
     with pytest.raises(UgyldigtInput) as e:
         din_fremtid(FOEDT, IDAG, "sygeplejerske", SATSAAR, ekstra_maaned=-1)
     assert e.value.felt == "maaned_beloeb"
+
+
+# ── Alle arbejdsfunktioner i LONS20 (produktejer 2026-12-09) ──────────────────────────────────────
+
+def test_kataloget_har_alle_arbejdsfunktioner_uden_dubletter():
+    k = fremtid.fagkatalog()
+    l20 = register.ung_loen()["lons20"]
+    kuraterede = {f["disco"] for f in register.ung_fag()["fag"]}
+    disco = {x["id"].removeprefix("disco_") for x in k if x["id"].startswith("disco_")}
+    assert disco == set(l20) - kuraterede                     # hver arbejdsfunktion én gang
+    assert len(k) > 300 and len({x["id"] for x in k}) == len(k)
+    assert next(x for x in k if x["id"] == "disco_7114")["navn"] == l20["7114"]["navn"]
+
+
+@pytest.mark.parametrize("disco, andet", [("2111", "andet_lvu"), ("3113", "andet_kvu"), ("7114", "andet_eud"),
+                                          ("9313", "andet_grundskole"), ("1411", "andet_kvu"), ("1120", "andet_lvu"),
+                                          ("0110", "andet_lvu"), ("0210", "andet_eud"), ("0310", "andet_grundskole")])
+def test_dst_fag_faar_niveau_fra_disco_hovedgruppen(disco, andet):
+    # ILO, ISCO-08: hovedgruppe 2 er skill level 4, 3 er 3, 4–8 er 2, 9 er 1; ledere 11–13 er 4 og 14 er 3.
+    f = fag(f"disco_{disco}")
+    a = next(x for x in register.ung_fag()["andet"] if x["id"] == andet)
+    r = register.ung_loen()["lons20"][disco]
+    assert (f.niveau, f.uddannelse_aar) == (a["niveau"], a["uddannelse_aar"])
+    assert f.kilde == "lons20" and f.kode == disco and f.uddannelse_fra_disco
+    assert f.maanedsloen == pytest.approx(r["mdrsnit"] * (r["stand"] - r["pensst"]) / r["stand"])
+
+
+def test_dst_fag_markerer_forenklingen():
+    assert "forenkling:ung_uddannelse_fra_disco" in din_fremtid(FOEDT, IDAG, "disco_7114", SATSAAR).flag
+    assert "forenkling:ung_uddannelse_fra_disco" not in din_fremtid(FOEDT, IDAG, "laege", SATSAAR).flag
+
+
+def test_ukendt_disco_afvises():
+    with pytest.raises(UgyldigtInput):
+        fag("disco_0000")

@@ -13,6 +13,15 @@ kilde_uddannelse = "Danmarks Statistik, uddannelsesgrupper som i Statistikbanken
 kilde_laengde = "UddannelsesGuiden (ug.dk), \"Varighed\" på uddannelsens side, læst 2026-12-09; URL pr. fag i laengde_kilde"
 status_laengde = "verificeret"
 
+# Alle andre arbejdsfunktioner i LONS20 (produktejer 2026-12-09) vises med DST's navn og id "disco_<kode>". Deres
+# uddannelsesniveau følger ILO's skill level for DISCO-08-gruppen (længste præfiks), og længden er "Andet"-fagets
+# (forenkling `ung_uddannelse_fra_disco`). Skill level 4 regnes som en kandidat (forsigtigt: færrest arbejdsår).
+[disco_niveau]
+kilde = "ILO, ISCO-08 Volume I, Table 1 (skill levels pr. hovedgruppe; ledere og forsvaret på andet niveau), https://isco.ilo.org/en/isco-08/"
+status = "sekundaer"
+skill_level = { "01" = 4, "02" = 2, "03" = 1, "11" = 4, "12" = 4, "13" = 4, "14" = 3, "2" = 4, "3" = 3, "4" = 2, "5" = 2, "6" = 2, "7" = 2, "8" = 2, "9" = 1 }
+andet = { "4" = "andet_lvu", "3" = "andet_kvu", "2" = "andet_eud", "1" = "andet_grundskole" }
+
 [[fag]]
 id = "sygeplejerske"
 navn = "Sygeplejerske"
