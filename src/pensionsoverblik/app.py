@@ -725,6 +725,62 @@ def din_fremtid(svar_json: str, idag: str) -> dict:
     })
 
 
+def efterladt(guide_json: str, idag: str, hvem: str = "partner", alder: int | None = None) -> dict:
+    """"Hvis din partner dør" og "Hvis du dør" (feature 022). `hvem` er den, der dør; `alder` dennes alder ved
+    dødsfaldet (None = forventet levealder fra registret). Tallene er kernens; her kun dagens kroner pr. måned."""
+    from pensionskerne.efterladte import efterladt as kerne_efterladt, forventet_levealder
+    from pensionskerne.husstand import Husstand
+
+    from .visning import _advarsel
+
+    try:
+        data, dato = _data(guide_json, idag)
+        hus = _husstand(data, dato)
+        if hus is None:
+            raise UgyldigtInput("person.partner", "Udfyld din partners pensioner, så vi kan regne på det")
+        profil_a, antagelser_a, profil_b, antagelser_b, h = hus
+        if hvem == "partner":
+            efterlevende, ant_e, afdoede, ant_d, husstand = profil_a, antagelser_a, profil_b, antagelser_b, h
+        elif hvem == "dig":
+            efterlevende, ant_e, afdoede, ant_d = profil_b, antagelser_b, profil_a, antagelser_a
+            husstand = Husstand(h.b, h.a, h.iterationer, h.konvergeret)
+        else:
+            raise UgyldigtInput("efterladt.hvem", "Vælg dig eller din partner")
+        standard = forventet_levealder(afdoede.foedselsdato, dato, _satsaar())
+        alder = standard if alder is None else int(alder)
+        doedsaar = afdoede.foedselsdato.year + alder
+        try:
+            r = kerne_efterladt(efterlevende, ant_e, afdoede, ant_d, doedsaar, _satsaar(), dato, husstand=husstand)
+        except UgyldigtInput as e:
+            if e.felt == "doedsaar":
+                raise UgyldigtInput("efterladt.alder", e.besked) from None
+            raise
+    except UgyldigtInput as e:
+        return _fejl("ugyldigt_input", e.besked, e.felt)
+
+    raekke = next(a for a in r.efter.aar if a.kalenderaar >= doedsaar)
+    rf = raekke.realfaktor if raekke.kalenderaar == doedsaar else         raekke.realfaktor * (1 + ant_e.inflation) ** (raekke.kalenderaar - doedsaar)
+
+    def i_alt(type_: str) -> float:
+        return round(sum(k.brutto * a.realfaktor for a in r.efter.aar for k in a.kilder if k.type == type_), -2)
+
+    koder = {a.kode for a in r.advarsler}
+    aendringer = [{"kode": "enlig", "beloeb": None}]
+    for kode, beloeb in (("efterlevelsespension", round(r.efterlevelsespension * rf, -2)),
+                         ("rater", i_alt("efterladt_rate")), ("livrente", i_alt("efterladt_livrente")),
+                         ("arv", round(r.arv * rf, -2)), ("boafgift", round(r.boafgift * rf, -2))):
+        if beloeb:
+            aendringer.append({"kode": kode, "beloeb": beloeb})
+    if "EFTERLADT_LIVRENTE_OPHOERER" in koder:
+        aendringer.append({"kode": "livrente_ophoerer", "beloeb": None})
+    return _ok({
+        "hvem": hvem, "alder": alder, "standard_alder": standard, "doedsaar": doedsaar,
+        "foer": r.foer_maaned, "efter": r.efter_maaned, "foer_husstand": r.foer_maaned_husstand,
+        "boligudgift": round(r.boligudgift * rf / MAANEDER, -2),
+        "aendringer": aendringer, "advarsler": [_advarsel(a) for a in r.advarsler],
+    })
+
+
 def boligstrategier(guide_json: str, idag: str) -> dict:
     """Lånestrategier for helårsboligen (feature 014i) med din nuværende plan. Pr. strategi: målet (kr./md., dagens
     kroner, afrundet som hovedtallet), forskellen til "behold", største ydelse (kr./md.), friværdi og restgæld ved

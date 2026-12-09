@@ -11,7 +11,7 @@ from typing import Any
 from pensionskerne import (
     Aktiv, Antagelser, Bolig, Delordning, Laan, Forbrugsprofil, Loen, Ordning, Partner, PartnerIndkomst, Pensionsprofil, UgyldigtInput,
 )
-from pensionskerne.model import Prioritetstilbud
+from pensionskerne.model import Efterlevendedaekning, Prioritetstilbud
 
 # Partnerens indkomst indtastes som ét årsbeløb og bruges for alle kalenderår.
 PARTNER_AAR = range(2000, 2101)
@@ -308,8 +308,22 @@ def _ordninger(liste: list) -> tuple[Ordning, ...]:
             tidligste_udbetalingsalder=_tal(o.get("tidligste_udbetalingsalder"), f"{felt}.tidligste_udbetalingsalder", None),
             fra_loen=bool(o.get("fra_loen", False)),
             opdeling=_opdeling(o.get("opdeling"), id),
+            efterlevende=_efterlevende(o.get("efterlevende"), felt),  # 022
         ))
     return tuple(ordninger)
+
+
+def _efterlevende(d: Any, felt: str) -> Efterlevendedaekning | None:
+    """022: livrentens dækning til efterlevende: procent af ydelsen i et antal år (tomt = livsvarigt)."""
+    if not d:
+        return None
+    procent = _tal(d.get("procent"), f"{felt}.efterlevende.procent", None)
+    if procent is None or not 0 < procent <= 100:
+        raise UgyldigtInput(f"{felt}.efterlevende.procent", "Dækningen skal være over 0 og højst 100 %")
+    aar = _heltal(d.get("aar"), f"{felt}.efterlevende.aar")
+    if aar is not None and aar <= 0:
+        raise UgyldigtInput(f"{felt}.efterlevende.aar", "Skriv antal år, eller lad feltet stå tomt for livsvarigt")
+    return Efterlevendedaekning(procent=procent / 100, aar=aar)
 
 
 def _opdeling(liste: Any, id: str) -> tuple[Delordning, ...]:

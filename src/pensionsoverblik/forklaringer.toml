@@ -55,6 +55,7 @@ inventar = [
   "Ung: omkostninger og aktivklasser",
   "Ung: løn over livet og pension fra arbejdsgiveren",
   "Ung: pensionen efter skat med folkepension og modregning",
+  "Hvis din partner dør: efterlevelsespension, enlig-satser, afdødes pensioner, arv og boafgift",
 ]
 
 [[emne]]
@@ -368,6 +369,17 @@ advarsler = []
 niveau1 = "Har du en partner, regner vi jer hver for sig. Men loven kobler jer nogle steder. Fanen Samlet viser jer begge."
 niveau2 = "Hver af jer har jeres egen skat og jeres eget faste beløb. Jeres indkomst tæller sammen i pensionstillægget, og jeres formue tæller sammen i ældrechecken. Er I gift, kan et ubrugt personfradrag gå til den anden."
 niveau3 = "Lov om social pension § 29 og § 32 a (indtægtsgrundlag for par), § 72 d, stk. 2 (fælles formue), personskatteloven § 10, stk. 3 og § 7, stk. 5 (overførsler mellem ægtefæller). Koblingen løses ved fastpunkt-iteration mellem de to beregninger."
+
+[[emne]]
+id = "efterladt"
+titel = "Sådan regner vi, hvis en af jer dør"
+visninger = ["efterladt"]
+inventar = ["Hvis din partner dør: efterlevelsespension, enlig-satser, afdødes pensioner, arv og boafgift"]
+registerposter = ["efterlevelsespension.*", "boafgift.*"]
+advarsler = ["EFTERLADT_LIVRENTE_OPHOERER", "EFTERLADT_SAMLEVER_TESTAMENTE", "EFTERLADT_SAMLEVER_BOLIG"]
+niveau1 = "Vi viser, hvad du får om måneden, hvis din partner dør. Du får din egen pension og en del af din partners. Folkepensionen bliver den for enlige. Lever I begge af folkepension, får du begges pension i tre måneder. Du kan også søge om hjælp hos kommunen."
+niveau2 = "Vi regner med, at din partner dør den første januar i det år, du vælger. Fra det år er du enlig. Din partners rater fortsætter til dig, som de var planlagt. En livrente fortsætter kun, hvis aftalen har en dækning til dig. Kapitalpension og opsparing kommer i din buffer, og du lægger en ny plan med et nyt fast beløb. Er I ikke gift, arver du kun de pensioner, du er indsat til. Du betaler så boafgift af kapitalpensionen. Kommunen kan give efterlevelseshjælp. Den regner vi ikke med."
+niveau3 = "Lov om social pension § 48 (efterlevelsespension) og § 39, stk. 5 og § 49 (enlig-satser). Kernen regner i hele år: en fjerdedel af afdødes sociale pension plus din som par minus din som enlig i dødsåret. Personskatteloven § 10, stk. 3 (ingen overførsel af personfradrag fra dødsåret, forsigtigt, selvom dødsboskatteloven § 63 tillader det). Pensionsbeskatningsloven § 20, stk. 1, nr. 1–2 (rater og livrente er personlig indkomst), § 25, stk. 1, nr. 6 (afgift på kapitalpension) og § 25 A (aldersopsparing). Boafgiftsloven § 1 og § 3, stk. 1 (ægtefæller fritaget, samlevere betaler over bundfradraget). Ejendomsskatteloven § 60, stk. 1 (ægtefællen overtager boligskattegælden). ATP Livslang Pension ophører, og efterlevelseshjælpen efter lov om aktiv socialpolitik er ikke med."
 
 [[emne]]
 id = "antagelser"

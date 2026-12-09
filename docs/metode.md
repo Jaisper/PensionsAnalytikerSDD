@@ -1094,6 +1094,30 @@ Sammenligningen af bank, obligationer, halvt af hver og aktier bruger Rådets af
 omkostninger, og et dårligt år er det forventede afkast minus to standardafvigelser. Bankrenten er en
 antagelse, som borgeren kan ændre. Afkastet er fordelt jævnt på årets måneder (forenkling).
 
+### 10.6 Hvis en af jer dør (022<!-- teknisk -->, `efterladte.py`<!-- /teknisk -->)
+
+Kun for par, hvor begge har en fuld profil. Den ene dør 1. januar i det år, borgeren vælger. Standardalderen
+er alderen i dag plus middellevetiden fra registrets tabel til ventetillægget, rundet op til hele år. Den
+efterlevende regnes som før til og med året før og som enlig fra dødsåret:
+
+- Folkepension med enlig-satser (LSP § 39, stk. 5 og § 49). Ingen overførsel af personfradrag fra dødsåret
+  (PSL § 10, stk. 3). Dødsboskatteloven § 63 tillader det i dødsåret, men kernen er forsigtig.
+- Efterlevelsespension, når begge får social pension (LSP § 48, også samlevere): 3 måneder med begges
+  pension. Kernen regner i hele år: 3/12 × (afdødes sociale pension + egen som par − egen som enlig).
+- Afdødes rater fortsætter som planlagt, og livrenten kun med en oplyst dækning (procent i et antal år
+  eller livet ud). Begge er personlig indkomst (PBL § 20, stk. 1, nr. 1–2).
+- Kapitalpension, der ikke er udbetalt, kommer i bufferen med 40 % afgift (PBL § 25, stk. 1, nr. 6), og
+  aldersopsparing skattefrit (§ 25 A). En ægtefælle arver også afdødes opsparing uden for pension og
+  boligandel med boligskattegælden (BAL § 3, stk. 1, litra a; ESL § 60, stk. 1). En samlever arver kun de
+  pensioner, samleveren er indsat til, og betaler boafgift af kapitalpensionen over bundfradraget
+  (BAL § 1). Bundfradraget har status sekundær.
+- Hovedtallets faste beløb står uændret til og med året før. Fra dødsåret lægges en ny plan med det, der er
+  tilbage i bufferen, og arven.
+
+Svaret er det faste beløb før og efter for den efterlevende og de vigtigste ændringer. Efter kan være
+højere end før, fordi afdødes pensioner kommer oveni. ATP Livslang Pension ophører, og kommunens
+efterlevelseshjælp er ikke med (forenklinger).
+
 ---
 
 ## 11. Fra resultat til skærm
@@ -1152,7 +1176,7 @@ build af siden, alle browsertests og først derefter udgivelse. Fejler en test, 
 
 ### 13.1 Forenklinger
 
-Forenklingsregistret<!-- teknisk --> ([`forenklinger.toml`](../src/pensionskerne/register/forenklinger.toml))<!-- /teknisk --> har 37
+Forenklingsregistret<!-- teknisk --> ([`forenklinger.toml`](../src/pensionskerne/register/forenklinger.toml))<!-- /teknisk --> har 51
 forenklinger med begrundelse og betydning for resultatet. Seks gælder altid, de øvrige kun i de år,
 kernen markerer dem, og de vises ved resultatet. Blandt de vigtigste:
 
