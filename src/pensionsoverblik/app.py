@@ -653,18 +653,18 @@ def fagkatalog() -> dict:
 def din_fremtid(svar_json: str, idag: str) -> dict:
     """Ung, din fremtid på 2 minutter (feature U01). Input: fødselsår og -måned ("ÅÅÅÅ-MM"), fag, evt. startløn og
     løn ved 40 år (kr. om måneden uden pension), om der er pension fra arbejdsgiveren og evt. procenten, om man
-    arbejder allerede, og scenarie for folkepensionsalderen. Alle beløb pr. måned i dagens kroner, afrundet."""
+    arbejder allerede, scenarie for folkepensionsalderen og evt. den ekstra opsparing pr. måned (`ekstra_maaned`). Alle beløb pr. måned i dagens kroner, afrundet."""
     from pensionskerne.fremtid import din_fremtid as kerne
     from pensionskerne.opsparing import NIVEAUER
 
-    def beloeb(navn: str) -> float | None:
+    def beloeb(navn: str, felt: str | None = None) -> float | None:
         v = data.get(navn)
         if v in (None, ""):
             return None
         try:
             return float(str(v).replace(".", "").replace(" ", ""))
         except ValueError:
-            raise UgyldigtInput(navn, "Skriv et beløb i kroner")
+            raise UgyldigtInput(felt or navn, "Skriv et beløb i kroner")
 
     try:
         data = json.loads(svar_json)
@@ -687,7 +687,8 @@ def din_fremtid(svar_json: str, idag: str) -> dict:
                 raise UgyldigtInput("pensionsandel", "Skriv en procent")
         scenarie = "anbefaling" if data.get("scenarie") == "anbefaling" else "gaeldende"
         r = kerne(foedt, dato, str(data["fag"]), _satsaar(), startloen=beloeb("startloen"), loen_40=beloeb("loen_40"),
-                  pensionsandel=andel, arbejder_allerede=bool(data.get("arbejder_allerede")), scenarie=scenarie)
+                  pensionsandel=andel, arbejder_allerede=bool(data.get("arbejder_allerede")), scenarie=scenarie,
+                  ekstra_maaned=beloeb("ekstra_maaned", "maaned_beloeb"))
     except UgyldigtInput as e:
         return _fejl("ugyldigt_input", e.besked, e.felt)
     if r.henvis:

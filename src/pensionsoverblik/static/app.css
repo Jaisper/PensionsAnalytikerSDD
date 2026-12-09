@@ -529,12 +529,17 @@ thead th { background: var(--graa-50); position: sticky; top: 0; }
 /* ── U08: Pensionsoverblik Ung (/ung/) ─────────────────────────────── */
 .ung-side { padding-block: 24px 48px; max-width: 860px; }
 .ung-intro { font-size: 1.1rem; }
-.ung-saetning { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin: 16px 0 24px; }
+.ung-saetning { display: grid; gap: 0 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); margin: 16px 0 24px; }
 .ung-hovedtal { font-size: clamp(1.5rem, 5vw, 2.1rem); font-weight: 700; color: var(--petrol-900); margin: 8px 0 4px; }
 .ung-side .graf-ramme { position: relative; height: 320px; margin: 16px 0 8px; }
-.ung-valg { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin: 16px 0 8px; align-items: start; }
-.ung-niveau { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
-.ung-niveau legend { font-weight: 600; margin-bottom: 4px; }
+.ung-valg { display: grid; gap: 0 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin: 16px 0 8px; }
+/* Felterne står på linje, også når en etiket knækker over to linjer: hvert felt er et subgrid med fire rækker
+   (etiket, felt, hjælpetekst, fejl), så rækkerne deles på tværs af kolonnerne (produktejer 2026-12-09). */
+.ung-saetning > .felt, .ung-valg > .felt { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; margin: 0 0 16px; }
+.ung-saetning > .felt > :first-child, .ung-valg > .felt > :first-child { align-self: end; }
+.felt__navn { display: block; font-weight: 700; margin-bottom: 4px; }
+.ung-niveau__valg { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; min-height: 3em; }
+.ung-hovedtal--lille { font-size: clamp(1.2rem, 4vw, 1.5rem); }
 .ung-saetninger { padding-left: 1.2em; display: grid; gap: 6px; }
 .ung-klasser td, .ung-klasser th { vertical-align: top; }
 .ung-klasser__note { display: block; font-size: .85rem; color: var(--graa-600); font-weight: 400; }
