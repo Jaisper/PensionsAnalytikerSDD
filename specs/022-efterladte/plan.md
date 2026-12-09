@@ -47,10 +47,21 @@ planlægger efter et bestemt dødsår.
 - **Ny plan fra X.** Den efterlevendes beregning køres for hele perioden med ændringerne. Det faste beløb efter
   dødsfaldet er udjævningen af rækkerne fra X (`beregn_jaevn` på rækkerne fra X). Bufferen 1. januar X er bufferen fra
   parberegningen plus arven, lagt i `engangs_i_buffer[X]`. Så forudser planen ikke dødsfaldet.
-  - **Teknisk risiko**: bufferens kapitalindkomst løses i dag ved fastpunkt over hele forløbet (009). T001 er en
-    spike, som afgør, om udjævningen fra X kan genbruge `beregn_jaevn` direkte. Alternativet er en ny beregning fra X med
-    `beregningsdato` 1. januar X og startsaldier fra parberegningen. Valideringen tillader i dag en fremtidig dato
-    (kun fødselsdatoen tjekkes).
+  - **T001-spike (2026-12-09), afgjort: ingen ny beregningsdato.** `udjaevn` i `fremskrivning.py` udjævner i dag
+    ikke årene før `jaevn_fra` (017). Bufferen samler dem op og sættes ind i `engangs_i_buffer[jaevn_fra]`. Den efterladte
+    får et trin mere:
+    - år før `jaevn_fra`: som i dag.
+    - år fra `jaevn_fra` til X − 1: hovedtallets faste beløb pr. år (`Efterladtinput.fast_foer`, nominelt, fra
+      parberegningens `jaevn`). Bufferen fører forskellen mellem årets disponible beløb og det faste beløb.
+    - år fra X: `beregn_jaevn` på rækkerne fra X, med bufferen og arven i `engangs[X]`.
+    - Er X ≤ `jaevn_fra` (dødsfald før pensionen), udjævnes der som i dag fra `jaevn_fra` med arven i bufferen.
+    Kun `udjaevn` ændres. Bufferens fastpunkt (009) løber som før, fordi `fast_foer` er et fast input. Går bufferen
+    under 0 før X (det sker kun, hvis den efterlevendes år før X afviger fra parberegningen), markeres det med en
+    advarsel, og bufferen sættes til 0.
+- **Input til kernen**: `Pensionsprofil.efterladt: Efterladtinput | None` med `doedsaar`, `arv: float` (nominelt i
+  bufferen ved X), `indkomst_pr_aar: Mapping[int, Mapping[str, float]]` (kalenderår → kildetype → brutto personlig
+  indkomst: `efterlevelsespension`, `efterladt_rate`, `efterladt_livrente`) og `fast_foer: Mapping[int, float]`.
+  `efterladte.py` bygger det ud fra husstanden. `beregn` lægger kilderne på årene som personlig indkomst.
 - **Boligen** (ESL § 60; 014k-kravet i spec FR):
   - Ægtefæller: afdødes ejerandel går til den efterlevende fra X. Boligskattegælden fortsætter (ESL § 60, stk. 1).
   - Samlevere: ejerandelen går ikke videre. Advarslen `EFTERLADT_SAMLEVER_BOLIG` siger, at det kræver testamente.
@@ -95,7 +106,7 @@ planlægger efter et bestemt dødsår.
 
 ## Risici
 
-1. Ny plan fra X (T001-spiken). Falder den ud til en ny beregning fra 1. januar X, vokser T010–T012.
+1. Ny plan fra X: afgjort i T001 (kun `udjaevn` ændres). Risikoen er nu, at bufferen før X afviger fra parberegningen.
 2. `civilstand_fra` rører de centrale ydelses- og skatteberegninger. Hele suiten og differentialtesten mod legacy
    skal være grøn uden scenariet (en tom mapping ændrer intet).
 3. Livrentens dækning i PensionsInfo-rapporten: ukendt format (T020).
