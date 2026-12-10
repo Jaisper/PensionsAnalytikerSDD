@@ -211,7 +211,8 @@ function tegnFremtid(d) {
 function udfyld(l) {
   const vaerdi = { startloen: talformat.format(l.startloen), loen_40: talformat.format(l.loen_40), pensionsandel: procentTal(l.pensionsandel) };
   for (const [felt, sel] of Object.entries(FELTER)) {
-    if (!egne[felt]) $(sel).value = vaerdi[felt];
+    const skriverIFeltet = document.activeElement === $(sel) && $(sel).value.trim() === "";
+    if (!egne[felt] && !skriverIFeltet) $(sel).value = vaerdi[felt];
     $(HJAELP[felt]).textContent = egne[felt] ? "Dit eget tal." : STATISTIK[felt];
   }
   if (!egne.startloen) {
@@ -455,7 +456,18 @@ fagKnap.addEventListener("click", () => {
 let ventetid = null;
 const senere = () => { clearTimeout(ventetid); ventetid = setTimeout(regn, 250); };
 for (const [felt, sel] of Object.entries(FELTER)) {
-  $(sel).addEventListener("input", () => { egne[felt] = $(sel).value.trim() !== ""; senere(); });
+  // Et tomt felt får lov at stå tomt, mens man skriver. Forlader man det tomt, står fagets tal der igen
+  // (produktejer 2026-12-10).
+  $(sel).addEventListener("input", () => {
+    if ($(sel).value.trim() === "") return;
+    egne[felt] = true;
+    senere();
+  });
+  $(sel).addEventListener("change", () => {
+    if ($(sel).value.trim() !== "") return;
+    egne[felt] = false;
+    regn();
+  });
 }
 ["#beloeb", "#startsaldo", "#horisont-alder", "#bankrente"].forEach((s) => $(s).addEventListener("input", senere));
 ["#foedt-maaned", "#foedt-aar", "#har-pension", "#scenarie", "#arbejder", "#horisont"].forEach((s) => $(s).addEventListener("change", regn));

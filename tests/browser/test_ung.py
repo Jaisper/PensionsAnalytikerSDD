@@ -110,6 +110,7 @@ def test_fejl_ved_feltet_og_henvisning(ung):
     ung.wait_for_function("() => document.body.dataset.fremtid === 'fejl'")
     assert ung.get_attribute("#startloen", "aria-invalid") == "true"
     ung.fill("#startloen", "")
+    ung.locator("#startloen").blur()   # tomt felt regnes først, når man forlader det (2026-12-10)
     ung.wait_for_function(KLAR)
     ung.select_option("#horisont", "alder")
     ung.fill("#horisont-alder", "90")
@@ -227,3 +228,21 @@ def test_det_du_allerede_har_sparet_op(ung):
     assert "Det, du allerede har sparet op" in ung.text_content("#fremtid-forenklinger")
     ung.fill("#startsaldo", "-5")
     ung.wait_for_selector('[data-felt="startsaldo"].felt--fejl')
+
+
+def test_tomt_felt_fyldes_ikke_ud_mens_man_skriver(ung):
+    # Produktejer 2026-12-10: når man sletter "Løn som 40-årig", må fagets tal ikke dukke op igen med det samme.
+    statistik = ung.input_value("#loen-40")
+    ung.fill("#loen-40", "55000")
+    ung.wait_for_function("() => document.querySelector('#loen-40-hjaelp').textContent === 'Dit eget tal.'")
+    ung.fill("#loen-40", "")
+    ung.wait_for_timeout(800)   # længere end ventetiden før genberegning
+    assert ung.input_value("#loen-40") == ""
+    ung.type("#loen-40", "60000")
+    ung.wait_for_timeout(800)
+    assert ung.input_value("#loen-40") == "60000"
+    # Forlader man feltet tomt, står fagets tal der igen.
+    ung.fill("#loen-40", "")
+    ung.locator("#loen-40").blur()
+    ung.wait_for_function("s => document.querySelector('#loen-40').value === s", arg=statistik)
+    assert ung.text_content("#loen-40-hjaelp") == "Fra statistikken for faget."
