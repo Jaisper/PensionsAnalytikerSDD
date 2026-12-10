@@ -313,6 +313,15 @@ betydning = "Hæver foreningen boligafgiften mere end priserne, er dine boligudg
 kilde = "Feature 014h, research-014h R702"
 
 [[forenkling]]
+id = "ung_startsaldo_som_ekstra"
+omfang = "markeret"
+titel = "Det, du allerede har sparet op"
+beskrivelse = "Det, du allerede har sparet op, regnes som en del af den ekstra opsparing: med samme afkast, omkostninger og skat af afkastet."
+begrundelse = "Pengene kan stå mange steder og kan flyttes. Vi spørger derfor ikke, hvor de står (produktejer 2026-12-09)."
+betydning = "Står pengene på en bankkonto, eller beskattes afkastet som aktie- eller kapitalindkomst, bliver beløbet et andet. Tabellen over fire slags opsparing viser forskellen."
+kilde = "Produktejer 2026-12-09"
+
+[[forenkling]]
 id = "ung_aarlige_stier_fordelt_paa_maaneder"
 omfang = "markeret"
 titel = "Årets afkast fordelt jævnt på månederne"
@@ -393,6 +402,15 @@ beskrivelse = "Pensionsprocenten er fagets gennemsnit, og den gælder fra dit f�
 begrundelse = "Lønstatistikken giver fagets samlede pensionsbidrag, ikke den enkelte overenskomst."
 betydning = "Mange unge får først pension efter en ventetid, og procenten kan være lavere de første år. Pensionen bliver så lidt mindre."
 kilde = "Feature U01, research R3, afklaring Q1"
+
+[[forenkling]]
+id = "ung_uddannelse_fra_disco"
+omfang = "markeret"
+titel = "Uddannelsen efter arbejdsfunktionen"
+beskrivelse = "Dit fag er en arbejdsfunktion fra lønstatistikken. Vi kender ikke uddannelsen til den, så vi regner med en typisk uddannelse for den slags arbejde."
+begrundelse = "Lønstatistikken har løn for alle arbejdsfunktioner, men ikke uddannelsens længde. ILO angiver et uddannelsesniveau for hver gruppe af arbejdsfunktioner."
+betydning = "Du kan starte på arbejdsmarkedet tidligere eller senere, end vi regner med. Ret lønnen som ny, hvis du ved bedre."
+kilde = "ILO, ISCO-08 skill levels; ung_fag.toml [disco_niveau]"
 
 [[forenkling]]
 id = "ung_fag_fra_uddannelse"

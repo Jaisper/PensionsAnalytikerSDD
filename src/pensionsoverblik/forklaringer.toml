@@ -792,8 +792,8 @@ inventar = ["Ung: omkostninger og aktivklasser"]
 registerposter = []
 advarsler = []
 niveau1 = "Små omkostninger hvert år bliver til mange penge over lang tid. Det samme gælder, hvor pengene står. En bankkonto svinger ikke, men giver lidt. Aktier giver mest over tid, men kan falde meget i et dårligt år. Obligationer ligger midt imellem. Jo længere tid du har, jo bedre kan du tåle udsving."
-niveau2 = "Vi viser det samme beløb pr. måned i fire slags opsparing. Afkastet er før skat og omkostninger og trukket fra inflationen. Bankrenten er et skøn, som du kan ændre. Et dårligt år er afkastet omkring to standardafvigelser under det forventede. Omkostningerne viser vi som forskellen, hvis afkastet hvert år var lidt lavere."
-niveau3 = "Aktivklasserne: Rådet for Afkastforventningers 'Stats- og realkreditobligationer' og 'Globale aktier (developed markets)', fra år elleve Rådets langsigtede 'Obligationer' og 'Aktier'; blandet er halvt af hver. Standardafvigelse og korrelation fra Rådet for de første ti år. Et dårligt år = forventet afkast minus to standardafvigelser. Bankrenten er en antagelse. Ingen skat eller omkostninger i sammenligningen."
+niveau2 = "Vi viser det samme beløb pr. måned i fire slags opsparing. Afkastet er før skat og omkostninger og trukket fra inflationen. Bankrenten er et skøn, som du kan ændre. Omkostningerne viser vi som forskellen, hvis afkastet hvert år var lidt lavere."
+niveau3 = "Aktivklasserne: Rådet for Afkastforventningers 'Stats- og realkreditobligationer' og 'Globale aktier (developed markets)', fra år elleve Rådets langsigtede 'Obligationer' og 'Aktier'; blandet er halvt af hver. Bankrenten er en antagelse. Ingen skat eller omkostninger i sammenligningen."
 
 [[emne]]
 id = "ung_loen_og_pension"

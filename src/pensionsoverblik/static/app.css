@@ -541,7 +541,8 @@ thead th { background: var(--graa-50); position: sticky; top: 0; }
 .ung-niveau__valg { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; min-height: 3em; }
 .ung-hovedtal--lille { font-size: clamp(1.2rem, 4vw, 1.5rem); }
 .ung-saetninger { padding-left: 1.2em; display: grid; gap: 6px; }
-.ung-klasser td, .ung-klasser th { vertical-align: top; }
+.ung-klasser td, .ung-klasser th { vertical-align: top; padding: 8px; }
+.ung-klasser th[scope=row] { white-space: normal; min-width: 8em; }
 .ung-klasser__note { display: block; font-size: .85rem; color: var(--graa-600); font-weight: 400; }
 .ung-henvis { background: var(--sand-100); border-left: 4px solid var(--sand-500); padding: 12px 16px; border-radius: 6px; }
 .ung-forklaring { margin-bottom: 8px; }
@@ -558,3 +559,17 @@ thead th { background: var(--graa-50); position: sticky; top: 0; }
 .efterladt__alder { width: 4.5em; margin: 0 4px; }
 .efterladt__titel { font-weight: 600; margin: 16px 0 4px; }
 .efterladt__aendringer ul { margin: 0 0 8px; padding-left: 1.2em; }
+
+/* Ung: fag som søgning og liste i ét felt (combobox) */
+.kombo { position: relative; display: flex; }
+.kombo > input { flex: 1; min-width: 0; padding-right: 44px; }
+.kombo__knap { position: absolute; right: 2px; top: 2px; bottom: 2px; width: 40px; border: 0; background: transparent;
+  cursor: pointer; font-size: 1.1rem; color: inherit; }
+.kombo__liste { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; right: 0; max-height: 320px;
+  overflow-y: auto; margin: 0; padding: 4px 0; list-style: none; background: #fff; border: 1px solid #b8b8b8;
+  border-radius: 8px; box-shadow: 0 6px 18px rgb(0 0 0 / .12); }
+.kombo__valg { padding: 8px 12px; cursor: pointer; }
+.kombo__valg[aria-selected="true"], .kombo__valg:hover { background: #e8f0fb; }
+.kombo__gruppe { padding: 10px 12px 4px; font-size: .85rem; font-weight: 700; color: #4a4a4a;
+  border-top: 1px solid #ddd; margin-top: 4px; }
+.kombo__tom { padding: 8px 12px; color: #4a4a4a; }

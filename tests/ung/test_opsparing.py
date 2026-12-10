@@ -177,3 +177,36 @@ def test_ugyldigt_input(kw, felt):
 def test_over_35_eller_foer_1971_henvises(foedt):
     r = u(foedselsdato=foedt)
     assert r.henvis and r.forloeb == {}
+
+
+# ── Det, man allerede har sparet op (produktejer 2026-12-09) ─────────────────
+
+def test_startsaldo_vokser_med_afkastet():
+    p = maanedlig_opsparing(0, [0.03] * 11, 120, startsaldo=10_000)
+    assert p[0].saldo == p[0].indbetalt == 10_000
+    assert p[-1].indbetalt == 10_000 and round(p[-1].saldo) == round(10_000 * 1.03 ** 10)
+    med, uden = slut(500, 0.03, 120, startsaldo=10_000), slut(500, 0.03, 120)
+    assert med.saldo == pytest.approx(uden.saldo + 10_000 * 1.03 ** 10)
+
+
+def test_startsaldo_i_ung():
+    med, uden = u(startsaldo=20_000), u()
+    fm, fu = med.forloeb["forventet"], uden.forloeb["forventet"]
+    assert fm[0].saldo == 20_000 and fm[-1].indbetalt == fu[-1].indbetalt + 20_000
+    assert fm[-1].saldo > fu[-1].saldo + 20_000
+    assert "forenkling:ung_startsaldo_som_ekstra" in med.flag and "forenkling:ung_startsaldo_som_ekstra" not in uden.flag
+    # Udskydelsen handler om de månedlige beløb; omkostningen rammer hele saldoen.
+    assert med.sammenligninger["udskydelse"] == pytest.approx(uden.sammenligninger["udskydelse"])
+    assert med.sammenligninger["omkostning"] > uden.sammenligninger["omkostning"]
+    assert all(m > n for m, n in zip(med.aktivklasser.klasser["aktier"]["saldo"], uden.aktivklasser.klasser["aktier"]["saldo"]))
+
+
+def test_startsaldo_kun_med_ekstra_opsparing_paa_nul():
+    r = u(maaned_beloeb=0.0, startsaldo=5_000)
+    assert r.forloeb["forventet"][-1].indbetalt == 5_000 and r.forloeb["forventet"][-1].saldo > 5_000
+
+
+def test_negativ_startsaldo_er_en_fejl():
+    with pytest.raises(UgyldigtInput) as e:
+        u(startsaldo=-1)
+    assert e.value.felt == "startsaldo"

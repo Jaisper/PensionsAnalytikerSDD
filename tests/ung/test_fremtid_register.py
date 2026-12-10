@@ -47,3 +47,18 @@ def test_nye_poster():
     assert g["loen_min_maaned"] < g["loen_max_maaned"] and 0 < g["pension_max"] < 1
     fj = p["ung.foerste_job"].vaerdi
     assert set(fj["start_alder"]) == NIVEAUER and fj["min_alder"] == 18
+
+
+def test_hver_laengde_har_en_kilde_fra_uddannelsesguiden():
+    # Verificeret 2026-12-09 (produktejer): hvert fag har ug.dk-sidens "Varighed" og URL. Er varigheden et spænd,
+    # bruges midten afrundet til kvarte år. Et fag uden fundet side har sin egen status "uverificeret".
+    k = register.ung_fag()
+    assert k["status_laengde"] == "verificeret"
+    for f in k["fag"]:
+        assert (f["uddannelse_aar"] * 4) == int(f["uddannelse_aar"] * 4), f["id"]
+        if f["niveau"] == "ingen":
+            continue
+        if f.get("status_laengde") == "uverificeret":
+            continue
+        assert f["laengde_kilde"].startswith("https://www.ug.dk/"), f["id"]
+        assert f["laengde_ug"], f["id"]
