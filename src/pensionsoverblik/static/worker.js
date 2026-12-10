@@ -31,6 +31,8 @@ def kald(op, *args):
         svar = app.scenarier(args[0])
     elif op == "scenarie":
         svar = app.scenarie(*args)
+    elif op in ("scenarie_tal", "sammenlign", "daekning", "hvad_hvis", "aendringer"):  # 043
+        svar = getattr(app, op)(*args)
     elif op == "rentestress":
         svar = app.rentestress(args[0], args[1])
     elif op == "ung":
