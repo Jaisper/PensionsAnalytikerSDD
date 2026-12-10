@@ -262,7 +262,7 @@ function tegnFremtidTabel(d) {
 function tegnEkstra(d, u) {
   const e = d.en_ting;
   $("#fremtid-en-ting").textContent = e.ekstra > 0
-    ? `Så får du ca. ${kr(e.mere)} mere om måneden som pensionist, efter skat og modregning`
+    ? `Så får du ca. ${kr(e.mere_niveau[niveau()])} mere om måneden som pensionist, efter skat og modregning`
     : "Skriv et beløb, så ser du, hvad det giver som pensionist";
   const h = u.horisont;
   const f = u.forloeb[niveau()];

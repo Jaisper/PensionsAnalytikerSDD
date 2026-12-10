@@ -86,8 +86,10 @@ def test_ekstra_beloeb_flytter_begge_svar(ung):
     # Afkastvalget står ved "Spar ekstra op" og flytter kun den del (produktejer 2026-12-09).
     assert ung.evaluate("document.querySelector('#ung-form').contains(document.querySelector('input[name=niveau]'))")
     hovedtal, ekstra = ung.text_content("#fremtid-hovedtal"), ung.text_content("#ung-hovedtal")
+    mere = ung.text_content("#fremtid-en-ting")
     ung.check("input[name=niveau][value=hoej]")
     assert "højt afkast" in ung.text_content("#ung-undertekst")
+    assert ung.text_content("#fremtid-en-ting") != mere   # "Så får du X mere" følger afkastvalget (2026-12-10)
     assert ung.text_content("#ung-hovedtal") != ekstra and ung.text_content("#fremtid-hovedtal") == hovedtal
 
 

@@ -204,7 +204,7 @@ def test_ekstra_opsparing_er_borgerens_beloeb():
 
 def test_ingen_ekstra_opsparing_giver_intet_mere():
     r = din_fremtid(FOEDT, IDAG, "sygeplejerske", SATSAAR, ekstra_maaned=0)
-    assert r.en_ting == {"ekstra": 0, "mere": 0}
+    assert r.en_ting == {"ekstra": 0, "mere": 0, "mere_niveau": {"lav": 0, "forventet": 0, "hoej": 0}}
 
 
 def test_negativ_ekstra_opsparing_afvises():
@@ -246,3 +246,12 @@ def test_dst_fag_markerer_forenklingen():
 def test_ukendt_disco_afvises():
     with pytest.raises(UgyldigtInput):
         fag("disco_0000")
+
+
+def test_en_ting_for_hvert_afkast():
+    # Produktejer 2026-12-10: "Så får du X mere" følger afkastvalget i "Spar ekstra op".
+    r = din_fremtid(FOEDT, IDAG, "sygeplejerske", SATSAAR)
+    m = r.en_ting["mere_niveau"]
+    assert set(m) == {"lav", "forventet", "hoej"}
+    assert m["forventet"] == r.en_ting["mere"]
+    assert 0 < m["lav"] < m["forventet"] < m["hoej"]
