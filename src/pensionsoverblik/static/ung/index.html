@@ -47,9 +47,14 @@
       </div>
       <div class="felt" data-felt="fag">
         <label for="fag">2. Mit fag (nu eller senere)</label>
-        <input id="fag" list="fag-liste" autocomplete="off" placeholder="Søg, fx sygeplejerske" aria-describedby="fag-hjaelp">
-        <datalist id="fag-liste"></datalist>
-        <p class="felt__hjaelp" id="fag-hjaelp">Findes dit fag ikke, så vælg "Andet" med din uddannelse.</p>
+        <div class="kombo">
+          <input id="fag" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="fag-liste"
+                 autocomplete="off" placeholder="Søg eller vælg, fx sygeplejerske" aria-describedby="fag-hjaelp">
+          <button type="button" class="kombo__knap" id="fag-knap" tabindex="-1" aria-label="Vis alle fag"
+                  aria-controls="fag-liste" aria-expanded="false">▾</button>
+          <ul id="fag-liste" class="kombo__liste" role="listbox" aria-label="Fag" hidden></ul>
+        </div>
+        <p class="felt__hjaelp" id="fag-hjaelp">Skriv for at søge, eller vælg på listen. Findes dit fag ikke, så vælg "Andet" med din uddannelse nederst.</p>
       </div>
       <div class="felt" data-felt="startloen">
         <label for="startloen">3. Løn som ny (kr./md. før skat)</label>
@@ -72,36 +77,6 @@
       <p class="felt__hjaelp" id="fremtid-undertekst"></p>
       <ul class="ung-saetninger" id="fremtid-opdeling"></ul>
 
-      <h2>Spar ekstra op</h2>
-      <form class="ung-saetning" id="ung-form" novalidate>
-        <div class="felt" data-felt="maaned_beloeb">
-          <label for="beloeb">Hvis jeg sparer ekstra op (kr./md.)</label>
-          <input id="beloeb" inputmode="numeric" class="beloeb" value="500" autocomplete="off">
-        </div>
-        <div class="felt" data-felt="horisont">
-          <label for="horisont">Hvor længe</label>
-          <select id="horisont">
-            <option value="pension">Til folkepension</option>
-            <option value="tidligste">Til jeg tidligst kan få pensionen</option>
-            <option value="alder">Til jeg er …</option>
-            <option value="aar5">Om 5 år</option>
-            <option value="aar10">Om 10 år</option>
-          </select>
-        </div>
-        <div class="felt" id="horisont-alder-felt" hidden>
-          <label for="horisont-alder">Alder</label>
-          <input id="horisont-alder" inputmode="numeric" class="alder" value="40">
-        </div>
-      </form>
-      <p class="ung-hovedtal ung-hovedtal--lille" id="fremtid-en-ting" aria-live="polite"></p>
-      <p id="ung-hovedtal"></p>
-      <p class="felt__hjaelp" id="ung-undertekst"></p>
-      <figure class="graf-ramme"><canvas id="ung-graf" role="img" aria-label="Diagram over den ekstra opsparing pr. alder: det du har sparet op og det afkastet har skabt, i dagens kroner. Tallene findes også i tabellen under diagrammet."></canvas></figure>
-      <details class="tabel-alternativ"><summary>Se år for år</summary><div class="tabel-rul" id="ung-tabel" tabindex="0" role="region" aria-label="Den ekstra opsparing år for år"></div></details>
-      <h3>Det betyder tiden</h3>
-      <ul class="ung-saetninger" id="ung-saetninger"></ul>
-      <p class="felt__hjaelp" id="ung-horisont-note"></p>
-
       <h2>Ret tallene</h2>
       <div class="ung-valg">
         <div class="felt" data-felt="loen_40">
@@ -121,14 +96,6 @@
             <option value="anbefaling">Pensionskommissionens forslag</option>
           </select>
         </div>
-        <div class="felt ung-niveau" role="radiogroup" aria-labelledby="niveau-titel">
-          <span class="felt__navn" id="niveau-titel">Afkast</span>
-          <div class="ung-niveau__valg">
-            <label class="valg"><input type="radio" name="niveau" value="lav"> Lavt</label>
-            <label class="valg"><input type="radio" name="niveau" value="forventet" checked> Forventet</label>
-            <label class="valg"><input type="radio" name="niveau" value="hoej"> Højt</label>
-          </div>
-        </div>
         <div class="felt">
           <label class="valg"><input type="checkbox" id="arbejder"> Jeg arbejder allerede i faget</label>
         </div>
@@ -139,8 +106,51 @@
       <details class="tabel-alternativ"><summary>Se år for år</summary><div class="tabel-rul" id="fremtid-tabel" tabindex="0" role="region" aria-label="Løn og opsparing år for år"></div></details>
       <p class="felt__hjaelp" id="fremtid-kilder"></p>
 
+      <h2>Spar ekstra op</h2>
+      <form class="ung-saetning" id="ung-form" novalidate>
+        <div class="felt" data-felt="maaned_beloeb">
+          <label for="beloeb">Hvis jeg sparer ekstra op (kr./md.)</label>
+          <input id="beloeb" inputmode="numeric" class="beloeb" value="500" autocomplete="off">
+        </div>
+        <div class="felt" data-felt="startsaldo">
+          <label for="startsaldo">Det har jeg allerede sparet op (kr.)</label>
+          <input id="startsaldo" inputmode="numeric" class="beloeb" value="0" autocomplete="off" aria-describedby="startsaldo-hjaelp">
+          <p class="felt__hjaelp" id="startsaldo-hjaelp">Uanset hvor pengene står.</p>
+        </div>
+        <div class="felt" data-felt="horisont">
+          <label for="horisont">Hvor længe</label>
+          <select id="horisont">
+            <option value="pension">Til folkepension</option>
+            <option value="tidligste">Til jeg tidligst kan få pensionen</option>
+            <option value="alder">Til jeg er …</option>
+            <option value="aar5">Om 5 år</option>
+            <option value="aar10">Om 10 år</option>
+          </select>
+        </div>
+        <div class="felt" id="horisont-alder-felt" hidden>
+          <label for="horisont-alder">Alder</label>
+          <input id="horisont-alder" inputmode="numeric" class="alder" value="40">
+        </div>
+        <div class="felt ung-niveau" role="radiogroup" aria-labelledby="niveau-titel">
+          <span class="felt__navn" id="niveau-titel">Afkast</span>
+          <div class="ung-niveau__valg">
+            <label class="valg"><input type="radio" name="niveau" value="lav"> Lavt</label>
+            <label class="valg"><input type="radio" name="niveau" value="forventet" checked> Forventet</label>
+            <label class="valg"><input type="radio" name="niveau" value="hoej"> Højt</label>
+          </div>
+        </div>
+      </form>
+      <p class="ung-hovedtal ung-hovedtal--lille" id="fremtid-en-ting" aria-live="polite"></p>
+      <p id="ung-hovedtal"></p>
+      <p class="felt__hjaelp" id="ung-undertekst"></p>
+      <figure class="graf-ramme"><canvas id="ung-graf" role="img" aria-label="Diagram over den ekstra opsparing pr. alder: det du har sparet op og det afkastet har skabt, i dagens kroner. Tallene findes også i tabellen under diagrammet."></canvas></figure>
+      <details class="tabel-alternativ"><summary>Se år for år</summary><div class="tabel-rul" id="ung-tabel" tabindex="0" role="region" aria-label="Den ekstra opsparing år for år"></div></details>
+      <h3>Det betyder tiden</h3>
+      <ul class="ung-saetninger" id="ung-saetninger"></ul>
+      <p class="felt__hjaelp" id="ung-horisont-note"></p>
+
       <h2>Bank, obligationer eller aktier?</h2>
-      <p class="felt__hjaelp">Den ekstra opsparing hver måned, før skat og omkostninger, i dagens kroner. Et dårligt år er et år, hvor afkastet er ca. to standardafvigelser under det forventede.</p>
+      <p class="felt__hjaelp">Den ekstra opsparing hver måned og det, du allerede har sparet op, før skat og omkostninger, i dagens kroner.</p>
       <div class="ung-valg">
         <div class="felt">
           <label for="bankrente">Rente på bankkonto (% om året)</label>

@@ -2,14 +2,25 @@
 # Statistiks LONS20 og en uddannelse i LONS11 (bruges, hvis faget ikke har tal). Lønnen og pensionsandelen står
 # ikke her, men i udtrækket ung_loen.toml (scripts/hent_loen.py).
 #
-# uddannelse_aar: uddannelsens normerede længde i hele og halve år, inkl. grundforløb på erhvervsuddannelser.
+# uddannelse_aar: uddannelsens normerede længde i kvarte år efter UddannelsesGuiden, inkl. grundforløb på
+# erhvervsuddannelser. `laengde_ug` er sidens "Varighed" ordret; er den et spænd, bruges midten afrundet til kvarte
+# år (produktejer 2026-12-09). Videregående uddannelser med bachelor og kandidat er summen af de to.
 # niveau: "ingen", "eud" (efter grundskolen) eller "videregaaende" (efter en gymnasial uddannelse); startalderen for
 # uddannelsen står i ung.toml (ung.uddannelse_start_alder).
 
 kilde_disco = "Danmarks Statistik, DISCO-08 (arbejdsfunktion), som i Statistikbanken LONS20"
 kilde_uddannelse = "Danmarks Statistik, uddannelsesgrupper som i Statistikbanken LONS11"
-kilde_laengde = "UddannelsesGuiden (ug.dk), uddannelsernes normerede længde, afrundet til halve år; antagelse, ikke efterprøvet pr. uddannelse"
-status_laengde = "uverificeret"
+kilde_laengde = "UddannelsesGuiden (ug.dk), \"Varighed\" på uddannelsens side, læst 2026-12-09; URL pr. fag i laengde_kilde"
+status_laengde = "verificeret"
+
+# Alle andre arbejdsfunktioner i LONS20 (produktejer 2026-12-09) vises med DST's navn og id "disco_<kode>". Deres
+# uddannelsesniveau følger ILO's skill level for DISCO-08-gruppen (længste præfiks), og længden er "Andet"-fagets
+# (forenkling `ung_uddannelse_fra_disco`). Skill level 4 regnes som en kandidat (forsigtigt: færrest arbejdsår).
+[disco_niveau]
+kilde = "ILO, ISCO-08 Volume I, Table 1 (skill levels pr. hovedgruppe; ledere og forsvaret på andet niveau), https://isco.ilo.org/en/isco-08/"
+status = "sekundaer"
+skill_level = { "01" = 4, "02" = 2, "03" = 1, "11" = 4, "12" = 4, "13" = 4, "14" = 3, "2" = 4, "3" = 3, "4" = 2, "5" = 2, "6" = 2, "7" = 2, "8" = 2, "9" = 1 }
+andet = { "4" = "andet_lvu", "3" = "andet_kvu", "2" = "andet_eud", "1" = "andet_grundskole" }
 
 [[fag]]
 id = "sygeplejerske"
@@ -19,6 +30,8 @@ disco = "2221"
 lons11 = "H5089"
 niveau = "videregaaende"
 uddannelse_aar = 3.5
+laengde_ug = "3½ år"
+laengde_kilde = "https://www.ug.dk/videregaaende-uddannelser/professionsbacheloruddannelser/sygeplejerske"
 
 [[fag]]
 id = "laerer"
@@ -28,6 +41,8 @@ disco = "2341"
 lons11 = "H5020"
 niveau = "videregaaende"
 uddannelse_aar = 4
+laengde_ug = "4 år"
+laengde_kilde = "https://www.ug.dk/videregaaende-uddannelser/professionsbacheloruddannelser/laerer-i-folkeskolen"
 
 [[fag]]
 id = "paedagog"
@@ -37,6 +52,8 @@ disco = "2343"
 lons11 = "H5020"
 niveau = "videregaaende"
 uddannelse_aar = 3.5
+laengde_ug = "3½ år"
+laengde_kilde = "https://www.ug.dk/videregaaende-uddannelser/professionsbacheloruddannelser/paedagog"
 
 [[fag]]
 id = "paedagogisk_assistent"
@@ -45,7 +62,9 @@ soeg = ["pædagogisk assistent", "pau", "pædagogmedhjælper", "dagplejer"]
 disco = "5311"
 lons11 = "H3010"
 niveau = "eud"
-uddannelse_aar = 2.5
+uddannelse_aar = 3.5
+laengde_ug = "3 år og 1½ mdr.-4 år (midten)"
+laengde_kilde = "https://www.ug.dk/uddannelser-til-unge/erhvervsuddannelser/paedagogisk-assistent"
 
 [[fag]]
 id = "sosu_assistent"
@@ -54,7 +73,9 @@ soeg = ["social- og sundhedsassistent", "sosu-assistent", "sosu", "omsorg"]
 disco = "5321"
 lons11 = "H3010"
 niveau = "eud"
-uddannelse_aar = 3.5
+uddannelse_aar = 4.25
+laengde_ug = "3 år og 10 mdr. - 4 år og 7 mdr. (midten)"
+laengde_kilde = "https://www.ug.dk/uddannelser-til-unge/erhvervsuddannelser/social-og-sundhedsassistent"
 
 [[fag]]
 id = "sosu_hjaelper"
@@ -63,7 +84,9 @@ soeg = ["social- og sundhedshjælper", "sosu-hjælper", "hjemmehjælper", "pleje
 disco = "5322"
 lons11 = "H3010"
 niveau = "eud"
-uddannelse_aar = 1.5
+uddannelse_aar = 2.25
+laengde_ug = "2 år og 2 mdr."
+laengde_kilde = "https://www.ug.dk/uddannelser-til-unge/erhvervsuddannelser/social-og-sundhedshjaelper"
 
 [[fag]]
 id = "laege"
@@ -73,6 +96,8 @@ disco = "2211"
 lons11 = "H7090"
 niveau = "videregaaende"
 uddannelse_aar = 6
+laengde_ug = "bachelor 3 år + kandidat 3 år"
+laengde_kilde = "https://www.ug.dk/videregaaende-uddannelser/kandidatuddannelser/medicin"
 
 [[fag]]
 id = "tandlaege"
@@ -82,6 +107,8 @@ disco = "2261"
 lons11 = "H7090"
 niveau = "videregaaende"
 uddannelse_aar = 5
+laengde_ug = "bachelor 3 år + kandidat 2 år"
+laengde_kilde = "https://www.ug.dk/videregaaende-uddannelser/kandidatuddannelser/odontologi"
 
 [[fag]]
 id = "tandplejer"
@@ -91,6 +118,8 @@ disco = "3251"
 lons11 = "H5089"
 niveau = "videregaaende"
 uddannelse_aar = 3
+laengde_ug = "3 år"
+laengde_kilde = "https://www.ug.dk/videregaaende-uddannelser/professionsbacheloruddannelser/tandpleje"
 
 [[fag]]
 id = "farmaceut"
@@ -100,6 +129,8 @@ disco = "2262"
 lons11 = "H7090"
 niveau = "videregaaende"
 uddannelse_aar = 5
+laengde_ug = "bachelor 3 år + kandidat 2 år"
+laengde_kilde = "https://www.ug.dk/videregaaende-uddannelser/kandidatuddannelser/farmaci"
 
 [[fag]]
 id = "fysioterapeut"
@@ -109,6 +140,8 @@ disco = "2264"
 lons11 = "H5089"
 niveau = "videregaaende"
 uddannelse_aar = 3.5
+laengde_ug = "3½ år"
+laengde_kilde = "https://www.ug.dk/videregaaende-uddannelser/professionsbacheloruddannelser/fysioterapeut"
 
 [[fag]]
 id = "jordemoder"
@@ -118,6 +151,8 @@ disco = "2222"
 lons11 = "H5089"
 niveau = "videregaaende"
 uddannelse_aar = 3.5
+laengde_ug = "3½ år"
+laengde_kilde = "https://www.ug.dk/videregaaende-uddannelser/professionsbacheloruddannelser/jordemoder"
 
 [[fag]]
 id = "bioanalytiker"
@@ -127,6 +162,8 @@ disco = "3212"
 lons11 = "H5089"
 niveau = "videregaaende"
 uddannelse_aar = 3.5
+laengde_ug = "3½ år"
+laengde_kilde = "https://www.ug.dk/videregaaende-uddannelser/professionsbacheloruddannelser/bioanalytiker"
 
 [[fag]]
 id = "psykolog"
@@ -136,6 +173,8 @@ disco = "2634"
 lons11 = "H7039"
 niveau = "videregaaende"
 uddannelse_aar = 5
+laengde_ug = "bachelor 3 år + kandidat 2 år"
+laengde_kilde = "https://www.ug.dk/videregaaende-uddannelser/kandidatuddannelser/psykologi"
 
 [[fag]]
 id = "socialraadgiver"
@@ -144,7 +183,9 @@ soeg = ["socialrådgiver", "socialrådgivning"]
 disco = "2635"
 lons11 = "H5039"
 niveau = "videregaaende"
-uddannelse_aar = 3.5
+uddannelse_aar = 3.25
+laengde_ug = "3¼ år"
+laengde_kilde = "https://www.ug.dk/videregaaende-uddannelser/professionsbacheloruddannelser/socialraadgiver"
 
 [[fag]]
 id = "politibetjent"
@@ -153,7 +194,9 @@ soeg = ["politi", "politibetjent", "betjent"]
 disco = "5412"
 lons11 = "H5095"
 niveau = "videregaaende"
-uddannelse_aar = 2
+uddannelse_aar = 3
+laengde_ug = "3 år"
+laengde_kilde = "https://www.ug.dk/videregaaende-uddannelser/politi-og-forsvarsuddannelser/politibetjent"
 
 [[fag]]
 id = "softwareudvikler"
@@ -163,6 +206,8 @@ disco = "2512"
 lons11 = "H7035"
 niveau = "videregaaende"
 uddannelse_aar = 5
+laengde_ug = "bachelor 3 år + kandidat 2 år (datalogi)"
+laengde_kilde = "https://www.ug.dk/videregaaende-uddannelser/kandidatuddannelser/datalogi"
 
 [[fag]]
 id = "it_konsulent"
@@ -172,6 +217,8 @@ disco = "2511"
 lons11 = "H4058"
 niveau = "videregaaende"
 uddannelse_aar = 2.5
+laengde_ug = "2½ år (datamatiker)"
+laengde_kilde = "https://www.ug.dk/videregaaende-uddannelser/erhvervsakademiuddannelser/datamatiker"
 
 [[fag]]
 id = "ingenioer"
@@ -181,6 +228,8 @@ disco = "2142"
 lons11 = "H7059"
 niveau = "videregaaende"
 uddannelse_aar = 5
+laengde_ug = "bachelor 3 år + kandidat 2 år (civilingeniør; diplomingeniør er 3½ år)"
+laengde_kilde = "https://www.ug.dk/videregaaende-uddannelser/kandidatuddannelser/civil-engineering"
 
 [[fag]]
 id = "ingenioer_maskin"
@@ -190,6 +239,8 @@ disco = "2144"
 lons11 = "H7059"
 niveau = "videregaaende"
 uddannelse_aar = 5
+laengde_ug = "bachelor 3 år + kandidat 2 år (civilingeniør; diplomingeniør er 3½ år)"
+laengde_kilde = "https://www.ug.dk/videregaaende-uddannelser/professionsbacheloruddannelser/maskinteknik-diplomingenioer"
 
 [[fag]]
 id = "ingenioer_el"
@@ -199,6 +250,8 @@ disco = "2151"
 lons11 = "H7059"
 niveau = "videregaaende"
 uddannelse_aar = 5
+laengde_ug = "bachelor 3 år + kandidat 2 år (civilingeniør; diplomingeniør er 3½ år)"
+laengde_kilde = "https://www.ug.dk/videregaaende-uddannelser/professionsbacheloruddannelser/elektronik-diplomingenioer"
 
 [[fag]]
 id = "bygningskonstruktoer"
@@ -208,6 +261,8 @@ disco = "3112"
 lons11 = "H5058"
 niveau = "videregaaende"
 uddannelse_aar = 3.5
+laengde_ug = "3½ år"
+laengde_kilde = "https://www.ug.dk/videregaaende-uddannelser/professionsbacheloruddannelser/bygningskonstruktoer"
 
 [[fag]]
 id = "arkitekt"
@@ -217,6 +272,8 @@ disco = "2161"
 lons11 = "H7030"
 niveau = "videregaaende"
 uddannelse_aar = 5
+laengde_ug = "bachelor 3 år + kandidat 2 år"
+laengde_kilde = "https://www.ug.dk/videregaaende-uddannelser/kandidatuddannelser/arkitektur"
 
 [[fag]]
 id = "advokat"
@@ -226,6 +283,8 @@ disco = "2611"
 lons11 = "H7039"
 niveau = "videregaaende"
 uddannelse_aar = 5
+laengde_ug = "bachelor 3 år + kandidat 2 år"
+laengde_kilde = "https://www.ug.dk/videregaaende-uddannelser/kandidatuddannelser/jura"
 
 [[fag]]
 id = "revisor"
@@ -235,6 +294,8 @@ disco = "2411"
 lons11 = "H7039"
 niveau = "videregaaende"
 uddannelse_aar = 5
+laengde_ug = "HA 3 år + kandidat 2 år (cand.merc.aud.)"
+laengde_kilde = "https://www.ug.dk/videregaaende-uddannelser/kandidatuddannelser/revisorkandidat"
 
 [[fag]]
 id = "oekonom"
@@ -244,6 +305,8 @@ disco = "2631"
 lons11 = "H7039"
 niveau = "videregaaende"
 uddannelse_aar = 5
+laengde_ug = "bachelor 3 år + kandidat 2 år"
+laengde_kilde = "https://www.ug.dk/videregaaende-uddannelser/kandidatuddannelser/oekonomi"
 
 [[fag]]
 id = "hr"
@@ -253,6 +316,8 @@ disco = "2423"
 lons11 = "H7039"
 niveau = "videregaaende"
 uddannelse_aar = 5
+laengde_ug = "HA 3 år + cand.merc. 2 år"
+laengde_kilde = "https://www.ug.dk/videregaaende-uddannelser/kandidatuddannelser/erhvervsoekonomi-candmerc"
 
 [[fag]]
 id = "marketing"
@@ -262,6 +327,8 @@ disco = "2431"
 lons11 = "H4038"
 niveau = "videregaaende"
 uddannelse_aar = 2
+laengde_ug = "2 år (markedsføringsøkonom)"
+laengde_kilde = "https://www.ug.dk/videregaaende-uddannelser/erhvervsakademiuddannelser/markedsfoeringsoekonom"
 
 [[fag]]
 id = "journalist"
@@ -271,6 +338,8 @@ disco = "2642"
 lons11 = "H5024"
 niveau = "videregaaende"
 uddannelse_aar = 4
+laengde_ug = "4 år"
+laengde_kilde = "https://www.ug.dk/videregaaende-uddannelser/professionsbacheloruddannelser/journalist"
 
 [[fag]]
 id = "grafisk_designer"
@@ -280,6 +349,8 @@ disco = "2166"
 lons11 = "H4024"
 niveau = "videregaaende"
 uddannelse_aar = 2
+laengde_ug = "2 år (multimediedesigner)"
+laengde_kilde = "https://www.ug.dk/videregaaende-uddannelser/erhvervsakademiuddannelser/multimediedesigner"
 
 [[fag]]
 id = "kontor"
@@ -288,7 +359,9 @@ soeg = ["kontor", "kontorassistent", "administration"]
 disco = "4110"
 lons11 = "H3015"
 niveau = "eud"
-uddannelse_aar = 2.5
+uddannelse_aar = 4
+laengde_ug = "4 år (altid med eux)"
+laengde_kilde = "https://www.ug.dk/uddannelser-til-unge/erhvervsuddannelser/kontoruddannelsen"
 
 [[fag]]
 id = "bogholder"
@@ -297,7 +370,9 @@ soeg = ["bogholder", "regnskab", "bogføring"]
 disco = "4311"
 lons11 = "H3015"
 niveau = "eud"
-uddannelse_aar = 2.5
+uddannelse_aar = 4
+laengde_ug = "4 år (kontoruddannelsen, speciale økonomi; altid med eux)"
+laengde_kilde = "https://www.ug.dk/uddannelser-til-unge/erhvervsuddannelser/kontoruddannelsen"
 
 [[fag]]
 id = "butik"
@@ -306,7 +381,9 @@ soeg = ["butik", "salgsassistent", "ekspedient", "detail"]
 disco = "5223"
 lons11 = "H3015"
 niveau = "eud"
-uddannelse_aar = 2.5
+uddannelse_aar = 4
+laengde_ug = "3-5 år (midten)"
+laengde_kilde = "https://www.ug.dk/uddannelser-til-unge/erhvervsuddannelser/detailhandelsuddannelsen"
 
 [[fag]]
 id = "lager"
@@ -315,7 +392,9 @@ soeg = ["lager", "logistik", "lagerarbejder"]
 disco = "4321"
 lons11 = "H3065"
 niveau = "eud"
-uddannelse_aar = 2
+uddannelse_aar = 3.5
+laengde_ug = "2-5 år (midten)"
+laengde_kilde = "https://www.ug.dk/uddannelser-til-unge/erhvervsuddannelser/lager-og-terminaluddannelsen"
 
 [[fag]]
 id = "lastbilchauffoer"
@@ -324,7 +403,9 @@ soeg = ["chauffør", "lastbil", "vognmand"]
 disco = "8332"
 lons11 = "H3065"
 niveau = "eud"
-uddannelse_aar = 1
+uddannelse_aar = 4.25
+laengde_ug = "3½-5 år (midten)"
+laengde_kilde = "https://www.ug.dk/uddannelser-til-unge/erhvervsuddannelser/vejgodstransportuddannelsen"
 
 [[fag]]
 id = "elektriker"
@@ -333,7 +414,9 @@ soeg = ["elektriker", "el"]
 disco = "7411"
 lons11 = "H3040"
 niveau = "eud"
-uddannelse_aar = 4
+uddannelse_aar = 4.75
+laengde_ug = "4½-5 år (midten)"
+laengde_kilde = "https://www.ug.dk/uddannelser-til-unge/erhvervsuddannelser/elektriker"
 
 [[fag]]
 id = "toemrer"
@@ -343,6 +426,7 @@ disco = "7115"
 lons11 = "H3035"
 niveau = "eud"
 uddannelse_aar = 4
+status_laengde = "uverificeret"  # siden for tømrer findes ikke på ug.dk (søgt 2026-12-09)
 
 [[fag]]
 id = "murer"
@@ -351,7 +435,9 @@ soeg = ["murer", "brolægger", "håndværker"]
 disco = "7112"
 lons11 = "H3035"
 niveau = "eud"
-uddannelse_aar = 4
+uddannelse_aar = 4.5
+laengde_ug = "3 år og 11 mdr.-5 år (midten)"
+laengde_kilde = "https://www.ug.dk/uddannelser-til-unge/erhvervsuddannelser/murer"
 
 [[fag]]
 id = "vvs"
@@ -360,7 +446,9 @@ soeg = ["vvs", "blikkenslager", "håndværker"]
 disco = "7126"
 lons11 = "H3035"
 niveau = "eud"
-uddannelse_aar = 4
+uddannelse_aar = 4.5
+laengde_ug = "4 år og 3 mdr.-4 år og 9 mdr. (midten)"
+laengde_kilde = "https://www.ug.dk/uddannelser-til-unge/erhvervsuddannelser/vvs-energiuddannelsen"
 
 [[fag]]
 id = "maler"
@@ -369,7 +457,9 @@ soeg = ["maler", "håndværker"]
 disco = "7131"
 lons11 = "H3035"
 niveau = "eud"
-uddannelse_aar = 3.5
+uddannelse_aar = 4.25
+laengde_ug = "3 år og 9 mdr.-4½ år (midten, bygningsmaler)"
+laengde_kilde = "https://www.ug.dk/uddannelser-til-unge/erhvervsuddannelser/bygningsmaler"
 
 [[fag]]
 id = "mekaniker"
@@ -378,7 +468,9 @@ soeg = ["mekaniker", "automekaniker", "bilmekaniker"]
 disco = "7231"
 lons11 = "H3050"
 niveau = "eud"
-uddannelse_aar = 4
+uddannelse_aar = 3.75
+laengde_ug = "2½-5 år (midten, personvognstekniker)"
+laengde_kilde = "https://www.ug.dk/uddannelser-til-unge/erhvervsuddannelser/personvognstekniker"
 
 [[fag]]
 id = "smed"
@@ -387,7 +479,9 @@ soeg = ["smed", "svejser", "klejnsmed"]
 disco = "7212"
 lons11 = "H3055"
 niveau = "eud"
-uddannelse_aar = 4
+uddannelse_aar = 3.75
+laengde_ug = "2½-5 år (midten)"
+laengde_kilde = "https://www.ug.dk/uddannelser-til-unge/erhvervsuddannelser/smed"
 
 [[fag]]
 id = "kok"
@@ -396,7 +490,9 @@ soeg = ["kok", "køkken"]
 disco = "5120"
 lons11 = "H3020"
 niveau = "eud"
-uddannelse_aar = 4
+uddannelse_aar = 3.5
+laengde_ug = "2 år-4 år og 9 mdr. (midten, gastronom)"
+laengde_kilde = "https://www.ug.dk/uddannelser-til-unge/erhvervsuddannelser/gastronom"
 
 [[fag]]
 id = "tjener"
@@ -406,6 +502,8 @@ disco = "5131"
 lons11 = "H3030"
 niveau = "eud"
 uddannelse_aar = 4
+laengde_ug = "3 år og 10 mdr.-4 år (midten)"
+laengde_kilde = "https://www.ug.dk/uddannelser-til-unge/erhvervsuddannelser/tjener"
 
 [[fag]]
 id = "bager"
@@ -414,7 +512,9 @@ soeg = ["bager", "konditor"]
 disco = "7512"
 lons11 = "H3020"
 niveau = "eud"
-uddannelse_aar = 4
+uddannelse_aar = 3.75
+laengde_ug = "3-4½ år (midten)"
+laengde_kilde = "https://www.ug.dk/uddannelser-til-unge/erhvervsuddannelser/bager-og-konditor"
 
 [[fag]]
 id = "frisoer"
@@ -423,7 +523,9 @@ soeg = ["frisør"]
 disco = "5141"
 lons11 = "H3090"
 niveau = "eud"
-uddannelse_aar = 4
+uddannelse_aar = 4.5
+laengde_ug = "4½ år"
+laengde_kilde = "https://www.ug.dk/uddannelser-til-unge/erhvervsuddannelser/frisoer"
 
 [[fag]]
 id = "rengoering"

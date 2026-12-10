@@ -65,12 +65,13 @@ class Punkt:
 
 
 def maanedlig_opsparing(beloeb: float, real_pr_aar: Sequence[float], maaneder: int, fra: int = 0,
-                        til: int | None = None) -> list[Punkt]:
+                        til: int | None = None, startsaldo: float = 0.0) -> list[Punkt]:
     """Saldoen ved hvert helt år og til sidst. Indbetalingen sker sidst i måned m for fra ≤ m < til, efter
-    månedens rente (1 + r)^(1/12) − 1 med årets reale afkast."""
+    månedens rente (1 + r)^(1/12) − 1 med årets reale afkast. `startsaldo` er det, der allerede står i dag; det
+    tæller med i det indbetalte."""
     til = maaneder if til is None else til
-    saldo = indbetalt = 0.0
-    punkter = [Punkt(0, 0.0, 0.0)]
+    saldo = indbetalt = float(startsaldo)
+    punkter = [Punkt(0, saldo, saldo)]
     for m in range(maaneder):
         saldo *= (1 + real_pr_aar[m // MAANEDER]) ** (1 / MAANEDER)
         if fra <= m < til:
@@ -166,9 +167,10 @@ class Ung:
 
 
 def ung(foedselsdato: date, beregningsdato: date, maaned_beloeb: float, horisont: Horisont, satsaar: int,
-        scenarie: str = "gaeldende", bankrente: float | None = None) -> Ung:
+        scenarie: str = "gaeldende", bankrente: float | None = None, startsaldo: float = 0.0) -> Ung:
     """Rente-på-rente for Ung (U08): opsparingen til horisonten i tre forløb, de faste sammenligninger i kroner
-    (U00 FR-013) og aktivklasserne side om side (FR-019). Over Ungs alder eller født før 1971: kun en henvisning."""
+    (U00 FR-013) og aktivklasserne side om side (FR-019). Over Ungs alder eller født før 1971: kun en henvisning.
+    `startsaldo` er det, man allerede har sparet op, uden produkt; det regnes som en del af den ekstra opsparing."""
     from .model import UgyldigtInput
 
     o = Regelopslag(satsaar, beregningsdato.year, 0.0)
@@ -177,6 +179,8 @@ def ung(foedselsdato: date, beregningsdato: date, maaned_beloeb: float, horisont
         return Ung(henvis=True, forloeb={})
     if maaned_beloeb < 0:
         raise UgyldigtInput("maaned_beloeb", "Beløbet kan ikke være negativt")
+    if startsaldo < 0:
+        raise UgyldigtInput("startsaldo", "Beløbet kan ikke være negativt")
     if horisont.type not in HORISONTTYPER:
         raise UgyldigtInput("horisont", "Vælg til pension, til tidligste udbetaling, til en alder eller et antal år")
     fp, status = forventet_folkepensionsalder(foedselsdato, o, scenarie)
@@ -195,7 +199,9 @@ def ung(foedselsdato: date, beregningsdato: date, maaned_beloeb: float, horisont
     aar = math.ceil(maaneder / MAANEDER)
     stier = pensionens_afkast(foedselsdato, beregningsdato, aar, o)
     o.marker("forenkling:ung_aarlige_stier_fordelt_paa_maaneder")
-    forloeb = {n: maanedlig_opsparing(maaned_beloeb, stier[n], maaneder) for n in NIVEAUER}
+    if startsaldo > 0:
+        o.marker("forenkling:ung_startsaldo_som_ekstra")
+    forloeb = {n: maanedlig_opsparing(maaned_beloeb, stier[n], maaneder, startsaldo=startsaldo) for n in NIVEAUER}
     afkast = {n: vaerdi_af_1_kr(stier[n], aar * MAANEDER) ** (1 / aar) - 1 for n in NIVEAUER}
     s = u("ung.sammenligning")
     udsk = s["udskydelse_aar"] * MAANEDER
@@ -204,17 +210,17 @@ def ung(foedselsdato: date, beregningsdato: date, maaned_beloeb: float, horisont
     billigere = [r - s["omkostning"] for r in fv]
     sammenligninger = {
         "afkast": slut.saldo - slut.indbetalt,
-        "udskydelse": (slut.saldo - maanedlig_opsparing(maaned_beloeb, fv, maaneder, fra=udsk)[-1].saldo
+        "udskydelse": (slut.saldo - maanedlig_opsparing(maaned_beloeb, fv, maaneder, fra=udsk, startsaldo=startsaldo)[-1].saldo
                        if maaneder > udsk else None),
-        "foerste_10": maanedlig_opsparing(maaned_beloeb, fv, maaneder, til=udsk)[-1].saldo if maaneder > udsk else None,
+        "foerste_10": maanedlig_opsparing(maaned_beloeb, fv, maaneder, til=udsk, startsaldo=startsaldo)[-1].saldo if maaneder > udsk else None,
         "en_krone": vaerdi_af_1_kr(fv, maaneder),
-        "omkostning": slut.saldo - maanedlig_opsparing(maaned_beloeb, billigere, maaneder)[-1].saldo,
+        "omkostning": slut.saldo - maanedlig_opsparing(maaned_beloeb, billigere, maaneder, startsaldo=startsaldo)[-1].saldo,
     }
     horisonter = list(s["horisonter"])
     k = aktivklassernes_afkast(o, u("ung.bankrente") if bankrente is None else bankrente, max(horisonter))
     klasser = {}
     for navn, x in k.items():
-        saldi = [maanedlig_opsparing(maaned_beloeb, x.real_pr_aar, h * MAANEDER)[-1].saldo for h in horisonter]
+        saldi = [maanedlig_opsparing(maaned_beloeb, x.real_pr_aar, h * MAANEDER, startsaldo=startsaldo)[-1].saldo for h in horisonter]
         # Et typisk dårligt år: afkastet ca. 2 standardafvigelser under det forventede (U08 US4)
         klasser[navn] = {"saldo": saldi, "daarligt_aar": [sa * (x.nominelt_aar_1 - 2 * x.sigma) for sa in saldi],
                          "real_aar_1": x.real_pr_aar[0], "sigma": x.sigma}

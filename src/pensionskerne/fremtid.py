@@ -37,6 +37,7 @@ class Fag:
     kilde: str                    # "lons20" eller "lons11"
     kode: str                     # DISCO- eller uddannelseskoden, tallene kommer fra
     fra_uddannelse: bool          # faget har ikke tal i LONS20; uddannelsesniveauet bruges (edge case)
+    uddannelse_fra_disco: bool = False  # en arbejdsfunktion fra LONS20 uden for kataloget: niveau fra DISCO-gruppen
 
 
 def _tal(raekke: dict) -> tuple[float, float]:
@@ -45,13 +46,40 @@ def _tal(raekke: dict) -> tuple[float, float]:
     return raekke["mdrsnit"] * uden / raekke["stand"], raekke["pensst"] / uden
 
 
+DISCO = "disco_"
+
+
+def _dst_fag() -> dict[str, str]:
+    """Arbejdsfunktionerne i LONS20, som kataloget ikke har som fag: kode → DST's navn."""
+    kuraterede = {f["disco"] for f in register.ung_fag()["fag"]}
+    return {kode: r["navn"] for kode, r in register.ung_loen()["lons20"].items() if kode not in kuraterede}
+
+
 def fagkatalog() -> list[dict]:
-    """Fag og "andet" i katalogets rækkefølge: id, navn, søgeord."""
+    """Fag, alle øvrige arbejdsfunktioner fra lønstatistikken og "andet": id, navn, søgeord."""
     k = register.ung_fag()
-    return [{"id": f["id"], "navn": f["navn"], "soeg": f.get("soeg", [])} for f in (*k["fag"], *k["andet"])]
+    return ([{"id": f["id"], "navn": f["navn"], "soeg": f.get("soeg", [])} for f in k["fag"]]
+            + [{"id": DISCO + kode, "navn": navn, "soeg": []} for kode, navn in _dst_fag().items()]
+            + [{"id": f["id"], "navn": f["navn"], "soeg": f.get("soeg", [])} for f in k["andet"]])
+
+
+def _fra_disco(kode: str) -> Fag:
+    """En arbejdsfunktion uden for kataloget: lønnen fra LONS20, uddannelsen fra ILO's skill level (forenkling)."""
+    k, l = register.ung_fag(), register.ung_loen()
+    navn = _dst_fag().get(kode)
+    if navn is None:
+        raise UgyldigtInput("fag", "Vælg et fag på listen eller \"andet\"")
+    niveauer = k["disco_niveau"]
+    praefiks = max((p for p in niveauer["skill_level"] if kode.startswith(p)), key=len)
+    andet = next(x for x in k["andet"] if x["id"] == niveauer["andet"][str(niveauer["skill_level"][praefiks])])
+    loen, andel = _tal(l["lons20"][kode])
+    return Fag(DISCO + kode, navn, andet["niveau"], float(andet["uddannelse_aar"]), loen, andel, "lons20", kode, False,
+               uddannelse_fra_disco=True)
 
 
 def fag(id: str) -> Fag:
+    if id.startswith(DISCO):
+        return _fra_disco(id.removeprefix(DISCO))
     k, l = register.ung_fag(), register.ung_loen()
     f = next((x for x in (*k["fag"], *k["andet"]) if x["id"] == id), None)
     if f is None:
@@ -226,6 +254,8 @@ def din_fremtid(foedselsdato: date, beregningsdato: date, fag_id: str, satsaar: 
     f = fag(fag_id)
     if f.fra_uddannelse:
         o.marker("forenkling:ung_fag_fra_uddannelse")
+    if f.uddannelse_fra_disco:
+        o.marker("forenkling:ung_uddannelse_fra_disco")
 
     fp, status = forventet_folkepensionsalder(foedselsdato, o, scenarie)
     tidligste = fp - o.v("ordning.udbetalingsalder.fra_2018")["aar_foer_fp"]
