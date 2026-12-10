@@ -8,7 +8,8 @@ eller logges, og intet forlader browseren (Princip VII og XI).
 from __future__ import annotations
 
 import json
-from dataclasses import replace
+from collections.abc import Callable
+from dataclasses import dataclass, replace
 from datetime import date
 
 from pensionskerne import UgyldigtInput, beregn as kerne_beregn, register
@@ -201,14 +202,50 @@ def _samlet_formue(a: dict[int, float], b: dict[int, float], v_a: dict | None, v
             "rest": (v_a["rest"] if v_a else 0.0) + (v_b["rest"] if v_b else 0.0)}
 
 
-def _visninger(data: dict, dato: date):
-    """(visning, partnerens visning eller None, profil, partnerens profil eller None, husstand eller None)."""
+def _resultater(data: dict, dato: date):
+    """(dit resultat, partnerens eller None, profil, partnerens profil eller None, husstand eller None)."""
     hus = _husstand(data, dato)
     if hus is None:
         profil, antagelser = til_kerne(data)
-        return byg_visning(kerne_beregn(profil, antagelser, _satsaar(), dato), profil), None, profil, None, None
+        return kerne_beregn(profil, antagelser, _satsaar(), dato), None, profil, None, None
     profil, _, profil_b, _, h = hus
-    return byg_visning(h.a, profil), byg_visning(h.b, profil_b), profil, profil_b, h
+    return h.a, h.b, profil, profil_b, h
+
+
+def _visninger(data: dict, dato: date):
+    """(visning, partnerens visning eller None, profil, partnerens profil eller None, husstand eller None,
+    (dit resultat, partnerens eller None))."""
+    res_a, res_b, profil, profil_b, h = _resultater(data, dato)
+    return (byg_visning(res_a, profil), byg_visning(res_b, profil_b) if res_b is not None else None,
+            profil, profil_b, h, (res_a, res_b))
+
+
+def _noegletal(res_a, res_b, lav_a=None, lav_b=None) -> dict:
+    """Nøgletallene (043) for dig, partneren og jer samlet, som JSON (kalenderår som tekst)."""
+    from pensionskerne.sammenligning import noegletal, samlet
+
+    a = noegletal(res_a, lav_a)
+    b = noegletal(res_b, lav_b) if res_b is not None else None
+    return {"dig": _tal_til_json(a), "partner": _tal_til_json(b) if b else None,
+            "samlet": _tal_til_json(samlet(a, b)) if b else None}
+
+
+def _tal_til_json(n) -> dict:
+    from dataclasses import asdict
+
+    d = asdict(n)
+    for k in ("pr_aar", "lav_pr_aar"):
+        if d.get(k) is not None:
+            d[k] = {str(aar): v for aar, v in d[k].items()}
+    return d
+
+
+def _tal_fra_json(tekst: str, klasse):
+    d = json.loads(tekst)
+    for k in ("pr_aar", "lav_pr_aar"):
+        if d.get(k) is not None:
+            d[k] = {int(aar): float(v) for aar, v in d[k].items()}
+    return klasse(**{f: d.get(f) for f in klasse.__dataclass_fields__})
 
 
 # Prisen for resten (040): år, hvor det faste beløb falder mindre end et halvt hundrede kr. om måneden, er
@@ -241,7 +278,8 @@ def beregn(guide_json: str, idag: str, med_pris: bool = True) -> dict:
     scenarierne behøver den ikke (`med_pris=False`)."""
     try:
         data, dato = _data(guide_json, idag)
-        visning, partner, profil, profil_b, h = _visninger(data, dato)
+        visning, partner, profil, profil_b, h, (res_a, res_b) = _visninger(data, dato)
+        visning["noegletal"] = _noegletal(res_a, res_b)  # 043: forskellen til gemte scenarier
         if med_pris and (visning["antagelser"]["rest_ved_plan_slut"] > 0
                          or (partner is not None and partner["antagelser"]["rest_ved_plan_slut"] > 0)):
             uden = json.loads(json.dumps(data))
@@ -537,6 +575,205 @@ def scenarie(guide_json: str, idag: str, afkast: float, inflation: float, plan_s
     if forloeb:
         svar["forloeb"] = {aar: round(x, 6) for aar, x in forloeb.items()}
     return _ok(svar)
+
+
+# ── Scenarier (feature 043) ──────────────────────────────────────────────────────────────────────
+
+UDFALD = ("forventet", "lav")
+
+
+def _lavere_afkast(data: dict) -> dict:
+    """Svarene med afkastet 1 procentpoint lavere (018), også partnerens eget afkast (037). Aldrig under 0."""
+    lav = json.loads(json.dumps(data))
+    a = lav.setdefault("antagelser", {})
+    a["afkast_efter_pal"] = round(max(0.0, float(a.get("afkast_efter_pal", _standard_afkast())) - AFKAST_SPAEND), 6)
+    pa = ((lav.get("person") or {}).get("partner") or {}).get("antagelser") or {}
+    if pa.get("afkast_efter_pal") is not None:
+        pa["afkast_efter_pal"] = round(max(0.0, float(pa["afkast_efter_pal"]) - AFKAST_SPAEND), 6)
+    return lav
+
+
+def _standard_afkast() -> float:
+    from pensionskerne import Antagelser
+
+    return Antagelser().afkast_efter_pal
+
+
+def scenarie_tal(guide_json: str, idag: str, udfald: str = "forventet") -> dict:
+    """Nøgletallene for et scenarie (043), med lavt afkast: branchestandardens lave forløb (035) eller en
+    beregning med afkastet 1 procentpoint lavere (egne antagelser, 018). `udfald="lav"` med branchestandarden
+    gør det lave forløb til scenariet. Kaldes én gang pr. gemt scenarie; browseren cacher svaret (FR-003)."""
+    if udfald not in UDFALD:
+        return _fejl("ugyldigt_input", "Ukendt udfald", "udfald")
+    try:
+        data, dato = _data(guide_json, idag)
+        res_a, res_b, _, _, _ = _resultater(data, dato)
+        grundlag = res_a.antagelser.beregningsgrundlag
+        if res_a.prognose:
+            if udfald == "lav":
+                res_a = res_a.prognose["lav"]
+                res_b = res_b.prognose["lav"] if res_b is not None and res_b.prognose else res_b
+            tal = _noegletal(res_a, res_b)
+        else:
+            lav_a, lav_b, *_ = _resultater(_lavere_afkast(data), dato)
+            tal = _noegletal(res_a, res_b, lav_a, lav_b)
+    except UgyldigtInput as e:
+        return _fejl("ugyldigt_input", e.besked, e.felt)
+    return _ok({**tal, "grundlag": grundlag, "udfald": udfald if grundlag == "branchestandard" else "forventet"})
+
+
+def sammenlign(a_json: str, b_json: str) -> dict:
+    """Kernens forskel b − a mellem to cachede nøgletal (043 FR-002). Ingen ny beregning."""
+    from dataclasses import asdict
+
+    from pensionskerne.sammenligning import Noegletal, sammenlign as kerne_sammenlign
+
+    f = asdict(kerne_sammenlign(_tal_fra_json(a_json, Noegletal), _tal_fra_json(b_json, Noegletal)))
+    f["pr_aar"] = {str(k): v for k, v in f["pr_aar"].items()}
+    return _ok(f)
+
+
+def daekning(tal_json: str, behov_maaned: float) -> dict:
+    """Kan du leve af det lave beløb? (043 US4): kernens dækning af borgerens behov pr. måned."""
+    from dataclasses import asdict
+
+    from pensionskerne.sammenligning import Noegletal, daekning as kerne_daekning
+
+    return _ok(asdict(kerne_daekning(_tal_fra_json(tal_json, Noegletal), float(behov_maaned))))
+
+
+@dataclass(frozen=True)
+class HvadHvis:
+    """En "Hvad hvis …"-knap (043 FR-005): data i indgangslaget, så nye kan tilføjes uden at ændre kernen.
+    `betingelse(data, profil)` afgør, om knappen vises. `aendring(data, profil, idag)` giver (svar, udfald, navn).
+    `som` er "plan" (ændringen bliver den nuværende plan) eller "scenarie" (gemmes ved siden af)."""
+    id: str
+    tekst: str
+    betingelse: Callable
+    aendring: Callable
+    som: str = "plan"
+
+
+def _med(data: dict, sti: tuple[str, ...], vaerdi) -> dict:
+    ny = json.loads(json.dumps(data))
+    d = ny
+    for k in sti[:-1]:
+        d = d.setdefault(k, {})
+    d[sti[-1]] = vaerdi
+    return ny
+
+
+def _har_loen(data: dict, profil) -> bool:
+    return profil.loen is not None and profil.loen.aarlig > 0
+
+
+def _stop(forskel: int):
+    def aendring(data, profil, dato):
+        from pensionskerne.model import stopalder
+        from pensionskerne.register.opslag import Regelopslag
+        from pensionskerne.regler.folkepension import folkepensionsalder
+
+        fp = folkepensionsalder(profil.foedselsdato, Regelopslag(_satsaar(), dato.year, 0.0))
+        ny = stopalder(profil, fp) + forskel
+        if ny < dato.year - profil.foedselsdato.year:
+            raise UgyldigtInput("loen.stop_alder", "Du kan ikke stoppe tidligere end i år")
+        return _med(data, ("person", "loen", "stop_alder"), ny), "forventet", f"Stop ved {ny}"
+    return aendring
+
+
+def _udskyd(data, profil, dato):
+    aar = int((data.get("antagelser") or {}).get("folkepension_opsaettelse_aar") or 0) + 1
+    return (_med(data, ("antagelser", "folkepension_opsaettelse_aar"), aar), "forventet",
+            f"Folkepension udskudt {aar} år")
+
+
+def _lavt(data, profil, dato):
+    if (data.get("antagelser") or {}).get("beregningsgrundlag") == "branchestandard":
+        return data, "lav", "Lavt afkast"
+    return _lavere_afkast(data), "forventet", "Lavt afkast"
+
+
+HVAD_HVIS = (
+    HvadHvis("stop_senere", "Stop 1 år senere", _har_loen, _stop(1)),
+    HvadHvis("stop_tidligere", "Stop 1 år tidligere", _har_loen, _stop(-1)),
+    HvadHvis("udskyd_folkepension", "Udskyd folkepension 1 år", lambda d, p: True, _udskyd),
+    HvadHvis("lavt_afkast", "Lavt afkast", lambda d, p: True, _lavt, som="scenarie"),
+)
+
+
+def hvad_hvis(guide_json: str, idag: str) -> dict:
+    """De "Hvad hvis …"-knapper, der gælder borgeren (043 US2), hver med de ændrede svar. En ændring, som kernens
+    validering afviser, giver en deaktiveret knap med forklaringen. Én ændring ad gangen (Clarifications)."""
+    from pensionskerne.validering import valider
+
+    try:
+        data, dato = _data(guide_json, idag)
+        profil, _ = til_kerne(data)
+    except UgyldigtInput as e:
+        return _fejl("ugyldigt_input", e.besked, e.felt)
+    knapper = []
+    for k in HVAD_HVIS:
+        if not k.betingelse(data, profil):
+            continue
+        udfald, navn = "forventet", k.tekst
+        try:
+            svar, udfald, navn = k.aendring(data, profil, dato)
+            p, a = til_kerne(svar)
+            valider(p, a, _satsaar(), dato)
+            if svar == data and udfald == "forventet":
+                raise UgyldigtInput("antagelser.afkast_efter_pal", "Afkastet er allerede 0 %")
+        except UgyldigtInput as e:
+            knapper.append({"id": k.id, "tekst": k.tekst, "som": k.som, "mulig": False, "hvorfor": e.besked,
+                            "svar": None, "udfald": udfald, "navn": navn})
+            continue
+        knapper.append({"id": k.id, "tekst": k.tekst, "som": k.som, "mulig": True, "hvorfor": None,
+                        "svar": svar, "udfald": udfald, "navn": navn})
+    return _ok(knapper)
+
+
+def _pct(x) -> str:
+    return f"{float(x) * 100:.1f}".rstrip("0").rstrip(".").replace(".", ",") + " %"
+
+
+AENDRINGER = (  # sti i svarene, tekst, formatering
+    (("person", "loen", "stop_alder"), "Stopalder", lambda x: f"{x} år"),
+    (("antagelser", "beregningsgrundlag"), "Forventninger",
+     lambda x: "som pensionsselskaberne" if x == "branchestandard" else "dine egne"),
+    (("antagelser", "afkast_efter_pal"), "Afkast efter PAL-skat", _pct),
+    (("antagelser", "inflation"), "Inflation", _pct),
+    (("antagelser", "folkepension_opsaettelse_aar"), "Udskudt folkepension", lambda x: f"{x or 0} år"),
+    (("antagelser", "plan_slut_alder"), "Planen rækker til", lambda x: f"{x} år"),
+    (("antagelser", "rest_ved_plan_slut"), "Tilbage til sidst", lambda x: f"{round(float(x or 0)):,} kr.".replace(",", ".")),
+)
+AENDRINGER_OMRAADER = (  # felt i svarene, tekst, når det er ændret
+    ("ordninger", "Dine ordninger (fx hvornår de udbetales)"),
+    ("boliger", "Dine boliger"),
+    ("opsparing", "Din opsparing uden for pension"),
+)
+
+
+def aendringer(a_json: str, b_json: str) -> dict:
+    """Hvad der er ændret fra scenarie a til b (043, edge case "mange ændringer"): tekster til en fold-ud."""
+    a, b = json.loads(a_json), json.loads(b_json)
+
+    def hent(d, sti):
+        for k in sti:
+            d = (d or {}).get(k) if isinstance(d, dict) else None
+        return d
+
+    tekster = []
+    for sti, titel, fmt in AENDRINGER:
+        x, y = hent(a, sti), hent(b, sti)
+        if x != y:
+            tekster.append(f"{titel}: {fmt(x) if x is not None else 'ikke valgt'} → {fmt(y) if y is not None else 'ikke valgt'}")
+    if (hent(a, ("antagelser", "forbrugsprofil")) or None) != (hent(b, ("antagelser", "forbrugsprofil")) or None):
+        tekster.append("Fordelingen over tid")
+    for felt, titel in AENDRINGER_OMRAADER:
+        if (a.get(felt) or None) != (b.get(felt) or None):
+            tekster.append(titel)
+    if (hent(a, ("person", "partner")) or None) != (hent(b, ("person", "partner")) or None):
+        tekster.append("Din partner")
+    return _ok(tekster)
 
 
 # 014b T112: scenariet for variabelt forrentede lån (produktejer 2026-12-01). Et scenarie, ikke en sats.
