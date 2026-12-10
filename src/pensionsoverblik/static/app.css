@@ -541,7 +541,8 @@ thead th { background: var(--graa-50); position: sticky; top: 0; }
 .ung-niveau__valg { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; min-height: 3em; }
 .ung-hovedtal--lille { font-size: clamp(1.2rem, 4vw, 1.5rem); }
 .ung-saetninger { padding-left: 1.2em; display: grid; gap: 6px; }
-.ung-klasser td, .ung-klasser th { vertical-align: top; }
+.ung-klasser td, .ung-klasser th { vertical-align: top; padding: 8px; }
+.ung-klasser th[scope=row] { white-space: normal; min-width: 8em; }
 .ung-klasser__note { display: block; font-size: .85rem; color: var(--graa-600); font-weight: 400; }
 .ung-henvis { background: var(--sand-100); border-left: 4px solid var(--sand-500); padding: 12px 16px; border-radius: 6px; }
 .ung-forklaring { margin-bottom: 8px; }
