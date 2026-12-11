@@ -135,6 +135,10 @@ input[type="date"], input:not([type]), input[inputmode], select { font: inherit;
   .ordning__felter { grid-auto-rows: auto; }
   .ordning__felter > .felt { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-content: start; }
   .ordning__felter > .felt > label { align-self: end; }
+  /* En afkrydsning har ingen felt-række: labelen fylder label- og feltrækken, så hjælpeteksten ikke lander i
+     feltrækken og strækker naboernes felter (2026-12-10). Felterne strækkes aldrig. */
+  .ordning__felter > .felt--afkrydsning > label { grid-row: span 2; }
+  .ordning__felter > .felt > input, .ordning__felter > .felt > select { align-self: start; }
 }
 .ordning__felter input, .ordning__felter select { max-width: none; }
 /* 042: en ratepension delt op i forløb */
@@ -573,3 +577,44 @@ thead th { background: var(--graa-50); position: sticky; top: 0; }
 .kombo__gruppe { padding: 10px 12px 4px; font-size: .85rem; font-weight: 700; color: #4a4a4a;
   border-top: 1px solid #ddd; margin-top: 4px; }
 .kombo__tom { padding: 8px 12px; color: #4a4a4a; }
+
+/* ── 043: scenarier, "Hvad hvis …?" og dit behov ─────────────────────── */
+.knap--sand { background: var(--sand-300); color: var(--petrol-950); border-color: var(--sand-300); }
+.knap--sand:hover { background: var(--hvid); border-color: var(--hvid); }
+.knap--sand:disabled { opacity: .6; cursor: default; }
+.hero__scenarie { max-width: 440px; margin-top: 12px; display: grid; gap: 10px; }
+.hero__forskel { margin: 0; justify-self: start; font-weight: 700; background: var(--sand-300); color: var(--petrol-950); padding: 6px 14px; border-radius: 20px; }
+.hero__forskel[hidden], .hero__aendringer[hidden] { display: none; }
+.hero__aendringer summary { cursor: pointer; color: var(--sand-300); font-weight: 600; min-height: 24px; }
+.hero__aendringer ul { margin: 6px 0 0; padding-left: 20px; }
+.hero__gem { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.hero__besked { margin: 0; min-height: 1.2em; opacity: .92; }
+.hero__behov { border-top: 1px solid rgba(255, 255, 255, .25); padding-top: 12px; display: grid; gap: 6px; }
+.hero__behov label { font-weight: 600; }
+.hero__frivilligt { font-weight: 400; opacity: .85; }
+.hero__behov input { font: inherit; min-height: 44px; max-width: 180px; box-sizing: border-box; padding: 0 12px; border-radius: 6px; border: 1px solid var(--graa-200); }
+.hero__behov-svar { margin: 0; }
+.hero__behov-svar:not(:empty) { background: var(--petrol-950); padding: 10px 12px; border-radius: 8px; }
+.hvad-hvis { margin: 16px 0; }
+.hvad-hvis h3 { margin: 0 0 4px; }
+.hvad-hvis__knapper { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.hvad-hvis__knapper .knap:disabled { border-color: var(--graa-200); color: var(--graa-600); background: var(--graa-50); cursor: default; }
+.hvad-hvis__hvorfor { margin: 8px 0 0; padding-left: 20px; color: var(--graa-600); }
+.hvad-hvis__hvorfor:empty { display: none; }
+.scenarie-kort { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.scenarie { background: var(--hvid); border: 1px solid var(--graa-200); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.scenarie--ledig { border: 2px dashed var(--graa-200); background: var(--graa-50); color: var(--graa-600); justify-content: center; }
+.scenarie__titel { font-size: 1rem; margin: 0; }
+.scenarie__beloeb { font-size: 1.5rem; font-weight: 800; margin: 0; }
+.scenarie__forskel { font-size: 1rem; font-weight: 600; color: var(--petrol-700); }
+.scenarie__meta, .scenarie__note { margin: 0; color: var(--graa-600); }
+.scenarie__note { background: var(--sand-100); color: var(--tekst); padding: 6px 8px; border-radius: 6px; }
+.scenarie__fejl { margin: 0; font-weight: 600; color: var(--fejl); }
+.scenarie__knapper { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.side-om-side td.bedst { background: var(--sand-100); }
+.forklaring-farver i.linje--dotted { border-top-style: dotted; }
+.forklaring-farver i.linje--double { border-top-style: double; border-top-width: 4px; }
+@media (max-width: 600px) {
+  .scenarie-kort { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 85%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; }
+  .scenarie { scroll-snap-align: start; }
+}

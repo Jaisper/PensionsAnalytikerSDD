@@ -666,3 +666,14 @@ def test_boligskattegaeld_i_tre_dele_og_pensionistlaan(side):
     realfaktor = beregn(profil, ant, 2026, date.fromisoformat(IDAG)).aar[0].realfaktor
     assert c["data"]["boliger"]["liste"][0]["gaeld_gammel"][0] == pytest.approx(20_000 * realfaktor)
     assert side.fejl == []
+
+
+def test_felterne_strækkes_ikke_ved_en_afkrydsning(side):
+    """2026-12-10 (produktejer): en afkrydsning med lang hjælpetekst i samme række strakte tekstfelterne til flere
+    linjers højde. Alle tekstfelter i boligkortet har én linjes højde."""
+    side.set_viewport_size({"width": 1400, "height": 900})
+    til_boligtrinnet(side)
+    bid = tilfoej_hus(side)
+    hoejder = side.evaluate("b => [...document.querySelectorAll(`[data-felt^='boliger[${b}]'] input:not([type=checkbox])`)]"
+                            ".map(i => i.getBoundingClientRect().height)", bid)
+    assert hoejder and max(hoejder) < 60, hoejder
