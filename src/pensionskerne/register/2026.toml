@@ -1109,3 +1109,9 @@ enhed = "kr_aar"
 kilde = "Boafgiftsloven § 6, stk. 1, litra a (grundbeløb 264.100 kr., 2010-niveau, reguleret efter PSL § 20). Forhøjet fra 2026; ændringsloven er ikke fundet på Retsinformation (søgt 2026-12-09). Beløbet for 2026 fra tax.dk (Skat & afgift, arv) og Ældre Sagen (boafgift og bundfradrag)"
 status = "sekundaer"
 reguleres = true
+[[post]]
+id = "branchestandard.buffer_aktivklasse"
+enhed = "tabel"
+kilde = "Antagelse (feature 035c): med branchestandarden og uden eget afkast vokser bufferen (engangsbeløb og opsparing uden for pension) med Rådet for Afkastforventningers langsigtede afkast for obligationer efter investeringsomkostninger. Kernen beskriver bufferen som 'bank eller obligationer'. Henstillingen gælder kun pensionsprognoser"
+status = "sekundaer"
+vaerdi = "Obligationer"

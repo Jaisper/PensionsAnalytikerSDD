@@ -105,6 +105,7 @@ def til_kerne(data: dict) -> tuple[Pensionsprofil, Antagelser]:
         # 014e: prisudvikling for boligen og vinduet (None = hele serien)
         boligpris=a.get("boligpris") or standard.boligpris,
         boligpris_vindue=_heltal(a.get("boligpris_vindue"), "antagelser.boligpris_vindue"),
+        afkast_angivet=bool(a.get("afkast_angivet", False)),  # 035c
     )
     return profil, antagelser
 

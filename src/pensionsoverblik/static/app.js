@@ -1050,6 +1050,7 @@ function guideSvar() {
       ...slutSvar(),  // 040
       ...(forrige?.antagelser?.forbrugsprofil ? { forbrugsprofil: structuredClone(forrige.antagelser.forbrugsprofil) } : {}),
       ...boligprisSvar(forrige),  // 014e
+      afkast_angivet: $("#afkast-angivet").checked,  // 035c
     },
   };
 }
@@ -2194,6 +2195,7 @@ function synkroniserFormular() {
   $("#opsaettelse-v").textContent = s.antagelser.folkepension_opsaettelse_aar ? `${s.antagelser.folkepension_opsaettelse_aar} år` : "Nej";
   $("#afkast").value = s.antagelser.afkast_efter_pal * 100;
   $("#afkast-v").textContent = procent(s.antagelser.afkast_efter_pal);
+  $("#afkast-angivet").checked = !!s.antagelser.afkast_angivet;
   $("#inflation").value = s.antagelser.inflation * 100;
   $("#inflation-v").textContent = procent(s.antagelser.inflation);
   tilstand.grundlag = s.antagelser.beregningsgrundlag || "branchestandard";
@@ -3907,6 +3909,7 @@ function forbind() {
     ["p-opsaettelse", (v) => (+v ? `${v} år` : "Nej")]]) {
     $(`#${id}`).addEventListener("input", (e) => { $(`#${id}-v`).textContent = fmt(e.target.value); });
   }
+  $("#afkast").addEventListener("input", () => { $("#afkast-angivet").checked = true; });  // 035c
   $("#tilfoej-ordning").addEventListener("click", () => tilfoejOrdning($("#ny-type").value));
   $("#tilfoej-bolig").addEventListener("click", () => tilfoejBolig($("#ny-bolig-type").value, $("#ny-bolig-land").value));  // 014a, 014g
   ["#boligpris", "#boligpris-vindue"].forEach((s) => $(s).addEventListener("change", skiftBoligpris));  // 014e
@@ -3970,7 +3973,11 @@ function forbind() {
     opdater(+e.target.value);
     genberegn();
   });
-  skyder("r-afkast", (v) => { aktiveAntagelser().afkast_efter_pal = v / 100; synkroniserFormular(); }, (v) => `${decimal(v)} %`);
+  skyder("r-afkast", (v) => {
+    aktiveAntagelser().afkast_efter_pal = v / 100;
+    aktiveAntagelser().afkast_angivet = true;  // 035c
+    synkroniserFormular();
+  }, (v) => `${decimal(v)} %`);
   skyder("r-inflation", (v) => { tilstand.aktuelleSvar.antagelser.inflation = v / 100; synkroniserFormular(); }, (v) => `${decimal(v)} %`);
   // 040: planens slutning og resten for den viste person (37: partnerens under partnerens fane).
   skyder("r-plan-slut", (v) => { aktiveAntagelser().plan_slut_alder = slutAlder(v); synkroniserFormular(); }, (v) => `${v} år`);
