@@ -65,3 +65,23 @@ def test_standardprofil_og_ingen_gebyr_er_synlige_forenklinger():
     assert not {"branchestandard_standardprofil", "branchestandard_uden_administrationsomkostning"} & ids(egne)
     katalog = json.dumps(app.forklaringer(), ensure_ascii=False)
     assert "kalibreret mod selskabets prognose" not in katalog
+# ── 035c: bufferens afkast ───────────────────────────────────────────────────
+
+ALDERS = {"id": "o2", "type": "aldersopsparing", "saldo": 300000, "aarlig_indbetaling": 0, "udbetaling_start_alder": 67}
+
+
+def med_buffer(guide, **antagelser):
+    g = med(guide, "branchestandard")
+    return {**g, "ordninger": g["ordninger"] + [ALDERS], "antagelser": {**g["antagelser"], **antagelser}}
+
+
+def test_besked_om_bufferens_afkast_ved_beloebet():
+    v = regn(med_buffer(GUIDE))
+    assert "BUFFER_AFKAST_BRANCHE" in {a["kode"] for a in v["hovedtal_advarsler"]}
+    assert v["antagelser"]["buffer_afkast_efter_pal"] is not None
+
+
+def test_eget_afkast_ingen_besked():
+    v = regn(med_buffer(GUIDE, afkast_angivet=True))
+    assert "BUFFER_AFKAST_BRANCHE" not in {a["kode"] for a in v["hovedtal_advarsler"]}
+    assert v["antagelser"]["afkast_angivet"] is True and v["antagelser"]["buffer_afkast_efter_pal"] is None
