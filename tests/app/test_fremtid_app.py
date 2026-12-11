@@ -85,3 +85,9 @@ def test_ekstra_beloeb_fra_siden():
     assert d["en_ting"]["ekstra"] == 750 and d["en_ting"]["mere"] > 0
     fejl = app.din_fremtid(json.dumps({**svar, "ekstra_maaned": "-5"}), "2026-12-09")
     assert fejl["ok"] is False and fejl["fejl"]["felt"] == "maaned_beloeb"
+
+
+def test_en_ting_for_hvert_afkast():
+    m = fremtid()["data"]["en_ting"]["mere_niveau"]
+    assert set(m) == {"lav", "forventet", "hoej"} and all(isinstance(v, int) for v in m.values())
+    assert m["lav"] < m["forventet"] < m["hoej"]

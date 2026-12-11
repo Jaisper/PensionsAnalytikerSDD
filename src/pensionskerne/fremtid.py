@@ -225,7 +225,8 @@ class DinFremtid:
     pension: dict = field(default_factory=dict)       # niveau → Udbetaling
     modregning: dict = field(default_factory=dict)    # niveau → kr./md. før skat
     uden_pension: Udbetaling | None = None
-    en_ting: dict = field(default_factory=dict)       # {"ekstra": kr./md., "mere": kr./md. netto}
+    en_ting: dict = field(default_factory=dict)       # {"ekstra": kr./md., "mere": kr./md. netto (forventet),
+    #                                                    "mere_niveau": {niveau: kr./md. netto}}
     flag: tuple = ()
     sporing: tuple = ()
 
@@ -297,12 +298,14 @@ def din_fremtid(foedselsdato: date, beregningsdato: date, fag_id: str, satsaar: 
         modregning[n] = max(0.0, uden.offentlige_brutto - pension[n].offentlige_brutto)
         kerneflag += fl
     ekstra = u("ung.ekstra_opsparing") / MAANEDER if ekstra_maaned is None else ekstra_maaned
-    mere = 0.0
+    # Hvor meget mere om måneden med den ekstra opsparing, for hvert afkast (produktejer 2026-12-10).
+    mere = dict.fromkeys(NIVEAUER, 0.0)
     if ekstra > 0:
-        saldo_ekstra, _ = depot(kurve, andel, atp, stier["forventet"], alder_m, start_m, slut_m, vaekst_m, ekstra)
-        med_ekstra, _ = udbetaling(saldo_ekstra, foedselsdato, start_alder, stier["forventet"][-1], vaekst, satsaar,
-                                   beregningsdato)
-        mere = med_ekstra.netto - pension["forventet"].netto
+        for n in NIVEAUER:
+            saldo_ekstra, _ = depot(kurve, andel, atp, stier[n], alder_m, start_m, slut_m, vaekst_m, ekstra)
+            med_ekstra, _ = udbetaling(saldo_ekstra, foedselsdato, start_alder, stier[n][-1], vaekst, satsaar,
+                                       beregningsdato)
+            mere[n] = med_ekstra.netto - pension[n].netto
     egne = tuple(n for n, v in (("startloen", startloen), ("loen_40", loen_40), ("pensionsandel", pensionsandel))
                  if v is not None)
     return DinFremtid(
@@ -310,5 +313,5 @@ def din_fremtid(foedselsdato: date, beregningsdato: date, fag_id: str, satsaar: 
         udbetaling_alder=start_alder, start_job=start_job, startloen=kurve(start_job), loen_40=kurve(ALDER_40),
         pensionsandel=andel, egne=egne, loen=loen, depot=depoter,
         forloeb=forloeb, pension=pension, modregning=modregning, uden_pension=uden,
-        en_ting={"ekstra": ekstra, "mere": mere},
+        en_ting={"ekstra": ekstra, "mere": mere["forventet"], "mere_niveau": mere},
         flag=tuple(dict.fromkeys([*o.flag, *kerneflag])), sporing=tuple(o.brugt))
