@@ -1205,7 +1205,9 @@ function tegnGraf(v) {
   const farveTilSide = farve({ class: "skraveret" }, TIL_SIDE_NAVN);
   $("#farveforklaring").replaceChildren(el("li", { class: "forklaring-farver__titel", tekst: "Udbetaling:" }),
     ...serier.map((s) => farve({ style: `background: var(${s.farve})` }, s.titel)),
-    ...(v.graf.jaevn ? [farveFraBuffer, farveTilSide, farve({ class: "linje" }, JAEVN_NAVN)] : []));
+    ...(v.graf.jaevn ? [farveFraBuffer, farveTilSide, farve({ class: "linje" }, JAEVN_NAVN)] : []),
+    ...spoegelseForklaring());  // 043: gemte scenarier
+  tegnSpoegelseNote();
   const bufferFarver = $("#farveforklaring-buffer");
   bufferFarver.hidden = !v.graf.buffer;
   bufferFarver.replaceChildren(...(v.graf.buffer ? [el("li", { class: "forklaring-farver__titel", tekst: "Bufferen:" }),
@@ -1264,6 +1266,7 @@ function tegnGraf(v) {
         borderWidth: 0, borderRadius: 2, stack: "netto", order: 1 })),
       ...(jaevn ? [{ label: BUFFER_NAVN, data: v.graf.fra_buffer.map((x) => (x === null ? null : Math.round(x))),
         backgroundColor: css("--kilde-buffer"), borderWidth: 0, borderRadius: 2, stack: "netto", order: 1 }] : []),
+      ...spoegelseDatasaet(v),  // 043: gemte scenarier som linjer med stregtype og bogstav
     ],
   };
   const valg = {
@@ -1293,7 +1296,7 @@ function tegnGraf(v) {
   };
   if (tilstand.graf) { tilstand.graf.$engangs = engangs; tilstand.graf.$tilSideData = v.graf.til_side; tilstand.graf.data = data; tilstand.graf.update(); }
   else {
-    tilstand.graf = new Chart($("#graf"), { type: "bar", data, options: valg, plugins: [TIL_SIDE_PLUGIN, ENGANGS_PLUGIN] });
+    tilstand.graf = new Chart($("#graf"), { type: "bar", data, options: valg, plugins: [TIL_SIDE_PLUGIN, ENGANGS_PLUGIN, SPOEGELSE_PLUGIN] });
     tilstand.graf.$engangs = engangs;
     tilstand.graf.$tilSideData = v.graf.til_side;
     tilstand.graf.update();
@@ -1392,7 +1395,7 @@ const TIL_SIDE_PLUGIN = {
   id: "tilSide",
   afterDatasetsDraw(chart) {
     chart.$tilSide = [];
-    const linje = chart.data.datasets.find((d) => d.type === "line");
+    const linje = chart.data.datasets.find((d) => d.type === "line" && !d.$spoegelse);
     const stak = chart.data.datasets.map((d, n) => [d, n]).filter(([d]) => d.stack === "netto");
     if (!linje || !stak.length) return;
     const meta = chart.getDatasetMeta(stak.at(-1)[1]);
@@ -2329,6 +2332,9 @@ function gemData() {
     valg: { niveau: tilstand.niveau ?? null, kroner: tilstand.kroner ?? null },
     // 037: fordelingen og partnerens antagelser (står ikke i guiden). Før 037 blev fordelingen ikke gemt.
     antagelser: { forbrugsprofil: s?.antagelser?.forbrugsprofil ?? null, partner: s?.person?.partner?.antagelser ?? null },
+    // 043: de gemte scenariers svar (ikke tallene: de regnes om med reglerne, når filen åbnes) og dit behov
+    scenarier: tilstand.scenarier.map(({ bogstav, navn, svar, udfald, oprettet }) => ({ bogstav, navn, svar, udfald, oprettet })),
+    behov: tilstand.behov,
   };
 }
 
@@ -2392,6 +2398,12 @@ async function aabnGemt() {
   tegnOrdninger();
   $("#gemt-kode").value = "";
   status.textContent = "";
+  // 043: scenarierne regnes om med reglerne for i år; kortet siger det.
+  tilstand.scenarier = (data.scenarier || []).slice(0, MAKS_SCENARIER).map((s, i) => ({ ...s, bogstav: BOGSTAVER[i],
+    tal: null, fejl: null, note: "Regnet om med reglerne for i år." }));
+  tilstand.behov = data.behov ?? null;
+  $("#behov").value = tilstand.behov ? kr(tilstand.behov) : "";
+  await Promise.all(tilstand.scenarier.map(regnScenarie));
   await beregnFraGuide();
   if (!$("#resultat").hidden) {
     $("#hovedtal-aendring").textContent = `Din gemte beregning fra ${data.gemt}. Regnet med reglerne for i år, så tallene kan have ændret sig.`;
@@ -3091,6 +3103,7 @@ function planKlar() {
     $("#hovedtal").textContent = `${kr(+$("#hovedtal").dataset.vaerdi)} kr.`;
   }
   document.body.dataset.plan = "klar";
+  tegnScenarier();  // 043: "Gem som scenarie" kan bruges igen
 }
 
 async function findBedstePlanAutomatisk() {
@@ -3441,9 +3454,10 @@ function visHvem(foersteGang = false) {
   tegnForsikringer(samlet ? [] : tilstand.hvem === "partner" ? tilstand.partnerForsikringer : tilstand.forsikringer);
   $("#link-graf").setAttribute("href", samlet ? "#samlet-panel" : "#graf-panel");
   $("#overblik-titel").textContent = { dig: "Dit overblik", partner: "Din partners overblik", samlet: "Jeres overblik" }[tilstand.hvem];
-  if (samlet) { tegnSamlet(); return; }
+  if (samlet) { tegnSamlet(); tegnScenarier(); return; }
   visGrundlag();  // 037: grundlaget er personens eget
   tegnPerson(tilstand.hvem === "partner" ? tilstand.husstand.partner : tilstand.vDig, foersteGang);
+  tegnScenarier();  // 043
 }
 
 /* ── Forsikringer fra rapporten (031, 034) ────────────────────────────────

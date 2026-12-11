@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="app.css">
   <script src="chart.umd.min.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="scenarier.js" defer></script>
 </head>
 <body>
   <a class="spring-over" href="#indhold">Gå til indhold</a>
@@ -476,6 +477,24 @@
           <div class="hero__plan" id="hovedtal-plan" role="status" aria-live="polite" hidden></div>
           <p class="hero__aendring" id="hovedtal-aendring" aria-live="polite"></p>
           <p class="hero__spaend" id="hovedtal-spaend"></p>
+          <!-- 043: forskellen til scenarie A, "Gem som scenarie" og dit behov (skitse godkendt 2026-12-10) -->
+          <div class="hero__scenarie" id="scenarie-hero">
+            <p class="hero__forskel" id="scenarie-forskel" aria-live="polite" hidden></p>
+            <details class="hero__aendringer" id="scenarie-aendringer" hidden>
+              <summary>Hvad er ændret siden A?</summary>
+              <ul id="scenarie-aendringer-liste"></ul>
+            </details>
+            <div class="hero__gem">
+              <button type="button" class="knap knap--sand" id="gem-scenarie">Gem som scenarie</button>
+              <span id="scenarie-antal"></span>
+            </div>
+            <p class="hero__besked" id="scenarie-besked" role="status" aria-live="polite"></p>
+            <div class="hero__behov">
+              <label for="behov">Hvad har du brug for om måneden efter skat? <span class="hero__frivilligt">(frivilligt)</span></label>
+              <input id="behov" inputmode="numeric" class="beloeb" placeholder="fx 22.000" aria-describedby="behov-svar">
+              <p class="hero__behov-svar" id="behov-svar" aria-live="polite"></p>
+            </div>
+          </div>
           <details class="forklaring forklaring--lys" id="hovedtal-forklaring-boks">
             <summary>Hvordan fremkommer tallet?</summary>
             <div class="niveauvaelger" data-niveauvaelger="hovedtal"></div>
@@ -545,6 +564,15 @@
             <!-- Farverne: første linje er den øverste graf, anden linje buffergrafen -->
             <ul class="forklaring-farver" id="farveforklaring" aria-label="Farverne i grafen over udbetalingen"></ul>
             <ul class="forklaring-farver forklaring-farver--buffer" id="farveforklaring-buffer" aria-label="Farverne i buffergrafen" hidden></ul>
+            <p class="graf-forklaring" id="spoegelse-note" hidden></p>
+            <!-- 043 US2: én ændring fra planen nu. Knapperne er data i app-laget (HVAD_HVIS). -->
+            <section class="hvad-hvis" id="hvad-hvis" aria-labelledby="hvad-hvis-titel" hidden>
+              <h3 id="hvad-hvis-titel">Hvad hvis …?</h3>
+              <p class="felt__hjaelp">Én ændring fra din plan nu. Den vises som en linje i grafen. Vil du kombinere to, så gem den første som scenarie og tryk igen.</p>
+              <div class="hvad-hvis__knapper" id="hvad-hvis-knapper"></div>
+              <ul class="hvad-hvis__hvorfor" id="hvad-hvis-hvorfor"></ul>
+              <details class="laes" data-laes="hvad_hvis"><summary></summary><div class="laes__tekst"></div></details>
+            </section>
             <!-- Grafens forklaring, mærker og tip samlet under "Sådan læser du grafen" (giver plads) -->
             <details class="laes" data-laes="graf"><summary></summary><div class="laes__tekst"></div>
               <p class="graf-forklaring" id="jaevn-forklaring" hidden></p>
@@ -638,6 +666,18 @@
                 <div id="bolig-advarsler" class="advarsler"></div>
               </div>
             </section>
+          </div>
+        </section>
+
+        <!-- 043 US1/US3: dine gemte scenarier som kort og side om side -->
+        <section class="panel" id="scenarier-panel" aria-labelledby="scenarier-titel" hidden>
+          <h2 class="panel__titel"><span class="panel__knap" id="scenarier-titel">Dine scenarier</span></h2>
+          <div class="panel__indhold">
+            <div class="scenarie-kort" id="scenarie-kort"></div>
+            <h3 id="side-om-side-titel">Side om side</h3>
+            <div class="tabel-rul" id="side-om-side"></div>
+            <p class="felt__hjaelp" id="side-om-side-note">✓ markerer den bedste værdi i rækken. Det er information, ikke rådgivning: mest om måneden kan betyde mindre tilbage til sidst.</p>
+            <details class="laes" data-laes="scenarier"><summary></summary><div class="laes__tekst"></div></details>
           </div>
         </section>
       </div>
