@@ -960,7 +960,8 @@ def din_fremtid(svar_json: str, idag: str) -> dict:
         "uden_pension": round(r.uden_pension.netto),
         "depot": {n: {"alder": [round(a) for a, _ in r.forloeb[n]], "depot": [round(d) for _, d in r.forloeb[n]]}
                   for n in NIVEAUER},
-        "en_ting": {"ekstra": round(r.en_ting["ekstra"]), "mere": round(r.en_ting["mere"])},
+        "en_ting": {"ekstra": round(r.en_ting["ekstra"]), "mere": round(r.en_ting["mere"]),
+                    "mere_niveau": {n: round(v) for n, v in r.en_ting["mere_niveau"].items()}},
         "afkast": {"kilde": saet.kilde, "dato": saet.vaerdi["udgivet"]},
         "forenklinger": [{"titel": x.titel, "beskrivelse": x.beskrivelse, "betydning": x.betydning}
                          for x in register.forenklinger() if f"forenkling:{x.id}" in r.flag],
