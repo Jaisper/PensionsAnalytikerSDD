@@ -56,6 +56,9 @@ inventar = [
   "Ung: løn over livet og pension fra arbejdsgiveren",
   "Ung: pensionen efter skat med folkepension og modregning",
   "Hvis din partner dør: efterlevelsespension, enlig-satser, afdødes pensioner, arv og boafgift",
+  "Scenarier: gem, sammenlign og forskellen",
+  "Hvad hvis: én ændring ad gangen",
+  "Kan du leve af det lave beløb: dit behov pr. måned",
 ]
 
 [[emne]]
@@ -814,3 +817,36 @@ advarsler = []
 niveau1 = "Tallet er det, du har at leve for hver måned som pensionist. Skatten er trukket fra. Folkepension og ATP er med. Har du en stor pension selv, får du mindre i tillæg til folkepensionen. Det kaldes modregning. Derfor giver en krone mere i pension ikke en krone mere at leve for. Alle tal er i dagens kroner."
 niveau2 = "Vi regner med det første hele år, hvor du får folkepension. Hele pensionen fra arbejdsgiveren bliver til en livsvarig pension. Vi regner som for en enlig med en gennemsnitlig kommuneskat. Folkepensionen og skattens grænser stiger med lønnen. Det lave og det høje tal viser et dårligt og et godt afkast. Én ting, der flytter mest, viser, hvad en fast ekstra opsparing hver måned fra nu giver."
 niveau3 = "Udbetalingen regnes af beregningskernen: personskat (personskatteloven), folkepension med grundbeløb, pensionstillæg og modregning efter indtægtsgrundlaget (lov om social pension), ældrecheck og ATP. Livsvarig ydelse = annuitet over beregningshorisonten med pensionens forventede afkast. Satserne reguleres med den reale lønvækst; inflationen er nul, så alt er i dagens kroner. Modregningen er pensionstillæg og ældrecheck før skat uden pensionen minus med pensionen."
+
+[[emne]]
+id = "scenarier"
+titel = "Dine scenarier"
+inventar = ["Scenarier: gem, sammenlign og forskellen"]
+registerposter = []
+advarsler = []
+visninger = ["scenarier"]
+niveau1 = "Et scenarie er et billede af din plan, som du gemmer. Du kan gemme tre. Når du ændrer noget, ser du forskellen til A. Forskellen er det faste beløb om måneden efter skat. Vi viser også, hvad der er tilbage til sidst. Alle tal er i dagens kroner."
+niveau2 = "Et scenarie gemmer alle dine svar og valg. Det regnes én gang og ændrer sig ikke, når du ændrer din plan nu. Vi regner det igen, hvis du åbner en gemt fil, fordi reglerne kan have ændret sig. Tabellen side om side viser det faste beløb, årene med udbetaling, skat, folkepension og det, der er tilbage. Et flueben markerer den bedste værdi i hver række. Det er ikke en anbefaling: mest om måneden kan betyde mindre tilbage."
+niveau3 = "Forskellene regnes i beregningskernen som B minus A for hvert nøgletal (sammenligning.py). Det faste beløb er det laveste jævne beløb pr. måned i dagens kroner, som hovedtallet. Skatten er indkomstskat og skat af opsparing fra beregningens første år til planens slutning, ganget med realfaktoren. Folkepension og tillæg er før skat. Tilbage til sidst er opsparingen uden for pension ved planens slutning. Lavt afkast er branchestandardens lave forløb eller afkastet et procentpoint lavere med egne forventninger."
+
+[[emne]]
+id = "hvad_hvis"
+titel = "Hvad hvis …?"
+inventar = ["Hvad hvis: én ændring ad gangen"]
+registerposter = []
+advarsler = []
+visninger = ["hvad_hvis"]
+niveau1 = "Hver knap ændrer én ting i din plan. Din plan før gemmes som A. Så kan du se forskellen. Vil du prøve to ting sammen, så gem den første og tryk igen. En grå knap kan ikke bruges. Teksten under den siger hvorfor."
+niveau2 = "Stop et år senere eller tidligere flytter din stopalder. Udskyd folkepension giver et år mere med opsat folkepension. Lavt afkast gemmes som et scenarie ved siden af, fordi det er en risiko og ikke et valg. Hver ændring regnes som en fuld plan."
+niveau3 = "Knapperne er data i app-laget (HVAD_HVIS: id, tekst, betingelse, ændring). En ændring valideres af kernen, før knappen kan bruges. Stopalderen kan ikke ligge før i år. Opsat folkepension følger lovens grænse for antal år. Lavt afkast er branchestandardens lave forløb eller afkastet et procentpoint lavere."
+
+[[emne]]
+id = "raadighedsbehov"
+titel = "Kan du leve af det lave beløb?"
+inventar = ["Kan du leve af det lave beløb: dit behov pr. måned"]
+registerposter = []
+advarsler = []
+visninger = ["raadighedsbehov"]
+niveau1 = "Skriv, hvad du har brug for om måneden efter skat. Vi ser på det lave afkast, ikke kun det forventede. Så ved du, om du klarer dig, hvis det går dårligt. Mangler der penge, siger vi hvor mange, og fra hvilken alder."
+niveau2 = "Vi sammenligner dit behov med det faste beløb ved lavt afkast, år for år fra du stopper. Mangler du penge i et år, viser vi det første år og den største mangel. Beløbet er i dagens kroner. Feltet er frivilligt."
+niveau3 = "Dækningen regnes i kernen (sammenligning.daekning) på det lave forløbs årlige faste beløb pr. måned i dagens kroner. Med branchestandarden er det det lave forløb, ellers afkastet et procentpoint lavere. Uden et lavt forløb bruges det forventede. Et år regnes som dækket ved højst en halv krones afvigelse."
