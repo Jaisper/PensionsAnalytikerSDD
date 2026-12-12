@@ -896,7 +896,8 @@ def fagkatalog() -> dict:
 def din_fremtid(svar_json: str, idag: str) -> dict:
     """Ung, din fremtid på 2 minutter (feature U01). Input: fødselsår og -måned ("ÅÅÅÅ-MM"), fag, evt. startløn og
     løn ved 40 år (kr. om måneden uden pension), om der er pension fra arbejdsgiveren og evt. procenten, om man
-    arbejder allerede, scenarie for folkepensionsalderen og evt. den ekstra opsparing pr. måned (`ekstra_maaned`). Alle beløb pr. måned i dagens kroner, afrundet."""
+    arbejder allerede, scenarie for folkepensionsalderen og evt. den ekstra opsparing pr. måned (`ekstra_maaned`)
+    og det, der allerede er sparet op (`startsaldo`). Alle beløb pr. måned i dagens kroner, afrundet."""
     from pensionskerne.fremtid import din_fremtid as kerne
     from pensionskerne.opsparing import NIVEAUER
 
@@ -931,7 +932,7 @@ def din_fremtid(svar_json: str, idag: str) -> dict:
         scenarie = "anbefaling" if data.get("scenarie") == "anbefaling" else "gaeldende"
         r = kerne(foedt, dato, str(data["fag"]), _satsaar(), startloen=beloeb("startloen"), loen_40=beloeb("loen_40"),
                   pensionsandel=andel, arbejder_allerede=bool(data.get("arbejder_allerede")), scenarie=scenarie,
-                  ekstra_maaned=beloeb("ekstra_maaned", "maaned_beloeb"))
+                  ekstra_maaned=beloeb("ekstra_maaned", "maaned_beloeb"), startsaldo=beloeb("startsaldo") or 0.0)
     except UgyldigtInput as e:
         return _fejl("ugyldigt_input", e.besked, e.felt)
     if r.henvis:
@@ -960,7 +961,7 @@ def din_fremtid(svar_json: str, idag: str) -> dict:
         "uden_pension": round(r.uden_pension.netto),
         "depot": {n: {"alder": [round(a) for a, _ in r.forloeb[n]], "depot": [round(d) for _, d in r.forloeb[n]]}
                   for n in NIVEAUER},
-        "en_ting": {"ekstra": round(r.en_ting["ekstra"]), "mere": round(r.en_ting["mere"]),
+        "en_ting": {"ekstra": round(r.en_ting["ekstra"]), "startsaldo": round(r.en_ting["startsaldo"]), "mere": round(r.en_ting["mere"]),
                     "mere_niveau": {n: round(v) for n, v in r.en_ting["mere_niveau"].items()}},
         "afkast": {"kilde": saet.kilde, "dato": saet.vaerdi["udgivet"]},
         "forenklinger": [{"titel": x.titel, "beskrivelse": x.beskrivelse, "betydning": x.betydning}

@@ -138,12 +138,14 @@ class Loenkurve:
 # ── Depot (FR-002) ───────────────────────────────────────────────────────────
 
 def depot(kurve: Loenkurve, andel: float, atp_aar: float, real_pr_aar: list[float], alder_m: int, start_m: int,
-          slut_m: int, vaekst_m: int, ekstra_maaned: float = 0.0) -> tuple[float, list[tuple[float, float, float]]]:
+          slut_m: int, vaekst_m: int, ekstra_maaned: float = 0.0,
+          startsaldo: float = 0.0) -> tuple[float, list[tuple[float, float, float]]]:
     """Depotet måned for måned i dagens kroner. Indbetaling sidst i måneden = løn × andel − ATP-bidraget (ATP regnes
     af kernen), fra første job (`start_m`) til folkepensionsalderen (`slut_m`), plus `ekstra_maaned` fra nu;
-    afkastet fortsætter til `vaekst_m` (udbetalingens start). Måneder regnes fra fødslen.
+    afkastet fortsætter til `vaekst_m` (udbetalingens start). `startsaldo` står i depotet fra i dag. Måneder regnes
+    fra fødslen.
     Returnerer depotet og (alder, løn pr. år, depot) ved hver hel alder."""
-    saldo, punkter = 0.0, []
+    saldo, punkter = float(startsaldo), []
     for m in range(alder_m, vaekst_m):
         k = (m - alder_m) // MAANEDER
         saldo *= (1 + real_pr_aar[min(k, len(real_pr_aar) - 1)]) ** (1 / MAANEDER)
@@ -234,11 +236,12 @@ class DinFremtid:
 def din_fremtid(foedselsdato: date, beregningsdato: date, fag_id: str, satsaar: int, *,
                 startloen: float | None = None, loen_40: float | None = None, pensionsandel: float | None = None,
                 arbejder_allerede: bool = False, scenarie: str = "gaeldende",
-                ekstra_maaned: float | None = None) -> DinFremtid:
+                ekstra_maaned: float | None = None, startsaldo: float = 0.0) -> DinFremtid:
     """Pensionen om måneden efter skat i dagens kroner, lav/forventet/høj, og "én ting, der flytter mest" (U01).
     `startloen` og `loen_40` er månedsløn uden pension; `pensionsandel` er en brøk (0 = ingen arbejdsgiverpension).
     `ekstra_maaned`: den ekstra opsparing pr. måned fra nu i "Spar ekstra op" (den samlede ung-side); None =
-    registrets beløb (`ung.ekstra_opsparing`)."""
+    registrets beløb (`ung.ekstra_opsparing`). `startsaldo`: det, der allerede er sparet op; det tæller med i "mere
+    om måneden" sammen med den ekstra opsparing (produktejer 2026-12-12)."""
     o = Regelopslag(satsaar, beregningsdato.year, 0.0)
     alder_m = (beregningsdato.year - foedselsdato.year) * MAANEDER + beregningsdato.month - foedselsdato.month
     if foedselsdato < FOERSTE_UNG or alder_m // MAANEDER > u("ung.maks_alder"):
@@ -250,6 +253,8 @@ def din_fremtid(foedselsdato: date, beregningsdato: date, fag_id: str, satsaar: 
                                       f"{g['loen_max_maaned']:,} kr.".replace(",", "."))
     if ekstra_maaned is not None and ekstra_maaned < 0:
         raise UgyldigtInput("maaned_beloeb", "Beløbet kan ikke være negativt")
+    if startsaldo < 0:
+        raise UgyldigtInput("startsaldo", "Beløbet kan ikke være negativt")
     if pensionsandel is not None and not 0 <= pensionsandel <= g["pension_max"]:
         raise UgyldigtInput("pensionsandel", f"Skriv en procent mellem 0 og {round(g['pension_max'] * 100)}")
     f = fag(fag_id)
@@ -298,11 +303,14 @@ def din_fremtid(foedselsdato: date, beregningsdato: date, fag_id: str, satsaar: 
         modregning[n] = max(0.0, uden.offentlige_brutto - pension[n].offentlige_brutto)
         kerneflag += fl
     ekstra = u("ung.ekstra_opsparing") / MAANEDER if ekstra_maaned is None else ekstra_maaned
-    # Hvor meget mere om måneden med den ekstra opsparing, for hvert afkast (produktejer 2026-12-10).
+    # Hvor meget mere om måneden med den ekstra opsparing og det, der allerede er sparet op, for hvert afkast
+    # (produktejer 2026-12-10 og 2026-12-12).
     mere = dict.fromkeys(NIVEAUER, 0.0)
-    if ekstra > 0:
+    if ekstra > 0 or startsaldo > 0:
+        if startsaldo > 0:
+            o.marker("forenkling:ung_startsaldo_som_ekstra")
         for n in NIVEAUER:
-            saldo_ekstra, _ = depot(kurve, andel, atp, stier[n], alder_m, start_m, slut_m, vaekst_m, ekstra)
+            saldo_ekstra, _ = depot(kurve, andel, atp, stier[n], alder_m, start_m, slut_m, vaekst_m, ekstra, startsaldo)
             med_ekstra, _ = udbetaling(saldo_ekstra, foedselsdato, start_alder, stier[n][-1], vaekst, satsaar,
                                        beregningsdato)
             mere[n] = med_ekstra.netto - pension[n].netto
@@ -313,5 +321,5 @@ def din_fremtid(foedselsdato: date, beregningsdato: date, fag_id: str, satsaar: 
         udbetaling_alder=start_alder, start_job=start_job, startloen=kurve(start_job), loen_40=kurve(ALDER_40),
         pensionsandel=andel, egne=egne, loen=loen, depot=depoter,
         forloeb=forloeb, pension=pension, modregning=modregning, uden_pension=uden,
-        en_ting={"ekstra": ekstra, "mere": mere["forventet"], "mere_niveau": mere},
+        en_ting={"ekstra": ekstra, "startsaldo": startsaldo, "mere": mere["forventet"], "mere_niveau": mere},
         flag=tuple(dict.fromkeys([*o.flag, *kerneflag])), sporing=tuple(o.brugt))

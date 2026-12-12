@@ -90,6 +90,7 @@ const fagId = () => {
   return fagListe.some((f) => f.id === id) ? id : "";
 };
 const ekstra = () => heltal($("#beloeb").value) || "0";
+const opsparet = () => heltal($("#startsaldo").value) || "0";
 
 function fremtidSvar() {
   return {
@@ -102,6 +103,7 @@ function fremtidSvar() {
     arbejder_allerede: $("#arbejder").checked,
     scenarie: $("#scenarie").value,
     ekstra_maaned: ekstra(),
+    startsaldo: opsparet(),
   };
 }
 
@@ -109,7 +111,7 @@ function ungSvar() {
   return {
     foedt: foedt(),
     maaned_beloeb: ekstra(),
-    startsaldo: heltal($("#startsaldo").value) || "0",
+    startsaldo: opsparet(),
     horisont: HORISONTER[$("#horisont").value](),
     scenarie: $("#scenarie").value,
     bankrente_pct: decimaltal($("#bankrente").value),
@@ -262,8 +264,12 @@ function tegnFremtidTabel(d) {
 /* ── Spar ekstra op (U08): rente-på-rente på den ekstra opsparing ──────────────────────────────── */
 function tegnEkstra(d, u) {
   const e = d.en_ting;
-  $("#fremtid-en-ting").textContent = e.ekstra > 0
-    ? `Så får du ca. ${kr(e.mere_niveau[niveau()])} mere om måneden som pensionist, efter skat og modregning`
+  // Både det månedlige beløb og det, der allerede er sparet op, tæller med (produktejer 2026-12-12).
+  const dele = [e.ekstra > 0 && `de ${kr(e.ekstra)} om måneden`,
+    e.startsaldo > 0 && `de ${kr(e.startsaldo)}, du allerede har sparet op`].filter(Boolean);
+  $("#fremtid-en-ting").textContent = dele.length
+    ? `Så får du ca. ${kr(e.mere_niveau[niveau()])} mere om måneden som pensionist, efter skat og modregning, `
+      + `med ${dele.join(" og ")}`
     : "Skriv et beløb, så ser du, hvad det giver som pensionist";
   const h = u.horisont;
   const f = u.forloeb[niveau()];

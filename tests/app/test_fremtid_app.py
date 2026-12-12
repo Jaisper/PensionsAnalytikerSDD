@@ -91,3 +91,11 @@ def test_en_ting_for_hvert_afkast():
     m = fremtid()["data"]["en_ting"]["mere_niveau"]
     assert set(m) == {"lav", "forventet", "hoej"} and all(isinstance(v, int) for v in m.values())
     assert m["lav"] < m["forventet"] < m["hoej"]
+
+
+def test_opsparet_fra_siden_taeller_med():
+    uden = fremtid(ekstra_maaned="0")["data"]["en_ting"]
+    med = fremtid(ekstra_maaned="0", startsaldo="50.000")["data"]["en_ting"]
+    assert uden["mere"] == 0 and med["startsaldo"] == 50000 and med["mere"] > 0
+    fejl = fremtid(startsaldo="-5")
+    assert fejl["ok"] is False and fejl["fejl"]["felt"] == "startsaldo"
