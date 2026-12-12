@@ -9,6 +9,9 @@ Borgeren indlæser sin rapport fra PensionsInfo eller udfylder en kort guide. V�
 hvad borgeren kan forvente at få udbetalt om måneden efter skat. Det finder den plan for udbetalingerne,
 der giver det højeste faste beløb, og forklarer, hvordan tallet er regnet.
 
+Unge op til 35 år har deres egen side, [/ung/](https://jaisper.github.io/PensionsAnalytikerSDD/ung/). Den viser
+deres pensionsfremtid ud fra fag og løn og, hvad rente-på-rente gør ved en ekstra opsparing.
+
 ## Privatliv
 
 - **Alt kører i browseren.** Beregningen og PDF-aflæsningen er Python, som kører i browseren via
@@ -44,9 +47,20 @@ der giver det højeste faste beløb, og forklarer, hvordan tallet er regnet.
 - **Faldende udbetalinger:** en equalizer med en skyder pr. bånd på fem år fra stopalderen. Man kan bruge
   mere i de første år og mindre senere, stadig uden lån. Den bedste plan finder det højeste beløb i
   første bånd (033).
+- **Planens slutning:** planen kan slutte ved en valgt alder og have penge tilbage til sidst (040).
+- **Opdelt ratepension:** én ratepension kan deles i op til tre udbetalingsforløb (042).
+- **Bolig:** ejendomsværdiskat, grundskyld og indefrysning. Derudover lån og rentefradrag, boligens værdi og
+  prisudvikling, salg og flytning, leje og boligydelse, lån i friværdien, andelsbolig, boliger i udlandet og
+  lånestrategier for helårsboligen (014a–k).
+- **Hvis en af jer dør:** det faste beløb for den efterlevende med enlig-satser, efterlevelsespension,
+  afdødes pensioner og arv (022).
 - "Hvornår kan jeg stoppe?" og "Hvor skal næste krone hen?" (017, 021).
+- Satsår 2026 og 2027 med hvert års egne satser (044).
 
 **Usikkerhed**
+- Som udgangspunkt regnes der som pensionsselskaberne. Det sker efter F&P's henstilling om
+  pensionsprognoser med Rådet for Afkastforventningers forudsætninger og tre forløb: højt, forventet og lavt.
+  Egne forventninger kan vælges (035–037).
 - Spænd for afkast (±1 procentpoint) og inflation (±0,5 procentpoint) (018).
 - Levetid som scenarie: planen til 85 og 95 år (019).
 - Afkast pr. år med "dårlige år først" (023a).
@@ -57,7 +71,10 @@ der giver det højeste faste beløb, og forklarer, hvordan tallet er regnet.
 - Søjler med "Fra din buffer" og "Sættes til side", og bufferens ind, ud og saldo år for år (027, 029).
 - Forklaring i tre niveauer, skift mellem nominelle beløb og dagens kroner, udskrift og eksport til
   rådgiveren (020).
-- Forsikringer fra rapporten under "Hvis du bliver syg eller dør" (031).
+- **Scenarier:** op til tre gemte planer som linjer i grafen og side om side. "Hvad hvis …?"-knapperne
+  laver én ændring ad gangen, og et behov pr. måned holdes op mod lavt afkast (043a).
+- Forsikringer fra rapporten under "Hvis du bliver syg eller dør", med beløb efter skat (031, 034).
+- "Sådan fungerer løsningen": metodebeskrivelsen og udviklingsmetoden som sider i løsningen (039, 041).
 - WCAG 2.2 AA. axe-core kører i browsertestene.
 
 ## Principper
@@ -89,17 +106,20 @@ PensionsInfo-PDF ──► pdfimport ──► guide (svar) ──► pensionske
 | Sti | Indhold |
 |---|---|
 | `src/pensionskerne/` | Beregningskernen. Ren Python uden afhængigheder og med én offentlig funktion, `beregn` |
-| `src/pensionskerne/register/` | Alle satser for året (`2026.toml`) med kilde og status, plus kommuneskatter og forenklinger. 65 af 66 satser er verificeret mod primærkilder |
-| `src/pensionskerne/regler/` | Ét modul pr. lovområde (skat, folkepension, ydelser, aktier, udbetalingsalder, opsat pension, løn). Rene funktioner uden tal; satserne læses fra registret |
+| `src/pensionskerne/register/` | Satserne pr. år (`2026.toml`, `2027.toml`) med kilde og status, kommuneskatter, forenklinger, boligpriser og Ungs løn- og fagdata. 2026: 129 af 142 poster er verificeret mod primærkilder; 2027: alle 37 |
+| `src/pensionskerne/regler/` | Ét modul pr. lovområde (skat, folkepension, ydelser, aktier, udbetalingsalder, opsat pension, løn, ejendomsskat, boligsalg, boligydelse, udland). Rene funktioner uden tal; satserne læses fra registret |
 | `src/pensionskerne/fremskrivning.py` | År-for-år-fremskrivningen, inklusive bufferens fastpunkt |
 | `src/pensionskerne/jaevn.py`, `optimering.py` | Det faste beløb og søgningen efter den bedste plan |
+| `src/pensionskerne/prognose.py` | Branchestandardens tre forløb (035) |
+| `src/pensionskerne/efterladte.py`, `boligstrategi.py`, `sammenligning.py` | Hvis en af jer dør (022), lånestrategier (014i) og scenariernes nøgletal og forskelle (043) |
+| `src/pensionskerne/fremtid.py`, `opsparing.py` | Ung: din fremtid ud fra fag og løn (U01) og rente-på-rente (U08) |
 | `src/pensionsoverblik/` | Brugerfladen: statisk HTML, CSS og JS uden build. `app.py` er indgangspunktet, som kører i en web worker via Pyodide. Visningslaget omformaterer kun kernens tal |
 | `src/pensionsoverblik/pdfimport/` | Lokal, deterministisk parser til PensionsInfo-rapporten. Intet skrives til disk eller logs |
 | `scripts/byg_side.py` | Bygger den statiske side til `_site/` |
 | `scripts/pyodide_laas.toml` | Låste versioner af Pyodide og pakkerne med SHA-256 |
 | `scripts/scan_historik.py` | Scanner git-historikken for persondata før push |
 | `specs/NNN-*/` | Én mappe pr. feature: `spec.md`, `plan.md`, `tasks.md` og eventuelt research, datamodel og kontrakt |
-| `docs/` | [Domænegrundlag og legacy-afvigelser](docs/domaene/beregningskerne.md), [roadmap](docs/roadmap.md), [modning](docs/modning.md) og [designretning](docs/ux/designretning.md) |
+| `docs/` | [Metodebeskrivelsen](docs/metode.md), [udviklingsmetoden](docs/udviklingsmetode.md), [branchestandardens metode](docs/branchestandard-metode.md), [domænegrundlag og legacy-afvigelser](docs/domaene/beregningskerne.md), [roadmap](docs/roadmap.md), [modning](docs/modning.md) og [designretning](docs/ux/designretning.md) |
 | `legacy/` | Den oprindelige løsning (tag `legacy-v1`). **Kun reference og orakel**, se nedenfor |
 
 `src/` må kun importere standardbiblioteket, projektets egne pakker og pdfplumber/pdfminer, fordi
@@ -126,7 +146,7 @@ PENSIONSINFO_RAPPORT=<sti til PDF> uv run pytest -k rigtig
 
 ## Tests
 
-Ca. 1.000 tests: 880 i CPython-suiten og 139 browsertests.
+Ca. 1.980 tests: 1.708 i CPython-suiten og 273 browsertests.
 
 | Mappe | Hvad den tester |
 |---|---|
@@ -137,6 +157,7 @@ Ca. 1.000 tests: 880 i CPython-suiten og 139 browsertests.
 | `tests/optimering/` | Den bedste plan |
 | `tests/kontrakt/` | Grænser: ingen AI, kun tilladte pakker i browseren, kernens offentlige API og validering af input |
 | `tests/app/` | Visningslaget og PDF-aflæsningen mod syntetiske rapporter |
+| `tests/ung/` | Ung: fremtid, løn og rente-på-rente |
 | `tests/browser/` | Den byggede side i Chromium (Playwright): Pyodide mod CPython, tilgængelighed og brugerforløb |
 | `tests/ydeevne/` | Beregningen tager under 100 ms |
 
@@ -178,9 +199,25 @@ Fra `main` udgives siden på GitHub Pages.
 | [031 Dine forsikringer](specs/031-risikodaekninger/) | Dækninger ved død, tab af arbejdsevne, kritisk sygdom og sundhed fra rapporten |
 | [032 "Finder bedste plan …"](specs/032-finder-plan/) | Tekst i stedet for talrullen under søgningen |
 | [033 Faldende udbetalinger](specs/033-faldende-udbetalinger/) | En equalizer med en procent pr. bånd på fem år fra stopalderen: mere i de første år, mindre senere |
+| [014 Bolig og friværdi](specs/014-bolig/) | 014a boligskatter, b lån, c salg og flytning, d lån i friværdien, e værdi og prisudvikling, f leje og boligydelse, g udland, h andelsbolig, i og k lånestrategier og boligskattegæld. SC-003 venter på tal fra en låneberegner |
+| [022 Hvis en af jer dør](specs/022-efterladte/) | Det faste beløb for den efterlevende |
+| [034 Forsikringer efter skat](specs/034-forsikringer-efter-skat/) | Kort med beløb efter skat pr. situation |
+| [035 Branchestandard](specs/035-branchestandard/) | Prognose som pensionsselskaberne med tre forløb; 035b som standard; 035c bufferens afkast |
+| [036 Den bedste plan: status](specs/036-bedste-plan-status/) | Én statuslinje for den bedste plan; egne forventninger vælges i guiden |
+| [037 Partnerne hver for sig](specs/037-partner-uafhaengig/) | Egen fordeling, eget afkast og eget grundlag pr. partner |
+| [039 Metoden i løsningen](specs/039-metode-i-loesningen/) | Metodebeskrivelsen som side i løsningen |
+| [040 Planens slutning](specs/040-planens-slutning/) | Slutalder og penge tilbage til sidst |
+| [041 Udviklingsmetoden](specs/041-udviklingsmetode/) | Sådan udvikles løsningen, til revisionen |
+| [042 Opdelt ratepension](specs/042-opdelt-ratepension/) | Flere udbetalingsforløb fra én ratepension, også i den bedste plan |
+| [043 Scenarier og visualisering](specs/043-scenarier-og-visualisering/) | 043a: gem og sammenlign, "Hvad hvis …?" og dit behov. 043b udestår |
+| [044 Satsår 2027](specs/044-satsaar-2027/) | Satserne for 2027 |
+| [U00 Ung](specs/U00-ung/) | Produktspec for siden til unge |
+| [U01 Din fremtid](specs/U01-din-fremtid/) | Din pensionsfremtid på to minutter ud fra fag og løn |
+| [U08 Rente-på-rente](specs/U08-rente-paa-rente/) | Spar ekstra op og se, hvad det giver |
 
-**Specificeret, ikke bygget:** [014 Bolig og friværdi](specs/014-bolig/), [015 Arv](specs/015-arv/),
-[016 Monte Carlo](specs/016-monte-carlo/) og [022 Hvad hvis min partner dør?](specs/022-efterladte/).
+**Specificeret, ikke bygget:** [015 Arv](specs/015-arv/), [016 Monte Carlo](specs/016-monte-carlo/),
+[023b Afkast pr. aktivtype](specs/023-afkast-pr-aar/) og 043b. 043b omfatter "Hvad hvis"-knapperne for bedste
+plan, opdeling, partnerens død og boligstrategi samt pengestrømmen for ét år.
 Rækkefølgen og idéerne står i [roadmap.md](docs/roadmap.md) og [modning.md](docs/modning.md).
 
 ## Arbejdsgang
