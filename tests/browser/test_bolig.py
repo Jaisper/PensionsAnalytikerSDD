@@ -622,6 +622,17 @@ def test_laanestrategier(side):
     side.set_viewport_size({"width": 360, "height": 800})
     side.wait_for_function("() => document.documentElement.scrollWidth <= 360", timeout=5000)
     side.set_viewport_size({"width": 1280, "height": 900})
+    # Produktejer 2026-12-12: strategierne står i rækker, ikke i kolonner, og etiketterne brydes ikke ord for ord.
+    layout = side.evaluate("""() => {
+      const kort = [...document.querySelectorAll('.strategi-kort')].map((k) => k.getBoundingClientRect());
+      const dt = [...document.querySelectorAll('.strategi-kort dt')];
+      return {venstre: new Set(kort.map((k) => Math.round(k.left))).size,
+              stigende: kort.every((k, i) => i === 0 || k.top >= kort[i - 1].bottom),
+              linjer: Math.max(...dt.map((d) => { const r = document.createRange(); r.selectNodeContents(d);
+                                                  return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; }))};
+    }""")
+    assert layout["venstre"] == 1 and layout["stigende"], layout
+    assert layout["linjer"] <= 2, layout   # skriften er bredere på CI (Linux) end lokalt
     bedste = side.evaluate("tilstand.boligstrategier.data.bedste")
     navn = side.evaluate("tilstand.boligstrategier.data.strategier.find((s) => s.id === tilstand.boligstrategier.data.bedste).navn")
     assert bedste != "behold"
