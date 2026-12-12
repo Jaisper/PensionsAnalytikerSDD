@@ -93,6 +93,21 @@ def test_ekstra_beloeb_flytter_begge_svar(ung):
     assert ung.text_content("#ung-hovedtal") != ekstra and ung.text_content("#fremtid-hovedtal") == hovedtal
 
 
+def test_opsparet_flytter_mere_om_maaneden(ung):
+    # Produktejer 2026-12-12: det, der allerede er sparet op, tæller med i "Så får du X mere", og teksten siger det.
+    foer = ung.text_content("#fremtid-en-ting")
+    hovedtal = ung.text_content("#fremtid-hovedtal")
+    ung.fill("#startsaldo", "50000")
+    ung.wait_for_function("f => document.querySelector('#fremtid-en-ting').textContent !== f && "
+                          "document.body.dataset.fremtid === 'klar'", arg=foer)
+    tekst = ung.text_content("#fremtid-en-ting")
+    assert "om måneden og de 50.000 kr., du allerede har sparet op" in tekst
+    assert ung.text_content("#fremtid-hovedtal") == hovedtal   # hovedtallet er uden
+    ung.fill("#beloeb", "0")
+    ung.wait_for_function("f => document.querySelector('#fremtid-en-ting').textContent !== f", arg=tekst)
+    assert ung.text_content("#fremtid-en-ting").endswith("med de 50.000 kr., du allerede har sparet op")
+
+
 def test_rettelse_er_din_egen_og_regner_forfra(ung):
     foer = ung.text_content("#fremtid-hovedtal")
     ung.fill("#pension-pct", "20")
