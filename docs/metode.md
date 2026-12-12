@@ -6,8 +6,9 @@ uafhængig gennemgang.
 
 <!-- teknisk -->
 
-**Gælder for**: `main` pr. 2026-11-24 (commit `9e54f6e`), satsår 2026. Dokumentet beskriver koden, som
-den er. Ændres koden, skal dokumentet følge med.
+**Gælder for**: `main` pr. 2026-11-24 (commit `9e54f6e`), satsår 2026. Afsnit 8 (bufferens afkast, 035c),
+10.7 (scenarier, 043a) og 12.2 er ajourført 2026-12-12. Dokumentet beskriver koden, som den er. Ændres koden,
+skal dokumentet følge med.
 
 <!-- /teknisk -->
 
@@ -28,7 +29,7 @@ den er. Ændres koden, skal dokumentet følge med.
 | [`.specify/memory/constitution.md`](../.specify/memory/constitution.md) | Forfatningen: de principper, al kode skal følge (fx Princip I, III og XI nedenfor) |
 | [`docs/domaene/beregningskerne.md`](domaene/beregningskerne.md) | Lovgrundlaget pr. regel, afvigelser fra den tidligere løsning (A1–A14) og noter pr. feature |
 | [`docs/branchestandard-metode.md`](branchestandard-metode.md) | Prognosemetoden "som pensionsselskaberne" (F&P's henstilling) i detaljer |
-| [`specs/NNN-*/spec.md`](../specs/) | Krav, afklaringer og beslutninger pr. feature (001–038) |
+| [`specs/NNN-*/spec.md`](../specs/) | Krav, afklaringer og beslutninger pr. feature (001–044 og Ung U00–U08) |
 
 Henvisninger som `fremskrivning.py:223` peger på en fil og en linje i koden.
 
@@ -984,8 +985,12 @@ Metoden er beskrevet i detaljer i projektets dokumentation<!-- teknisk --> ([`do
    taleksempel (bilag 2) med en nøjagtighed på 10⁻⁹<!-- teknisk --> (`tests/golden/test_branchestandard_bilag2.py`)<!-- /teknisk -->.
 4. **Trin 3**: stierne omregnes til afkast efter PAL-skat, og den almindelige fremskrivning (afsnit 6) køres
    tre gange med ordningens forløb. Skat, ydelser og udjævning er de samme.
-5. **Inflation og regulering**: Rådets langsigtede inflation for hele forløbet (en forenkling<!-- teknisk -->, `branchestandard_en_inflation`<!-- /teknisk -->). Bufferen og opsparing uden for pension følger det forventede afkast
-   (en forenkling<!-- teknisk -->, `branchestandard_opsparing_fast_afkast`<!-- /teknisk -->).
+5. **Inflation og regulering**: Rådets langsigtede inflation for hele forløbet (en forenkling<!-- teknisk -->, `branchestandard_en_inflation`<!-- /teknisk -->).
+6. **Bufferen og opsparing uden for pension** er ikke omfattet af henstillingen (035c). Uden et eget afkast
+   vokser de med Rådets langsigtede afkast for obligationer efter investeringsomkostninger og PAL-skat<!-- teknisk -->
+   (registerposten `branchestandard.buffer_aktivklasse`, status sekundær)<!-- /teknisk -->, det samme i alle tre forløb.
+   Borgeren får det at vide ved beløbet, når der er noget i bufferen. Har borgeren selv angivet et afkast,
+   vokser de med det (en forenkling<!-- teknisk -->, `branchestandard_opsparing_fast_afkast`<!-- /teknisk -->).
 
 Hovedtallet er udbetalingen ved forventet afkast. Højt og lavt afkast vises som et spænd ved hovedtallet.
 Udbetalingen ved lavt afkast er beløbet efter skat, når 5 %-**forløbet** regnes igennem. Det er ikke
@@ -1125,6 +1130,36 @@ Svaret er det faste beløb før og efter for den efterlevende og de vigtigste æ
 højere end før, fordi afdødes pensioner kommer oveni. ATP Livslang Pension ophører, og kommunens
 efterlevelseshjælp er ikke med (forenklinger).
 
+### 10.7 Scenarier og "Hvad hvis …?" (043a<!-- teknisk -->, `sammenligning.py`<!-- /teknisk -->)
+
+Borgeren kan gemme op til tre planer som scenarier (A, B og C). Et scenarie er alle borgerens svar og valg, som de
+var, da det blev gemt. Det regnes én gang af kernen og ændrer sig ikke, når planen ændres bagefter. Scenarierne kan
+gemmes i den krypterede fil (afsnit 2.5) og regnes da om med reglerne for i år, når filen åbnes.
+
+For hver plan regner kernen nøgletal i dagens kroner:
+
+- det faste beløb pr. måned efter skat (som hovedtallet, afsnit 6.7) og beløbet år for år;
+- første og sidste år i udjævningen;
+- skat (indkomstskat og skat af opsparing) fra beregningens første år til planens slutning;
+- folkepension og pensionstillæg før skat i samme periode;
+- opsparing uden for pension ved planens slutning;
+- det faste beløb ved lavt afkast: branchestandardens lave forløb (afsnit 8) eller, med egne forventninger,
+  afkastet 1 procentpoint lavere (som 10.1).
+
+Forskellen mellem to planer er B minus A for hvert nøgletal og regnes i kernen, ikke på skærmen. Den er 0 for en
+plan sammenlignet med sig selv og skifter fortegn, når A og B byttes om<!-- teknisk --> (egenskabstest i
+`tests/golden/test_sammenligning.py`)<!-- /teknisk -->. Tabellen side om side markerer den bedste værdi i hver række.
+Det er information, ikke en anbefaling.
+
+"Hvad hvis …?"-knapperne ændrer én ting i planen: stopalderen ét år senere eller tidligere (kun med løn),
+folkepensionen udskudt ét år mere, eller lavt afkast. Planen før gemmes som scenarie, hvis den ikke er gemt.
+Lavt afkast gemmes som et scenarie ved siden af, fordi det er en risiko og ikke et valg. En ændring, som kernens
+validering afviser, kan ikke vælges, og borgeren får grunden at vide. Stopalderen kan ikke ligge før i år.
+
+Skriver borgeren sit behov om måneden efter skat, sammenlignes behovet år for år med det faste beløb
+ved lavt afkast. Mangler der penge, vises det første år og den største mangel. Et år regnes som dækket ved højst
+en halv krones afvigelse.
+
 ---
 
 ## 11. Fra resultat til skærm
@@ -1159,7 +1194,7 @@ løsningen")<!-- teknisk --> ([udviklingsmetode.md](udviklingsmetode.md))<!-- /t
 
 ### 12.2 Test
 
-Ca. 1.000 almindelige tests og 187 browsertests<!-- teknisk --> (`uv run pytest` og `uv run pytest -m browser`)<!-- /teknisk -->:
+Ca. 1.700 almindelige tests og 270 browsertests<!-- teknisk --> (`uv run pytest` og `uv run pytest -m browser`)<!-- /teknisk -->:
 
 | Type | Indhold |
 |---|---|
