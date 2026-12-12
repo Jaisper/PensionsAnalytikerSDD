@@ -316,10 +316,10 @@ kilde = "Feature 014h, research-014h R702"
 id = "ung_startsaldo_som_ekstra"
 omfang = "markeret"
 titel = "Det, du allerede har sparet op"
-beskrivelse = "Det, du allerede har sparet op, regnes som en del af den ekstra opsparing: med samme afkast, omkostninger og skat af afkastet."
+beskrivelse = "Det, du allerede har sparet op, regnes som en del af den ekstra opsparing: med samme afkast, omkostninger og skat af afkastet. Det tæller også med i, hvor meget mere du får om måneden som pensionist."
 begrundelse = "Pengene kan stå mange steder og kan flyttes. Vi spørger derfor ikke, hvor de står (produktejer 2026-12-09)."
 betydning = "Står pengene på en bankkonto, eller beskattes afkastet som aktie- eller kapitalindkomst, bliver beløbet et andet. Tabellen over fire slags opsparing viser forskellen."
-kilde = "Produktejer 2026-12-09"
+kilde = "Produktejer 2026-12-09 og 2026-12-12"
 
 [[forenkling]]
 id = "ung_aarlige_stier_fordelt_paa_maaneder"

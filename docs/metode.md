@@ -1092,8 +1092,9 @@ Borgeren kan skrive det beløb, der allerede er sparet op, uden at angive hvor (
 Beløbet står i opsparingen fra i dag, tæller med i det, borgeren selv har sparet op, og vokser med samme
 afkast som den ekstra opsparing. Det indgår også i sammenligningerne og i tabellen over bank, obligationer og
 aktier. Hvordan pengene faktisk beskattes, afhænger af, hvor de står (forenkling<!-- teknisk --> `ung_startsaldo_som_ekstra`<!-- /teknisk -->).
-Hvor meget mere borgeren får om måneden som pensionist, regnes kun af det
-månedlige beløb.
+Hvor meget mere borgeren får om måneden som pensionist, regnes af både det
+månedlige beløb og det, der allerede er sparet op (produktejer 2026-12-12). Begge lægges i
+pensionsdepotet og udbetales med resten af pensionen; teksten på siden siger, hvad der tæller med.
 
 Horisonten er som standard folkepensionsalderen for borgerens halvårgang. Den vedtagne alder har
 forrang. Ellers bruges den forventede alder med gældende indeksering (DREAM) eller Pensionskommissionens

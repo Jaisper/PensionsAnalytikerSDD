@@ -204,7 +204,7 @@ def test_ekstra_opsparing_er_borgerens_beloeb():
 
 def test_ingen_ekstra_opsparing_giver_intet_mere():
     r = din_fremtid(FOEDT, IDAG, "sygeplejerske", SATSAAR, ekstra_maaned=0)
-    assert r.en_ting == {"ekstra": 0, "mere": 0, "mere_niveau": {"lav": 0, "forventet": 0, "hoej": 0}}
+    assert r.en_ting == {"ekstra": 0, "startsaldo": 0, "mere": 0, "mere_niveau": {"lav": 0, "forventet": 0, "hoej": 0}}
 
 
 def test_negativ_ekstra_opsparing_afvises():
@@ -255,3 +255,25 @@ def test_en_ting_for_hvert_afkast():
     assert set(m) == {"lav", "forventet", "hoej"}
     assert m["forventet"] == r.en_ting["mere"]
     assert 0 < m["lav"] < m["forventet"] < m["hoej"]
+
+
+# ── Det opsparede tæller med i "mere om måneden" (produktejer 2026-12-12) ──────────────────────────
+
+def test_opsparet_taeller_med_i_mere():
+    uden = din_fremtid(FOEDT, IDAG, "sygeplejerske", SATSAAR, ekstra_maaned=500)
+    med = din_fremtid(FOEDT, IDAG, "sygeplejerske", SATSAAR, ekstra_maaned=500, startsaldo=50_000)
+    assert med.en_ting["startsaldo"] == 50_000 and uden.en_ting["startsaldo"] == 0
+    for n in ("lav", "forventet", "hoej"):
+        assert med.en_ting["mere_niveau"][n] > uden.en_ting["mere_niveau"][n]
+    assert med.pension["forventet"].netto == uden.pension["forventet"].netto   # hovedtallet er uden
+
+
+def test_kun_opsparet_giver_mere():
+    r = din_fremtid(FOEDT, IDAG, "sygeplejerske", SATSAAR, ekstra_maaned=0, startsaldo=50_000)
+    assert r.en_ting["ekstra"] == 0 and r.en_ting["mere"] > 0
+
+
+def test_negativ_opsparet_afvises():
+    with pytest.raises(UgyldigtInput) as e:
+        din_fremtid(FOEDT, IDAG, "sygeplejerske", SATSAAR, startsaldo=-1)
+    assert e.value.felt == "startsaldo"
