@@ -2,6 +2,7 @@
    Layout inspireret af velliv.dk; farver og identitet er vores egne. */
 
 :root {
+  --felt-bredde: 22.5rem;  /* én bredde for alle felter i guiden; et feltpar deler den */
   --petrol-950: #0c2731;
   --petrol-900: #123845;
   --petrol-700: #1f5566;
@@ -98,7 +99,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .felt > .felt__hjaelp { margin: 6px 0 0; }  /* hjælpeteksten står under feltet */
 .felt__fejl { color: var(--fejl); font-weight: 600; font-size: .95rem; margin: 6px 0 0; }
 .valgfri { font-weight: 400; color: var(--graa-600); }
-input[type="date"], input:not([type]), input[inputmode], select { font: inherit; width: 100%; max-width: 360px; padding: 11px 12px; border: 1.5px solid var(--graa-600); border-radius: 6px; background: var(--hvid); color: var(--tekst); min-height: 46px; }
+input[type="date"], input:not([type]), input[inputmode], select { font: inherit; width: 100%; max-width: var(--felt-bredde); padding: 11px 12px; border: 1.5px solid var(--graa-600); border-radius: 6px; background: var(--hvid); color: var(--tekst); min-height: 46px; }
 .felt--fejl input, .felt--fejl select { border-color: var(--fejl); border-width: 2px; }
 .valg { display: flex !important; align-items: center; gap: 10px; font-weight: 400 !important; padding: 6px 0; cursor: pointer; }
 .valg input { width: 20px; height: 20px; accent-color: var(--petrol-900); }
@@ -440,8 +441,15 @@ thead th { background: var(--graa-50); position: sticky; top: 0; }
 
 /* Feature 017: aldersfelter og "Hvornår kan jeg stoppe?" */
 .felt input.alder, .felt input.procent { max-width: 8rem; }
-.felt-par { display: flex; flex-wrap: wrap; gap: 0 24px; }
-.felt-par .felt { margin-bottom: 4px; }
+/* Et feltpar fylder præcis én feltbredde: to lige brede kolonner. Label, felt og evt. fejl står på linje
+   på tværs af kolonnerne, også når en label går over to linjer. */
+.felt-par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; max-width: var(--felt-bredde); }
+.felt-par .felt { margin-bottom: 4px; display: grid; grid-row: span 3; grid-template-rows: subgrid; align-content: start; }
+.felt-par .felt > label { align-self: end; }
+.felt-par input.alder, .felt-par input.procent { max-width: none; }
+/* iPadOS/Safari giver datofelter deres egen bredde; tving dem til feltbredden */
+input[type="date"] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; }
+input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 .stop-soeg { margin-top: 24px; max-width: 640px; }
 .stop-soeg h3 { margin: 0 0 8px; }
 #stop-svar p { margin: 8px 0; }
